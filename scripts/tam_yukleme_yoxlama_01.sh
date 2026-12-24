@@ -87,3 +87,4 @@ chmod 600 .env 2>/dev/null || true
 echo
 echo "=== DƏRS 01 YOXLAMASI ==="
 exec .venv/bin/python scripts/yoxlama_01.py
+
