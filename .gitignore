@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Gizli konfiqurasiya / açarlar
+.env
+*.secret
+*.key
+*.pem
+
+# Ehtiyatlar
+backups/*
+!backups/.gitkeep
+*.dump
+*.sql.gz
+*.log
+
+# Müvəqqəti
+*.tmp

@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 01 — Mac mühiti və layihə əsası | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP — Mac-first kursun Dərs 01-i: macOS alətləri, PostgreSQL 18, Python 3.14 .venv, layihə qovluğu, .env, Git və yoxlama skripti.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js"></script>
+</head>
+<body id="top">
+
+<div id="progress"></div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="index.html">
+    <span class="logo">ME</span>
+    <span><b>Məktəb ERP</b><span>Dərs 01 · Mac mühiti</span></span>
+  </a>
+  <span class="status">Şagird versiyası</span>
+
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris"><span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar"><span class="n">Q</span> Mac və əmr qaydaları</a>
+    <a href="#m0"><span class="n">01</span> Mərhələ 0 — Başlanğıc</a>
+    <a href="#m1"><span class="n">02</span> Mərhələ 1 — Alətlər və PostgreSQL</a>
+    <a href="#m2"><span class="n">03</span> Mərhələ 2 — Qovluq skeleti</a>
+    <a href="#m3"><span class="n">04</span> Mərhələ 3 — .gitignore və Git</a>
+    <a href="#m4"><span class="n">05</span> Mərhələ 4 — .venv və requirements</a>
+    <a href="#m5"><span class="n">06</span> Mərhələ 5 — .env və SECRET_KEY</a>
+    <a href="#m6"><span class="n">07</span> Mərhələ 6 — README</a>
+    <a href="#m7"><span class="n">08</span> Mərhələ 7 — Yoxlama skripti</a>
+    <a href="#m8"><span class="n">09</span> Mərhələ 8 — Tam skript</a>
+    <a href="#m9"><span class="n">10</span> Mərhələ 9 — İlk commit və qəbul</a>
+    <a href="#yekun"><span class="n">11</span> Yekun suallar</a>
+    <a href="#sozluk"><span class="n">12</span> Sözlük</a>
+  </nav>
+
+  <div class="komek">
+    <b>Qayda:</b> hər addımda <b>nə edirik → dəqiq əmr → nə görməliyik</b>.
+    Nəticə fərqli olsa, addımın altındakı <b>“Nəticə belə deyilsə”</b> bölməsini açın.
+  </div>
+
+  <div class="diger">
+    <div class="sinif">Kurs</div>
+    <nav>
+      <a href="index.html"><span class="n">⌂</span> Dərslər cədvəli</a>
+      <a href="ders_01.html"><span class="n">●</span> Dərs 01 — Mac mühiti</a>
+    </nav>
+  </div>
+</aside>
+
+<main class="main">
+<div class="wrap">
+
+<header class="hero">
+  <div class="crumb"><a href="index.html">Dərslər</a> / Dərs 01 / <b>Mac mühiti</b></div>
+  <div class="badge">Dərs 01 · Mac-first</div>
+  <h1>Mac-da layihə: <em>bir dəfə düz qur</em></h1>
+  <p class="lead">
+    Bu, Mac-first kursun birinci dərsidir. macOS alətlərini yoxlayırıq,
+    PostgreSQL 18-in hazır olduğunu təsdiqləyirik, yeni
+    <code>~/mekteb-erp</code> qovluğunun skeletini yaradırıq,
+    <code>.venv</code> və <code>.env</code> hazırlayırıq, Git repository-ni
+    başladırıq. Sonda yoxlama skriptimiz <b>0 FAIL</b> verməlidir.
+  </p>
+  <div class="meta">
+    <span><b>macOS</b> arm64</span>
+    <span><b>Python</b> 3.14</span>
+    <span><b>PostgreSQL</b> 18.7</span>
+    <span><b>10</b> mərhələ</span>
+    <span><b>50</b> sual</span>
+    <span><b>1</b> tam yoxlama skripti</span>
+  </div>
+</header>
+
+<section class="section" id="giris">
+  <h2><span class="reqem">00</span> Bu dərs nədir?</h2>
+  <p class="lead-sm">
+    Əvvəlki cəhdlərdə layihə VM-də qurulurdu, amma hər kodun işlədiyini
+    həmin mühitdə yoxlamaq çətində idi. İndi qayda dəyişir:
+    <b>əvvəl Mac-da qur və yoxla, sonra VM-ə deploy et</b>.
+    Bu dərs həmin yeni yolun sıfır nöqtəsidir.
+  </p>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+      <span class="pill">Bu dərsdə nə edirik?</span>
+      <h3>Yeni layihə masası</h3>
+      <p>
+        <code>~/mekteb-erp</code> qovluğu, onun qovluq skeleti, Git repository,
+        <code>.venv</code>, <code>requirements.txt</code>, <code>.env</code>,
+        README və ilk yoxlama skripti.
+      </p>
+    </div>
+    <div class="card amber">
+      <span class="pill">Nə lazımdır?</span>
+      <h3>macOS və Homebrew</h3>
+      <p>
+        Apple Silicon Mac, Terminal, Homebrew, internet. PostgreSQL 18, Python
+        3.14, uv, Git, Nginx və OpenSSL bu Mac-da artıq var.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill">Dərsin sonunda nə olacaq?</span>
+      <h3>Hazır başlanğıc</h3>
+      <p>
+        <code>yoxlama_01.py</code> 0 FAIL verəcək: 13 paket quraşdırılacaq,
+        <code>.env</code> 600 hüquqla qorunacaq, Git <code>main</code> budağında
+        təmiz ilk commit olacaq.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <span class="label">Niyə Mac-first?</span>
+    <ol>
+      <li>Kod hər mərhələdə <b>birbaşa bu Mac-da</b> işlədilir və yoxlanılır.</li>
+      <li>Problem VM-də deyil, burada, daha sürətli görünür və düzəldilir.</li>
+      <li>Yalnız tam işlək vəziyyət sonradan VM-ə deploy olunacaq.</li>
+      <li>Köhnə <code>~/Məktəb_ERP-si</code> qovluğu ehtiyat kimi toxunulmaz qalır.</li>
+    </ol>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Bu dərsin yeri</span>
+    <p>
+      Dərs 01 <b>ilk dərsdir</b>; ondan əvvəlki dərs tələb olunmur.
+      Bu dərsdə baza hələ yaradılmır, tətbiq kodu hələ yazılmır.
+      Dərs 02-də VM-dən gətiriləcək bazanı Mac-da bərpa edəcəyik.
+    </p>
+  </div>
+
+  <h3>Bu dərsin qaydası</h3>
+  <ul class="checklist">
+    <li>Terminalı açmaq: <code>⌘Space</code> → <b>Terminal</b> → Enter.</li>
+    <li>Kod bloklarında <b>Kopyala</b>, sonra terminalda <code>⌘V</code> ilə yapışdırın.</li>
+    <li><code>nano</code> içində saxlayın: <b>Ctrl+O</b>, Enter, <b>Ctrl+X</b>. Mac-da bu <b>Control</b> düyməsidir, Command deyil.</li>
+    <li>Hər kod blokunu <b>bir sətir-sətir</b> işlədin; hər sətirdən sonra nəticəni yoxlayın.</li>
+    <li>Nəticə uyğun gəlmirsə, həmin addımın altındakı <b>“Nəticə belə deyilsə”</b> bölməsini açın.</li>
+    <li>Bütün addımlar uğurlu olmadan növbəti mərhələyə keçməyin.</li>
+    <li><code>.env</code>, <code>SECRET_KEY</code> və <code>.venv</code> Git-ə getməməlidir.</li>
+  </ul>
+
+  <h3>10 mərhələ bir baxışda</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>№</th><th>Mərhələ</th><th>Bu mərhələdən sonra</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Başlanğıc</td><td>Mac və qovluq sərhədləri aydındır</td></tr>
+        <tr><td>1</td><td>Alətlər və PostgreSQL</td><td>Bütün tələb olunan alətlər hazırdır</td></tr>
+        <tr><td>2</td><td>Qovluq skeleti</td><td><code>~/mekteb-erp</code> yarandı</td></tr>
+        <tr><td>3</td><td>.gitignore və Git</td><td>Git repo <code>main</code> budağındadır</td></tr>
+        <tr><td>4</td><td>.venv və requirements</td><td>13 paket quraşdırıldı</td></tr>
+        <tr><td>5</td><td>.env və SECRET_KEY</td><td>Məxfi konfiqurasiya hazırdır</td></tr>
+        <tr><td>6</td><td>README</td><td>Layihənin qısa xəritəsi var</td></tr>
+        <tr><td>7</td><td>Yoxlama skripti</td><td><code>scripts/yoxlama_01.py</code> yarandı</td></tr>
+        <tr><td>8</td><td>Tam skript</td><td><code>tam_yukleme_yoxlama_01.sh</code> yarandı</td></tr>
+        <tr><td>9</td><td>İlk commit və qəbul</td><td>0 FAIL və təmiz Git</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2><span class="reqem">Q</span> Mac və əmr qaydaları</h2>
+  <p class="lead-sm">
+    Bu dərs Linux-dakı əvvəlki dərslərdən bir neçə kiçik fərqlə işləyir:
+    terminaldan tutmuş, xidmətlərin idarəsinə qədər. Aşağıdakı qaydaları
+    bir dəfə oxuyun.
+  </p>
+
+  <div class="callout decision">
+    <span class="label">Bir əmr → bir yoxlama → sonra növbəti</span>
+    <ol>
+      <li>Kod blokundakı <b>bir sətri</b> kopyalayın, terminalda <code>⌘V</code> ilə yapışdırıb Enter basın.</li>
+      <li>Çıxışı həmin addımın <b>“Yoxlama:”</b> yazısı ilə müqayisə edin.</li>
+      <li>Uyğundursa, növbəti sətrə keçin.</li>
+      <li>Uyğun deyilsə, addımın altındakı <b>“Nəticə belə deyilsə”</b> bölməsini açın.</li>
+      <li>Bütün blok uğurlu olmadan növbəti mərhələyə keçməyin.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">macOS-da terminalın 5 qaydası</span>
+    <ul>
+      <li><b>Paste:</b> <code>⌘V</code> (Linux dərslərindəki <code>Ctrl+Shift+V</code> deyil).</li>
+      <li><b>nano saxlama SAVE:</b> <code>Ctrl+O</code>, Enter, <code>Ctrl+X</code>. Burada Ctrl = <b>Control</b>.</li>
+      <li><b>Ev qovluğu:</b> <code>~</code> yazısı <code>/Users/royatalibova</code> deməkdir.</li>
+      <li><b>Xidmətlər:</b> macOS-da systemd yoxdur; bu dərsdə PostgreSQL <code>brew services</code> ilə yoxlanılır.</li>
+      <li><b>Silinmə:</b> bu dərsdə heç bir <code>rm -rf</code> yoxdur. Heç nəyi silməyin.</li>
+    </ul>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Fayl yaratma qaydası</span>
+    <ol>
+      <li>Qovluğa keçin: <code>cd ~/mekteb-erp</code>.</li>
+      <li>Faylı boşaldın: <code>: &gt; docs/fayl.md</code>.</li>
+      <li>Nano ilə açın: <code>nano docs/fayl.md</code>.</li>
+      <li>Kodu <b>Kopyala</b> düyməsi ilə götürüb <code>⌘V</code> ilə yapışdırın.</li>
+      <li>Saxlayın: <code>Ctrl+O</code> → Enter → <code>Ctrl+X</code>.</li>
+      <li>Yoxlama əmrini işlədin.</li>
+    </ol>
+  </div>
+</section>
+
+
+<section class="section" id="m0">
+  <h2><span class="reqem">01</span> Mərhələ 0 — Başlanğıc: Mac-first qərarı və sərhədlər</h2>
+  <p class="lead-sm">
+    Dərs 01 sıfırdan başlayır. Heç bir əvvəlki dərs lazım deyil. Bu mərhələdə
+    yalnız Mac mühitimizə baxırıq və hansı qovluqlara toxunacağımızı,
+    hansı qovluğa isə toxunmayacağımızı aydınlaşdırırıq.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələdə heç nə quraşdırmırıq. Yalnız macOS, istifadəçi adı və
+    mövcud qovluqları yoxlayırıq. Bütün əmrlər terminalda yerinə yetirilir.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.1</span><h3>Mac və istifadəçi mühitini tanı</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əmrlər dörd sualın cavabını verir: hansı qovluqdayıq, macOS hansı versiyadadır, prosessor növü nədir və terminalı hansı istifadəçi kimi açmışıq? <code>cd ~</code> ev qovluğuna keçir. <code>sw_vers</code> macOS versiyasını, <code>uname -m</code> prosessor arxitekturasını göstərir. <code>whoami</code> isə cari istifadəçi adını çap edir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · platforma yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~
+pwd
+sw_vers
+uname -m
+whoami</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>pwd</code> <code>/Users/royatalibova</code> göstərməlidir. <code>sw_vers</code> <code>ProductVersion: 26...</code> kimi sətir, <code>uname -m</code> isə <code>arm64</code> qaytarmalıdır. <code>whoami</code> sizin macOS istifadəçi adınızdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>pwd</code> başqa qovluqdursa: <code>cd ~</code> işlədin.</li>
+    <li><code>uname -m</code> <code>x86_64</code>-dirsə, bu Mac Intel-dir; dərs Apple Silicon üçün yazılıb. Bu halda dayanıb mənə yazın.</li>
+    <li><code>sw_vers</code> tapılmırsa, macOS terminalında deyilsiniz — Terminal tətbiqini açın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.2</span><h3>Köhnə və yeni qovluğu qarışdırma</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu dərsdə iki qovluq fərqli rolda iştirak edir. <code>Məktəb_ERP-si</code> əvvəlki dərslərin köhnə mənbə qovluğudur və ehtiyat kimi toxunulmaz qalır. <code>mekteb-erp</code> isə indi yaradacağımız yeni Mac-first layihə qovluğudur. Bu əmrlər yeni qovluğun hələ olub-olmadığını göstərir; heç nəyi silmir və dəyişmir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · qovluq sərhədi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~
+ls -ld ~/Məktəb_ERP-si 2&gt;/dev/null || echo &#x27;Köhnə Məktəb_ERP-si tapılmadı&#x27;
+ls -ld ~/mekteb-erp 2&gt;/dev/null || echo &#x27;YENİ QOVLUQ HƏLƏ YOXDUR&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Köhnə <code>Məktəb_ERP-si</code> qovluğu varsa, onun yolunu görəcəksiniz. Yeni <code>mekteb-erp</code> isə hələ olmamalıdır: <code>YENİ QOVLUQ HƏLƏ YOXDUR</code> yazısını görməlisiniz. <b>Bu dərsdə heç bir <code>rm</code> əmri işlədilmir.</b></div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>mekteb-erp</code> artıq varsa, onun içində işi davam etdirə bilərsiniz; lakin əvvəlcə <code>ls -la ~/mekteb-erp</code> ilə içindəkiləri yoxlayın.</li>
+    <li>Köhnə qovluq tapılmırsa, bu dərsin Mac-first bölməsinə davam edin; köhnə dərslər burada lazım deyil.</li>
+    <li>Heç bir halda köhnə qovluğa <code>rm -rf</code> yazmayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 0 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Bu dərsin əsas prinsipi nədir?</li>
+      <li>Köhnə <code>Məktəb_ERP-si</code> qovluğunun yeni dərsdə rolu nədir?</li>
+      <li><code>sw_vers</code> və <code>uname -m</code> nə göstərir?</li>
+      <li><code>~</code> nə deməkdir?</li>
+      <li>Bu dərsdə köhnə qovluqları silirikmi?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Əvvəl Mac-da qur və yoxla, sonra VM-ə deploy et.</li>
+        <li>Ehtiyat/köhnə mənbə kimi qalır, toxunulmur; yeni layihə ayrıca <code>~/mekteb-erp</code> qovluğundadır.</li>
+        <li><code>sw_vers</code> macOS versiyasını, <code>uname -m</code> prosessor arxitekturasını (burada <code>arm64</code>).</li>
+        <li>Cari istifadəçinin ev qovluğu: <code>/Users/royatalibova</code>.</li>
+        <li>Xeyr, bu dərsdə heç bir silmə əmri yoxdur.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m1">
+  <h2><span class="reqem">02</span> Mərhələ 1 — macOS alətləri və PostgreSQL 18</h2>
+  <p class="lead-sm">
+    Layihəni qurmazdan əvvəl alətlərin həqiqətən bu Mac-da olduğunu yoxlayırıq.
+    Bu dərsdə yeni proqram quraşdırmırıq: Homebrew, Git, Python 3.14, uv,
+    PostgreSQL 18, Nginx və OpenSSL artıq hazırdır. Nəticəni görmədən
+    növbəti buraxılışa keçmirik.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələdə yalnız versiya və xidmət yoxlaması var. Homebrew-də
+    alət çatışmırsa, Dərsin sonundakı <code>tam_yukleme_yoxlama_01.sh --qur</code>
+    onu quraşdıracaq.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.1</span><h3>Əsas alətlərin versiyalarını yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu sətirlər bizə göstərir ki, layihə üçün lazım olan yeddi alət macOS-da mövcuddur: Homebrew paket meneceri, Git, Python, <code>psql</code> müştərisi, Nginx, OpenSSL və <code>uv</code>. Hər bir əmrin çıxışında versiya görünməlidir. Bu yoxlama heç nə dəyişmir: yalnız mühiti tanıyırıq.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · alət versiyaları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>brew --version
+git --version
+python3 --version
+psql --version
+nginx -v
+openssl version
+uv --version</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>git version ...</code>, <code>Python 3.14...</code>, <code>psql (PostgreSQL) 18...</code>, <code>nginx version: nginx/1.28...</code>, <code>OpenSSL ...</code> və <code>uv ...</code> görünməlidir. Hər əmr sıfırdan fərqli olmayan çıxış kodu ilə bitməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>command not found: brew</code> olsa: Homebrew quraşdırılmayıb — <code>https://brew.sh</code> səhifəsindəki əmri bir dəfə icra edin.</li>
+    <li><code>psql</code> tapılmırsa: <code>export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"</code> edin və əmri təkrarlayın.</li>
+    <li><code>uv</code> tapılmırsa: <code>brew install uv</code>. Digər alət çatışmırsa: <code>brew install git python@3.14 postgresql@18 nginx openssl</code>.</li>
+    <li><code>nginx -v</code> yalnız <code>nginx version: ...</code> yazısını stderr-də göstərə bilər — bu normaldır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.2</span><h3>PostgreSQL serverinin işlədiyini yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>pg_isready</code> PostgreSQL serverinə “hazırsan?” deyə qısa sual verir və qoşulmağa hazır olduğunu deyirsə, müvəffəqiyyət kodu ilə qayıdır. <code>brew services list</code> isə Homebrew-un idarə etdiyi xidmətlərin siyahısını göstərir. Burada PostgreSQL və Nginx sətirlərinə baxırıq; Nginx hələ işləməyə bilər, çünki onu sonrakı dərsdə qaldıracağıq.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · PostgreSQL serveri</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>pg_isready
+brew services list | grep -E &#x27;postgresql|nginx&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>pg_isready</code> <code>/tmp:5432 - accepting connections</code> kimi cavab verməlidir. <code>brew services list</code> sətrində <code>postgresql@18</code> üçün <code>started</code> görünməlidir. <code>nginx</code> üçün <code>none</code> də ola bilər — hələ qaldırılmır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>pg_isready</code> uğursuz olursa: <code>brew services start postgresql@18</code>, sonra 2 saniyə gözləyib təkrar <code>pg_isready</code> işlədin.</li>
+    <li><code>postgresql@18</code> xidməti <code>error</code> görünürsə: <code>brew services info postgresql@18</code> və <code>tail -n 50 /opt/homebrew/var/log/postgresql@18.log</code> (fayl adı fərqli ola bilər) çıxışına baxın.</li>
+    <li><code>brew services list</code> ümumiyyətlə işləmirsə: <code>brew services restart postgresql@18</code> edib yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.3</span><h3>PostgreSQL-in lazım olan iki qabiliyyətini yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Baza üçün <code>pgcrypto</code> genişlənməsi (şifrə hash-ləri) və <code>az-Latn-AZ-x-icu</code> (Azərbaycan dilinin sıralama qaydası) lazımdır. Bu üç sorğu yalnız oxuyur: əlçatan genişlənməni, collation-u və server versiyasını göstərir. Bu Mac-da PostgreSQL administrator rolu <code>deepseek_admin</code>-dir; başqa Mac-da həmin hissədə öz admin rolunuzu yazın.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · PostgreSQL qabiliyyətləri (yalnız oxuyur)</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -At -c &quot;select name, default_version from pg_available_extensions where name=&#x27;pgcrypto&#x27;;&quot;
+psql -Xw -h localhost -U deepseek_admin -d postgres -At -c &quot;select collname from pg_collation where collname=&#x27;az-Latn-AZ-x-icu&#x27;;&quot;
+psql -Xw -h localhost -U deepseek_admin -d postgres -At -c &quot;show server_version;&quot; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci sətir <code>pgcrypto|1.4</code>, ikinci sətir <code>az-Latn-AZ-x-icu</code>, üçüncüsü isə <code>18.7 (Homebrew)</code> kimi göstərməlidir. Bu, Mac PostgreSQL-in Dərs 02 üçün hazır olduğunu təsdiqləyir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>password authentication failed</code> olsa: <code>-U deepseek_admin</code> əvəzinə öz PostgreSQL administrator rolunuzu yazın; parol lazımdırsa <code>psql -h localhost -U ... -d postgres</code> interaktiv formada daxil olun.</li>
+    <li><code>pgcrypto</code> boş qayıdırsa: <code>brew reinstall postgresql@18</code> sonra xidməti yenidən başladın.</li>
+    <li>ICU collation yoxdursa: PostgreSQL-in ICU dəstəyi ilə qurulduğunu yoxlayın; <code>psql -c "select version();"</code> çıxışını mənə göndərin.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 1 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Bu mərhələdə neçə əsas alətin versiyasını yoxlayırıq və hansılardır?</li>
+      <li><code>pg_isready</code> nə yoxlayır?</li>
+      <li>macOS-da PostgreSQL-i hansı əmrlə qaldırırıq?</li>
+      <li><code>pgcrypto</code> nə üçün lazımdır?</li>
+      <li><code>az-Latn-AZ-x-icu</code> nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Yeddi: Homebrew, Git, Python, psql, Nginx, OpenSSL, uv.</li>
+        <li>PostgreSQL serverinin qoşulmaq üçün hazır olub-olmadığını yoxlayır.</li>
+        <li><code>brew services start postgresql@18</code>; vəziyyətini <code>pg_isready</code> ilə sonra yoxlayırıq.</li>
+        <li>Şifrə hash-ləri üçün: <code>crypt()</code>/<code>gen_salt()</code> funksiyalarını təmin edən PostgreSQL genişlənməsidir.</li>
+        <li>Azərbaycan dilinin ICU əsaslı sıralama/müqayisə qaydasıdır; cədvəllərin düzgün sıralanması üçün lazımdır.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m2">
+  <h2><span class="reqem">03</span> Mərhələ 2 — Layihə qovluğunun skeleti</h2>
+  <p class="lead-sm">
+    İndi yeni layihənin evini yaradırıq: <code>~/mekteb-erp</code>. İçində
+    tətbiq, baza, skriptlər, deploy, sənədlər və dərslər üçün ayrı
+    qovluqlar olacaq. Bu mərhələdə həm qovluqlar yaranır, həm də gələcək
+    dərslərin CSS və JS faylları kopyalanır. Heç bir fayl silinmir.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələ yalnız <code>mkdir</code>, <code>touch</code> və <code>cp</code>
+    əmrləridir. macOS-un standart alətləridir. Əvvəlki mərhələdə
+    <code>~/mekteb-erp</code> hələ olmamalıdır; indi onu yaradacağıq.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.1</span><h3>Ana qovluğu və əsas alt-qovluqları yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>mkdir -p</code> qovluqları bir əmrlə yaradır; əgər qovluq artıq varsa, xəta vermir. Əvvəlcə <code>~/mekteb-erp</code> ana qovluğuna keçirik, sonra içində 10 alt-qovluq yaradırıq. <code>app/templates</code> və <code>app/static</code> tətbiq üçün, <code>baza</code> baza ilə, <code>scripts</code> yoxlama skriptləri üçün, <code>deploy</code> VM konfiqləri üçündür. <code>dersler</code>, <code>docs</code>, <code>backups</code> və <code>.github/workflows</code> isə kurs faylları, sənədlər, ehtiyatlar və CI üçündür.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · qovluqları yarat</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~
+mkdir -p mekteb-erp
+cd mekteb-erp
+mkdir -p app/templates app/static/vendor baza scripts deploy docs dersler/assets backups .github/workflows
+pwd</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>pwd</code> <code>/Users/royatalibova/mekteb-erp</code> göstərməlidir. <code>ls -d app baza scripts deploy docs dersler backups .github</code> bu qovluqların hamısının mövcud olduğunu göstərməlidir. Əgər hər hansı əmr uğursuz olsa, terminalda <code>%</code> işarəsinə yaxın xəta mətni görünəcək — onu oxuyun.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>cd: no such file or directory: mekteb-erp</code> olsa: <code>mkdir -p ~/mekteb-erp</code> əmrini ayrıca işlədin, sonra yenidən <code>cd ~/mekteb-erp</code>.</li>
+    <li><code>Permission denied</code> olsa: ev qovluğunda yazma hüququnuzu yoxlayın: <code>ls -ld ~</code>.</li>
+    <li>Alt-qovluqlardan biri yoxdursa: <code>mkdir -p app/templates app/static/vendor baza scripts deploy docs dersler/assets backups .github/workflows</code> əmrini təkrar işlədin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.2</span><h3>Boş qovluqlar üçün .gitkeep markerləri yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Git yalnız faylları izləyir, boş qovluqları izləmir. Ona görə hər boş qovluğa kiçik bir <code>.gitkeep</code> faylı qoyuruq ki, qovluq da Git-də görünsün. Bu faylın məzmunu boşdur; yalnız yer göstəricisidir. <code>for</code> dövrü siyahıdakı hər qovluğa bu markeri yazır, <code>find</code> isə yaradılan markerləri göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .gitkeep markerləri</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+for d in app app/templates app/static app/static/vendor baza deploy docs backups .github/workflows; do
+  : &gt; &quot;$d/.gitkeep&quot;
+done
+find . -maxdepth 2 -name .gitkeep | sort</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxışda <code>.gitkeep</code> faylları görünməlidir. Onların məzmunu boşdur; <code>wc -c .gitkeep</code> sıfır bayt göstərəcək. <code>scripts</code> və <code>dersler</code> üçün marker yaratmırıq — orada artıq fayllar olacaq.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>No such file or directory</code> olsa: həmin qovluğu 2.1-dəki <code>mkdir -p</code> əmri ilə yaradın.</li>
+    <li>Çıxışda marker görünmürsə: <code>ls -la app</code> ilə <code>app</code> qovluğuna baxın; boşdursa, dövr əmrini təkrar işlədin.</li>
+    <li><code>: command not found</code> olsa: əmri olduğu kimi (iki nöqtə vergülsüz, boşluqdan sonra böyük <code>&gt;</code> ilə) yazın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.3</span><h3>Dərslərin CSS və JS fayllarını kopyala</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Yeni kursumuzun HTML səhifələri köhnə dərslərlə eyni dizaynı istifadə edəcək. Ona görə köhnə <code>Məktəb_ERP-si/dersler/assets</code> qovluğundan <code>ders.css</code> və <code>ders.js</code> fayllarını yeni <code>dersler/assets</code> qovluğuna kopyalayırıq. <code>cp</code> yalnız kopyalayır; köhnə fayllar olduğu kimi qalır. <code>ls -lh</code> faylların həcmini göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · dərs aktivlərini kopyala</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cp ~/Məktəb_ERP-si/dersler/assets/ders.css dersler/assets/ders.css
+cp ~/Məktəb_ERP-si/dersler/assets/ders.js dersler/assets/ders.js
+ls -lh dersler/assets/ders.css dersler/assets/ders.js</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> İki fayl da <code>dersler/assets/</code> altında görünməlidir: <code>ders.css</code> (təxminən 23K) və <code>ders.js</code> (təxminən 5K). Köhnə fayllar da yerində qalır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>cp: ... No such file</code> olsa: köhnə qovluğun adını <code>ls -ld ~/Məktəb_ERP-si/dersler/assets</code> ilə yoxlayın.</li>
+    <li>Fayllar kopyalanmırsa, <code>~/mekteb-erp/dersler/assets</code> qovluğunun mövcudluğunu yoxlayın: <code>mkdir -p ~/mekteb-erp/dersler/assets</code>.</li>
+    <li>Köhnə qovluq tamam başqadırsa, yeni dərs üçün öz <code>ders.css</code> və <code>ders.js</code> fayllarını yaratmaq lazım olacaq — amma bu halda mənə yazın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.4</span><h3>Skeleti bir baxışda yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əmr bütün qovluqları 3 səviyyə dərinlikdə göstərir. Məqsəd strukturu gözlə görməkdir: ana qovluğun altında <code>app</code>, <code>baza</code>, <code>scripts</code>, <code>deploy</code>, <code>docs</code>, <code>dersler</code>, <code>backups</code> və <code>.github</code> durur. Hələ tətbiq kodu və baza faylları yoxdur; onlar sonrakı dərslərdə gələcək.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · skeleti göstər</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+find . -maxdepth 3 -type d | sort
+ls -la</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxışda <code>./app</code>, <code>./app/templates</code>, <code>./app/static/vendor</code>, <code>./baza</code>, <code>./scripts</code>, <code>./deploy</code>, <code>./docs</code>, <code>./dersler/assets</code>, <code>./backups</code>, <code>./.github/workflows</code> kimi sətirlər görünməlidir. Hər hansı biri yoxdursa, onun yaranma addımına qayıdın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Gözlənilən qovluq yoxdursa: 2.1-dəki <code>mkdir -p ...</code> əmrini olduğu kimi təkrar işlədin.</li>
+    <li><code>find</code> əmri xəta verirsə: <code>pwd</code> ilə <code>~/mekteb-erp</code> daxilində olduğunuzu yoxlayın.</li>
+    <li>Skelet qismən varsa və siz davam edirsinizsə, mövcud qovluqları yenidən yaratmaq problemsizdir — <code>mkdir -p</code> onları pozmur.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 2 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>mkdir -p</code> əmrinin <code>-p</code> hissəsi nə edir?</li>
+      <li>Nə üçün boş qovluqlara <code>.gitkeep</code> faylı qoyuruq?</li>
+      <li><code>app/templates</code> və <code>app/static/vendor</code> nə üçündür?</li>
+      <li>Dərslərin CSS/JS faylları hara kopyalandı?</li>
+      <li>Bu mərhələdə tətbiq kodu və baza yaradılır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Lazım olan ara qovluqları da yaradır və qovluq artıq varsa, xəta vermir.</li>
+        <li>Git boş qovluqları izləmir; marker faylı qovluğun Git-də görünməsini təmin edir.</li>
+        <li><code>templates</code> Flask HTML şablonları, <code>static/vendor</code> isə Bootstrap/HTMX kimi statik fayllar üçündür.</li>
+        <li><code>~/mekteb-erp/dersler/assets/</code> qovluğuna.</li>
+        <li>Xeyr — onlar sonrakı dərslərdə gələcək; bu mərhələ yalnız skeletdir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m3">
+  <h2><span class="reqem">04</span> Mərhələ 3 — .gitignore və Git repository</h2>
+  <p class="lead-sm">
+    Layihə tarixçəsini qorumaq üçün Git repository-ni başladacağıq. Əvvəlcə
+    <code>.gitignore</code> faylı yazılır: o, Git-ə deyir ki, hansı faylları
+    izləməsin. Xüsusilə <code>.env</code> və <code>.venv</code> kimi fayllar
+    heç vaxt commit olunmamalıdır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələdə yalnız Git əmrləri var. Git yuxarıdakı alət yoxlamasında
+    artıq görünmüşdü. Hələ heç bir commit etmirik; ilk commit Mərhələ 9-dadır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.1</span><h3>.gitignore faylını yaz</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu fayl Git-ə “bunları izləmə” deyir: <code>.env</code> məxfi konfiqurasiya, <code>.venv/</code> virtual mühit, <code>backups/*</code> ehtiyat nüsxələr, <code>__pycache__/</code> Python keşləri, <code>.DS_Store</code> isə macOS qalıqlarıdır. <code>backups/.gitkeep</code> üçün <code>!</code> ilə istisna veririk ki, qovluq Git-də qalsın. Faylın tam məzmunu aşağıdadır; <code>: &gt;</code> faylı əvvəlcə boşaldır, sonra <code>nano</code> ilə açırıq.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .gitignore faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; .gitignore
+nano .gitignore</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>.gitignore</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># macOS
+.DS_Store
+._*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Gizli konfiqurasiya / açarlar
+.env
+*.secret
+*.key
+*.pem
+
+# Ehtiyatlar
+backups/*
+!backups/.gitkeep
+*.dump
+*.sql.gz
+*.log
+
+# Müvəqqəti
+*.tmp</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>cat .gitignore</code> içində <code>.env</code>, <code>.venv/</code>, <code>__pycache__/</code>, <code>backups/*</code>, <code>*.dump</code> sətirləri görünməlidir. Faylda <code>.env.example</code> olmamalıdır — nümunə faylı Git-də qalacaq.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Fayl boşdursa: kodu yenidən yapışdırın; <code>cat .gitignore</code> ilə yoxlayın.</li>
+    <li><code>nano</code> saxlamır: <code>Ctrl+O</code>, Enter, sonra <code>Ctrl+X</code> — bu Mac-da <b>Control</b> düyməsidir.</li>
+    <li>Səhvən <code>.env.example</code> sətrini işarələmisinizsə, <code>.env.example</code> sətrini silin; nümunə faylın Git-də qalması lazımdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.2</span><h3>Git repository-ni başlat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>git init -b main</code> boş bir Git repository-si yaradır və ilk budağın adını <code>main</code> qoyur. Bu əmr yalnız <code>.git</code> adlı gizli qovluğu yaradır; heç bir faylı commit etmir və köhnə qovluğa toxunmur. <code>git status -sb</code> nəyin izlənib-izlənmədiyini göstərir. <code>git rev-parse --show-toplevel</code> isə repo-nun kök qovluğunu təsdiqləyir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · Git başlanğıcı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git init -b main
+git status -sb
+git rev-parse --show-toplevel
+git branch --show-current</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Son iki əmr uyğun olaraq <code>/Users/royatalibova/mekteb-erp</code> və <code>main</code> göstərməlidir. <code>git status -sb</code> <code>## main</code> ilə başlayır və hələ ki fayllar izlənmədiyi üçün <code>??</code> sətirləri göstərə bilər. Bu normaldır — ilk commit Mərhələ 9-dadır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>git: command not found</code> olsa: <code>brew install git</code> və ya <code>xcode-select --install</code> işlədin.</li>
+    <li><code>fatal: a branch named main already exists</code> olsa: repo artıq yaradılıb; <code>git status -sb</code> ilə yoxlayın.</li>
+    <li>Kök qovluq fərqli görünürsə: <code>pwd</code> ilə <code>~/mekteb-erp</code> olduğunu yoxlayın; başqa qovluqda <code>git init</code> etmisinizsə, həmin yerdə dayanın və mənə yazın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.3</span><h3>Vacib faylların Git-dən gizləndiyini yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>git check-ignore -v</code> konkret faylın hansı qayda ilə gizlədildiyini göstərir. Biz <code>.env</code>, <code>.venv/</code> və <code>backups/</code> altındakı dump-u yoxlayırıq. Sonda <code>.env.example</code> üçün əmri işlədib onun gizlənməməsini təsdiqləyirik. Unutmayın: .env hələ yaradılmayıb, amma Git artıq qaydaya görə onu izləməyəcək.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · ignore yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git check-ignore -v .env
+git check-ignore -v .venv/bin/python
+git check-ignore -v backups/test.dump
+git check-ignore -q .env.example || echo &#x27;OK: .env.example izlənmir (gizlədilmir)&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>git check-ignore -v</code> hər fayl üçün uyğun sətri göstərməlidir (məsələn <code>.gitignore:4:.env</code>). Sonuncu sətirdə <code>OK: .env.example izlənmir (gizlədilmir)</code> yazısı görünməlidir. Bu, <code>.env.example</code> faylının Git-də qalacağını təsdiqləyir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>git check-ignore -v .env</code> heç nə göstərmirsə: <code>.gitignore</code> faylında <code>.env</code> sətrinin olduğunu yoxlayın.</li>
+    <li>Çıxışda <code>.env.example</code> üçün qayda varsa: <code>nano .gitignore</code> ilə onu silin.</li>
+    <li><code>fatal: not a git repository</code> olsa: <code>cd ~/mekteb-erp</code> etdiyinizi və 3.2-dəki <code>git init -b main</code>-i işlətdiyinizi yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 3 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>.gitignore</code> nədir?</li>
+      <li>Nə üçün <code>.env</code> Git-ə girməməlidir?</li>
+      <li><code>git init -b main</code> nə edir?</li>
+      <li><code>git check-ignore -v .env</code> nə göstərir?</li>
+      <li>Nə üçün <code>.env.example</code> Git-də qalır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Git-in hansı faylları izləməməsi lazım olduğunu bildirən fayl.</li>
+        <li>Orada <code>DB_PASSWORD</code> və <code>SECRET_KEY</code> kimi məxfi dəyərlər var.</li>
+        <li>Boş Git repository yaradır və ilk budağı <code>main</code> adlandırır.</li>
+        <li><code>.env</code> faylını hansı <code>.gitignore</code> qaydasının gizlətdiyini.</li>
+        <li>Çünki o, real dəyərləri deyil, doldurulmalı nümunə mətnlərini saxlayır; komandaya nümunə lazımdır.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m4">
+  <h2><span class="reqem">05</span> Mərhələ 4 — .venv və requirements: Python paketləri</h2>
+  <p class="lead-sm">
+    Tətbiq üçün Python paketləri lazım olacaq: Flask, psycopg, psycopg-pool,
+    python-dotenv və Gunicorn. Onları macOS-un sistem Python-una deyil,
+    layihənin öz virtual mühitinə <code>.venv</code>-ə quraşdırırıq.
+    <code>requirements.txt</code> yalnız 5 əsas paketi, <code>requirements.lock</code>
+    isə onların bütün dəqiq versiyalarını saxlayır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — internet tələb olunur</span>
+    <p>Bu mərhələdə <code>uv</code> internetdən paketləri götürəcək.
+    Əvvəlcə <code>uv --version</code> və <code>python3 --version</code> ilə
+    alətlərin yerində olduğunu yoxlayın. Başqa paket quraşdırmırıq.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.1</span><h3>requirements.txt faylını yaz</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>requirements.txt</code> layihənin əsas Python asılılıqlarını saxlayır. Bu faylda yalnız 5 paket göstərilir; onların alt asılılıqlarını <code>uv</code> özü həll edir. Versiya “naxışları” (<code>==</code>) sabitləndiyi üçün başqa Mac-da eyni nəticə alınacaq. Faylı yaratmaq üçün <code>cat &gt; requirements.txt &lt;&lt;'REQ'</code> əmri ilə beş sətri fayla yazırıq; <code>cat requirements.txt</code> isə yazılanları göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · requirements.txt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cat &gt; requirements.txt &lt;&lt;&#x27;REQ&#x27;
+flask==3.1.3
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+python-dotenv==1.2.4
+gunicorn==27.0.1
+REQ
+cat requirements.txt</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>cat requirements.txt</code> tam olaraq 5 sətir göstərməlidir: <code>flask==3.1.3</code>, <code>psycopg[binary]==3.3.10</code>, <code>psycopg-pool==3.3.4</code>, <code>python-dotenv==1.2.4</code>, <code>gunicorn==27.0.1</code>.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Fayl boşdursa veya sətirlər natamamdırsa: heredoc əmrinin <code>REQ</code> sətirlərini də olduğu kimi kopyalayın.</li>
+    <li><code>cat: requirements.txt: No such file</code> olsa: <code>pwd</code> ilə <code>~/mekteb-erp</code> daxilində olduğunuzu yoxlayın.</li>
+    <li>Sətirlər düzgün görünmürsə: <code>nano requirements.txt</code> ilə düzəldib saxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.2</span><h3>.venv virtual mühitini yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Virtual mühit — bu layihənin öz Python qovluğudur; paketləri sistem Python-una qarışdırmırıq. <code>uv venv --python 3.14 .venv</code> əmri <code>.venv</code> adlı qovluq yaradır və Python 3.14-ü ona bağlayır. <code>.venv/bin/python</code> faylı varsa, mühit hazırdır. <code>pip</code> və ya <code>flask</code> sistemə quraşdırılmır — hər şey bu qovluqda qalır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .venv yarat</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+uv venv --python 3.14 .venv
+ls -l .venv/bin/python
+.venv/bin/python --version</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>ls -l .venv/bin/python</code> simvolik keçidi göstərməlidir; <code>.venv/bin/python --version</code> <code>Python 3.14.3</code> kimi çap etməlidir. <code>uv venv</code> çıxışında <code>Creating virtual environment at: .venv</code> sətri görünə bilər.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>No interpreter found</code> olsa: <code>brew install python@3.14</code> edin və əmri təkrar işlədin.</li>
+    <li><code>.venv already exists</code> olsa: mövcud mühiti pozmaq lazım deyil; <code>ls -l .venv/bin/python</code> ilə yoxlayın.</li>
+    <li>Komanda tapılmırsa: <code>brew install uv</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.3</span><h3>5 əsas paketi .venv-ə quraşdır</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>uv pip install</code> yalnız <code>.venv</code> daxilinə yazır; sistem Python-una toxunmur. <code>--python .venv/bin/python</code> hansı mühitə quraşdırılacağını göstərir. <code>--requirement requirements.txt</code> isə paketləri siyahıdan oxuyur. Əmrin sonunda <code>Installed 13 packages</code> kimi bir sətir görə bilərsiniz — 5 birbaşa, 8 alt asılılıq.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · paketləri quraşdır</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+uv pip install --python .venv/bin/python --requirement requirements.txt</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxışda 13 paketin quraşdırıldığını göstərən sətirlər olmalıdır (<code>flask</code>, <code>psycopg</code>, <code>psycopg-binary</code>, <code>psycopg-pool</code>, <code>python-dotenv</code>, <code>gunicorn</code> və s.). Xəta olmasa, növbəti addıma keçin.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>No network</code> və ya DNS xətası olsa: internet bağlantısını yoxlayın və əmri təkrarlayın.</li>
+    <li><code>No such file or directory: .venv/bin/python</code> olsa: 4.2-ni icra edin.</li>
+    <li><code>psycopg-binary</code> üçün build xətası olsa: arm64 Mac üçün wheel yoxdursa, <code>brew install postgresql@18</code> edin və bütün addımı təkrar yoxlayın; xətanın tam mətnini göndərin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.4</span><h3>requirements.lock yarat və 13 paketi yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>uv pip freeze</code> quraşdırılmış bütün paketlərin adını və dəqiq versiyasını verir. Bunu <code>requirements.lock</code> faylına yazırıq; beləliklə, layihənin dəqiq paket snapshot-u qeyd olunur. <code>wc -l</code> neçə sətir (yəni neçə paket) olduğunu göstərir. <code>uv pip check</code> asılılıqların ziddiyyətsiz olduğunu təsdiqləyir; Python ilə import yoxlaması isə modulların həqiqətən yüklənə bildiyini yoxlayır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · lock faylı və import yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+uv pip freeze --python .venv/bin/python &gt; requirements.lock
+wc -l requirements.lock
+uv pip check --python .venv/bin/python
+.venv/bin/python -c &quot;import flask, psycopg, psycopg_pool, dotenv, gunicorn; print(&#x27;BUTUN YUKLEMELER OK&#x27;)&quot; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l requirements.lock</code> <b>13</b> göstərməlidir. <code>uv pip check</code> xəta verməməlidir. Son sətir <code>BUTUN YUKLEMELER OK</code> olmalıdır. <code>requirements.lock</code> faylında <code>flask==3.1.3</code> və <code>gunicorn==27.0.1</code> sətirləri görünməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>wc -l</code> 13-dən fərqlidirsə: <code>cat requirements.lock</code> ilə siyahıya baxın; 4.3-ü təkrar işlədin.</li>
+    <li><code>ModuleNotFoundError</code> olsa: <code>pwd</code> ilə <code>~/mekteb-erp</code> daxilindəsinizmi və əmrdə <code>.venv/bin/python</code> yazılıbmı?</li>
+    <li><code>uv pip check</code> ziddiyyət göstərsə, həmin sətri göndərin — versiya konflikti var.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 4 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>requirements.txt</code> ilə <code>requirements.lock</code> fərqi nədir?</li>
+      <li><code>uv venv --python 3.14 .venv</code> nə edir?</li>
+      <li>Nə üçün paketləri sistem Python-una deyil, <code>.venv</code>-ə quraşdırırıq?</li>
+      <li><code>uv pip freeze</code> nə qaytarır?</li>
+      <li><code>uv pip check</code> nə yoxlayır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>requirements.txt</code> 5 əsas paketi, <code>requirements.lock</code> isə 13 paketin dəqiq versiya snapshot-unu saxlayır.</li>
+        <li>Layihənin virtual mühitini yaradır və Python 3.14-ü ona bağlayır.</li>
+        <li>Layihənin asılılıqları sistemdən ayrı qalsın, başqa layihələrlə qarışmasın.</li>
+        <li>Quraşdırılmış bütün paketlərin adını və dəqiq versiyasını.</li>
+        <li>Asılılıqlarda ziddiyyət olub-olmadığını.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+
+<section class="section" id="m5">
+  <h2><span class="reqem">06</span> Mərhələ 5 — .env və SECRET_KEY</h2>
+  <p class="lead-sm">
+    Tətbiqin məxfi ayarları sistem mətn faylında deyil, layihə qovluğundakı
+    <code>.env</code> faylında saxlanılır. Buraya bazanın ünvanı, adı,
+    istifadəçisi və parolu, həm də sessiya cookie-lərini imzalamaq üçün
+    <code>SECRET_KEY</code> yazılır. <code>.env</code> Git-ə getmir;
+    komanda üçün yalnız <code>.env.example</code> nümunəsi paylaşılır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələdə yalnız Python-un standart <code>secrets</code> modulu və
+    mətn faylı istifadə olunur. Yeni paket yoxdur.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.1</span><h3>64 simvollu SECRET_KEY yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>secrets.token_hex(32)</code> 32 təsadüfi baytı 64 simvollu hex sətrə çevirir. Bu sətir sessiya cookie-lərini imzalamaq üçün istifadə ediləcək. Onu terminaldan kopyalayın, amma heç kimlə paylaşmayın və ekran görüntüsünü Git-ə salmayın. Açıq sətiri sonra <code>.env</code> faylındakı <code>PASTE_GENERATED_SECRET_HERE</code> yerinə yazacaqsınız.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · SECRET_KEY</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -c &quot;import secrets; print(secrets.token_hex(32))&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Ekranda yalnız <b>64 simvollu</b>, kiçik hərflər və rəqəmlərdən ibarət bir sətir görünməlidir. Məsələn: <code>4f1a...c9</code>. Onu kopyalayın; boşluq və ya yeni sətir kopyalamayın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>.venv/bin/python: no such file</code> olsa: 4.2-ni icra edin və <code>pwd</code> ilə layihə qovluğunda olduğunuzu yoxlayın.</li>
+    <li><code>secrets</code> tapılmırsa: Python 3.14-ü yoxlayın: <code>.venv/bin/python --version</code>.</li>
+    <li>Çıxış 64 simvol deyilsə: əmri olduğu kimi təkrar işlədin; nəticəni təkrar kopyalayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.2</span><h3>.env faylını yarat və SECRET_KEY-i yerləşdir</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu fayl APP_ENV, vaxt zonası, baza ünvanı, adı, istifadəçi, parol və SECRET_KEY saxlayır. <code>DB_PASSWORD</code> dəyəri Dərs 02-də yaradacağımız <code>mekteb_app</code> rolunun parolu olacaq. <code>SECRET_KEY</code> sətrində isə 5.1-də yaratdığınız 64 simvollu sətri yazın: <code>PASTE_GENERATED_SECRET_HERE</code> yazısı qalmamalıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .env faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cat &gt; .env &lt;&lt;&#x27;ENV&#x27;
+APP_ENV=development
+APP_TIMEZONE=Asia/Baku
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=mekteb_erp
+DB_USER=mekteb_app
+DB_PASSWORD=MektebApp_2026!
+SECRET_KEY=PASTE_GENERATED_SECRET_HERE
+ENV
+nano .env</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>nano .env</code> içində <code>SECRET_KEY=</code> sətrində placeholder əvəzinə 64 simvollu açar durur. <code>PASTE_GENERATED_SECRET_HERE</code> yazısı faylda qalmamalıdır. <code>cat .env</code> ilə yoxlayın — amma açarı paylaşdığınız ekrana salmayın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>nano</code> ilə düzəliş etmək lazımsa: <code>nano .env</code>, sonra <code>Ctrl+O</code>, Enter, <code>Ctrl+X</code>.</li>
+    <li><code>PASTE_GENERATED_SECRET_HERE</code> qalıbsa: onu silib 5.1-dəki 64 simvollu açarı yazın.</li>
+    <li><code>Segmentation fault</code> kimi naməlum xəta olsa: <code>cat .env</code> çıxışını mənə göndərin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.3</span><h3>.env hüququnu qoru və Git-dən gizləndiyini yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>chmod 600 .env</code> faylın yalnız sahibi tərəfindən oxunub-yazılmasına imkan verir: qrup və digər istifadəçilər onu aça bilmir. Bu Mac-da vacib təhlükəsizlik addımıdır. <code>git check-ignore -q .env</code> isə <code>.env</code>-in Git tərəfindən gizlədildiyini təsdiqləyir. <code>ls -l</code> çıxışında hüquq sütunu <code>-rw-------</code> olmalıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .env təhlükəsizliyi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+chmod 600 .env
+ls -l .env
+git check-ignore -q .env &amp;&amp; echo &#x27;OK: .env Git-dən gizlədilib&#x27;
+git ls-files --error-unmatch .env || echo &#x27;OK: .env izlənmir&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>ls -l .env</code> sətrində <code>-rw-------</code> görünməlidir. İki yoxlama da <code>OK: ...</code> nəticəsini verməlidir. Bu, .env-in həm qorunduğunu, həm də Git-ə getmədiyini göstərir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>chmod: No such file</code> olsa: 5.2-də .env yaradılmayıb; həmin addımı təkrarlayın.</li>
+    <li><code>git check-ignore</code> uğursuzdursa: <code>.gitignore</code> faylında <code>.env</code> sətrinin olduğunu yoxlayın.</li>
+    <li><code>git ls-files .env</code> faylı göstərsə: .env təsadüfən Git-ə əlavə olunub; dərhal <code>git rm --cached .env</code> edin və mənə xəbər verin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.4</span><h3>.env.example nümunəsini yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>.env.example</code> komandaya lazım olan konfiqurasiyanı göstərir, amma içində real parol və açar olmur. Onun <code>CHANGE_ME</code> yerləri hər istifadəçi öz dəyəri ilə dolduracaq. Bu fayl Git-ə getməlidir, çünki yeni işçi üçün nümunədir. <code>.env</code> ilə <code>.env.example</code> fərqini qarışdırmayın: biri məxfi, digəri ictimai nümunədir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · .env.example</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cat &gt; .env.example &lt;&lt;&#x27;ENV&#x27;
+APP_ENV=development
+APP_TIMEZONE=Asia/Baku
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=mekteb_erp
+DB_USER=mekteb_app
+DB_PASSWORD=CHANGE_ME
+SECRET_KEY=CHANGE_ME
+ENV
+cat .env.example
+git check-ignore -q .env.example || echo &#x27;OK: .env.example izlənir (gizlədilmir)&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>cat .env.example</code> 8 sətir göstərməlidir; <code>SECRET_KEY=CHANGE_ME</code> və <code>DB_PASSWORD=CHANGE_ME</code> dəyərləri real deyil. Sonda <code>OK: .env.example izlənir (gizlədilmir)</code> görünməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Faylda real SECRET_KEY görsəniz: onu təcili <code>CHANGE_ME</code> ilə əvəz edin; real açarı heç vaxt nümunə faylın içində saxlamayın.</li>
+    <li><code>.env.example</code> gizlədilibsə: <code>.gitignore</code> faylında onun adını axtarıb silin.</li>
+    <li>Sətir sayı tam deyilsə: nümunəni yenidən tam yapışdırın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 5 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>SECRET_KEY</code> nə üçündür?</li>
+      <li>Nə üçün <code>.env</code> Git-ə girməməlidir?</li>
+      <li><code>chmod 600 .env</code> nə edir?</li>
+      <li><code>.env</code> ilə <code>.env.example</code> fərqi nədir?</li>
+      <li><code>PASTE_GENERATED_SECRET_HERE</code> yazısı faylda qalarsa nə olar?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Sessiya cookie-lərini imzalamaq üçün — saxta sessiyadan qoruyur.</li>
+        <li>Orada <code>DB_PASSWORD</code> və <code>SECRET_KEY</code> kimi məxfi dəyərlər var.</li>
+        <li>Faylı yalnız sahibi üçün oxunub-yazıla bilən edir: <code>-rw-------</code>.</li>
+        <li><code>.env</code> real məxfi ayarları saxlayır, Git-ə getmir; <code>.env.example</code> isə nümunədir, Git-də qalır.</li>
+        <li>Açar real deyil — autentifikasiya/sessiya imzası işləməyəcək; <code>.env</code> yanlış konfiqurasiya olacaq.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m6">
+  <h2><span class="reqem">07</span> Mərhələ 6 — README: layihənin qısa xəritəsi</h2>
+  <p class="lead-sm">
+    <code>README.md</code> — layihəyə baxan hər kəsin ilk oxuduğu sənəddir.
+    Burada layihənin nə olduğu, hansı mühitdə işlədiyi, qovluqların nə üçün
+    olduğu və yoxlama əmrləri qısa yazılır. Kritik konfiqurasiya və
+    parollar bu faylda yer almır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələ yalnız Markdown sənədi yaradır; əlavə paket lazım deyil.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.1</span><h3>README.md faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> README sənədi Mac-first qaydasını, mövcud vəziyyəti, mühit versiyalarını, qovluqların təyinatını və əsas yoxlama əmrlərini qeyd edir. Markdown başlıqları (<code>#</code>) və cədvəl formatı sənədi oxunaqlı edir. Bu faylı <code>cat &gt; README.md &lt;&lt;'MD'</code> ilə yaradıb <code>wc -l</code> ilə sətir sayını yoxlayırıq.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · README faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cat &gt; README.md &lt;&lt;&#x27;MD&#x27;
+# Məktəb ERP — Mac-first quruluş
+
+Bu layihə əvvəl Linux VM-də qurulmuş Məktəb ERP layihəsinin Mac-də sıfırdan,
+addım-addım qurulan versiyasıdır. Prinsip sadədir: **əvvəl Mac-da qur və yoxla,
+sonra VM-ə deploy et.**
+
+## Mövcud vəziyyət
+
+- **Dərs 01:** Mac mühiti və layihə skeleti tamamlanır.
+- Baza VM-dən gələcək (Dərs 02), tətbiq kodu sonrakı dərslərdə yazılacaq.
+
+## Mühit
+
+| Tərkib | Versiya |
+|---|---|
+| macOS | Apple Silicon (arm64) |
+| Python | 3.14.3 (.venv) |
+| PostgreSQL | 18.7 (Homebrew) |
+| Flask | 3.1.3 |
+| psycopg | 3.3.10 |
+| Gunicorn | 27.0.1 |
+
+## Layihə qovluqları
+
+- `app/` — Flask tətbiqi (sonrakı dərslər)
+- `baza/` — SQL mənbələri və köçürmə sənədləri
+- `scripts/` — yoxlama və yükləmə skriptləri
+- `deploy/` — VM üçün systemd/Nginx konfiqləri (sonra)
+- `docs/` — texniki sənədlər
+- `dersler/` — HTML dərslər
+- `backups/` — ehtiyatlar (Git-ə girmir)
+
+## İlk quraşdırma
+
+```bash
+cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --qur
+```
+
+## Yalnız yoxlama
+
+```bash
+cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
+```
+
+## Təhlükəsizlik
+
+- `.env` faylı Git-ə verilmir.
+- `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
+- `.venv/`, `backups/*.dump` Git-ə girmir.
+
+Növbəti dərs: **Dərs 02 — VM-dən bazanın Mac-a köçürülməsi**.
+MD
+wc -l README.md
+head -5 README.md</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l README.md</code> <b>53</b> göstərməlidir. <code>head -5</code> başlıqları (<code># Məktəb ERP — Mac-first quruluş</code>) göstərməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Fayl 53 sətir deyilsə: Markdown mətnini başdan-sona yenidən kopyalayın.</li>
+    <li><code>README.md: No such file</code> yazılırsa, <code>pwd</code> ilə <code>~/mekteb-erp</code> daxilində olduğunuzu yoxlayın.</li>
+    <li>Sonda <code>head</code> başlığı düzgün göstərmirsə: <code>head -5 README.md</code> çıxışını yoxlayıb mətni yenidən yazın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 6 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>README.md</code> nə üçündür?</li>
+      <li>README-də hansı məlumatlar olmamalıdır?</li>
+      <li><code>README.md</code> nə ilə yazılır və yoxlanılır?</li>
+      <li>Bu dərsdə README-də qeyd olunan növbəti dərs nədir?</li>
+      <li>README-də “Mac-first” nə deməkdir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Layihəyə baxan şəxsin ilk oxuduğu qısa sənəd — məqsəd, mühit, qovluqlar və yoxlama.</li>
+        <li>Real <code>SECRET_KEY</code>, <code>DB_PASSWORD</code> və s. məxfi dəyərlər.</li>
+        <li><code>nano</code> və ya heredoc ilə; <code>wc -l</code> və <code>head</code> ilə yoxlanılır.</li>
+        <li>Dərs 02 — VM-dən bazanın Mac-a köçürülməsi.</li>
+        <li>Layihə əvvəl Mac-da qurulur və yoxlanılır, sonra VM-ə deploy edilir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m7">
+  <h2><span class="reqem">08</span> Mərhələ 7 — Dərsin yoxlama skripti: yoxlama_01.py</h2>
+  <p class="lead-sm">
+    İndiyə qədər hər şeyi əl ilə yoxladıq. İndi onları təkbir skriptdə
+    toplayırıq: <code>scripts/yoxlama_01.py</code>. Bu skript macOS, alətlər,
+    PostgreSQL bağlantısı, qovluqlar, fayllar, 13 paket, <code>.env</code>,
+    Git və layihə sənədlərini yoxlayır. Sonda <code>0 FAIL</code> versə,
+    Dərs 01 uğurla bitmiş sayılır.
+  </p>
+  <div class="callout warn">
+    <span class="label">Bu skripti hələ tam işə salmayın</span>
+    <p>Skript sonda <code>git status</code> təmiz olmasını və Dərs 01 səhifələrinin
+    Git-də olmasını tələb edir. Bu fayllar hələ commit olunmayıb. İndi yalnız
+    <code>py_compile</code> ilə sintaksisini yoxlayın; tam işçi Mərhələ 9-dadır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.1</span><h3>yoxlama_01.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu fayl Dərs 01-in avtomatik qəbul skriptidir. O, platformanı, Homebrew alətlərini, PostgreSQL-in hazırlığını, qovluqları, faylları, <code>.venv</code>-dəki paketləri, <code>.env</code>-in hüquq və dəyərlərini, Git budağını və təmizliyini yoxlayır. Hər yoxlama üçün <code>[PASS]</code> və ya <code>[FAIL]</code> çap edir. Faylın tam kodu aşağıdadır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yoxlama skripti</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/yoxlama_01.py
+nano scripts/yoxlama_01.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_01.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 01 — Məktəb ERP: Mac mühiti və layihə skeletinin yoxlanması.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_01.py
+
+DB-yə qoşulmur; yalnız mühiti, faylları, .venv-i və Git vəziyyətini yoxlayır.
+&quot;&quot;&quot;
+
+from pathlib import Path
+from importlib.metadata import version, PackageNotFoundError
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
+
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+def run(cmd, timeout=25):
+    try:
+        return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, &quot;&quot;, &quot;command not found&quot;)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, &quot;&quot;, &quot;timeout&quot;)
+
+
+def git(*args, timeout=15):
+    env = os.environ.copy()
+    env[&quot;GIT_TERMINAL_PROMPT&quot;] = &quot;0&quot;
+    return subprocess.run([&quot;git&quot;, *args], cwd=ROOT, capture_output=True, text=True,
+                          timeout=timeout, env=env)
+
+
+print(&quot;=&quot; * 70)
+print(&quot;MƏKTƏB ERP — DƏRS 01 YOXLAMASI (macOS, Mac-first)&quot;)
+print(&quot;=&quot; * 70)
+
+section(&quot;1. PLATFORMA VƏ PYTHON&quot;)
+check(platform.system() == &quot;Darwin&quot;, f&quot;macOS: {platform.system()} {platform.mac_ver()[0]}&quot;)
+check(platform.machine() == &quot;arm64&quot;, f&quot;Apple Silicon arm64: {platform.machine()}&quot;)
+check(sys.version_info &gt;= (3, 14), f&quot;Python {sys.version.split()[0]} (3.14+ lazımdır)&quot;)
+check(Path(sys.prefix).resolve() == (ROOT / &quot;.venv&quot;).resolve(),
+      f&quot;Python .venv-dən işləyir: {sys.prefix}&quot;)
+
+section(&quot;2. MAC ALƏTLƏRİ&quot;)
+r = run([&quot;brew&quot;, &quot;--version&quot;])
+check(r.returncode == 0, &quot;Homebrew mövcuddur: &quot; + (r.stdout.splitlines()[0] if r.stdout else &quot;—&quot;))
+r = run([&quot;git&quot;, &quot;--version&quot;])
+check(r.returncode == 0, &quot;Git: &quot; + (r.stdout.strip() or &quot;—&quot;))
+r = run([&quot;psql&quot;, &quot;--version&quot;])
+psql_text = (r.stdout + r.stderr).strip()
+check(r.returncode == 0 and &quot;18&quot; in psql_text, &quot;PostgreSQL client 18: &quot; + psql_text)
+r = run([&quot;nginx&quot;, &quot;-v&quot;])
+nginx_text = (r.stdout + r.stderr).strip()
+check(r.returncode == 0, &quot;Nginx: &quot; + nginx_text)
+r = run([&quot;openssl&quot;, &quot;version&quot;])
+check(r.returncode == 0, &quot;OpenSSL: &quot; + (r.stdout.strip() or &quot;—&quot;))
+r = run([&quot;uv&quot;, &quot;--version&quot;])
+check(r.returncode == 0, &quot;uv: &quot; + (r.stdout.strip() or &quot;—&quot;))
+
+section(&quot;3. POSTGRESQL SERVERİ&quot;)
+r = run([&quot;pg_isready&quot;])
+check(r.returncode == 0, &quot;PostgreSQL qəbul edir: &quot; + (r.stdout.strip() or r.stderr.strip()))
+r = run([&quot;brew&quot;, &quot;services&quot;, &quot;list&quot;])
+started = any(len(line.split()) &gt;= 2 and line.split()[0] == &quot;postgresql@18&quot;
+              and line.split()[1] == &quot;started&quot; for line in r.stdout.splitlines())
+check(started, &quot;brew xidməti: postgresql@18 started&quot;)
+check(Path(&quot;/opt/homebrew/var/postgresql@18&quot;).is_dir(),
+      &quot;PostgreSQL data qovluğu: /opt/homebrew/var/postgresql@18&quot;)
+
+section(&quot;4. LAYİHƏ STRUKTURU&quot;)
+DIRS = [
+    &quot;app&quot;, &quot;app/templates&quot;, &quot;app/static&quot;, &quot;app/static/vendor&quot;,
+    &quot;baza&quot;, &quot;scripts&quot;, &quot;deploy&quot;, &quot;docs&quot;, &quot;dersler&quot;, &quot;dersler/assets&quot;,
+    &quot;backups&quot;, &quot;.github/workflows&quot;,
+]
+missing_dirs = [d for d in DIRS if not (ROOT / d).is_dir()]
+check(not missing_dirs, f&quot;{len(DIRS)} əsas qovluq yerindədir&quot;)
+for d in missing_dirs:
+    print(&quot;    - yoxdur:&quot;, d)
+
+check((ROOT / &quot;dersler/assets/ders.css&quot;).is_file(), &quot;dersler/assets/ders.css var&quot;)
+check((ROOT / &quot;dersler/assets/ders.js&quot;).is_file(), &quot;dersler/assets/ders.js var&quot;)
+
+section(&quot;5. VACİB FAYLLAR&quot;)
+FILES = [
+    &quot;README.md&quot;, &quot;.gitignore&quot;, &quot;requirements.txt&quot;, &quot;requirements.lock&quot;,
+    &quot;.env&quot;, &quot;.env.example&quot;, &quot;scripts/yoxlama_01.py&quot;,
+    &quot;scripts/tam_yukleme_yoxlama_01.sh&quot;,
+    &quot;dersler/index.html&quot;, &quot;dersler/ders_01.html&quot;,
+]
+missing = [f for f in FILES if not (ROOT / f).is_file()]
+check(not missing, f&quot;{len(FILES)} vacib fayl yerindədir&quot;)
+for name in missing:
+    print(&quot;    - yoxdur:&quot;, name)
+
+section(&quot;6. PYTHON PAKETLƏRİ&quot;)
+expected_req = [
+    &quot;flask==3.1.3&quot;,
+    &quot;psycopg[binary]==3.3.10&quot;,
+    &quot;psycopg-pool==3.3.4&quot;,
+    &quot;python-dotenv==1.2.4&quot;,
+    &quot;gunicorn==27.0.1&quot;,
+]
+req_lines = [line.strip() for line in (ROOT / &quot;requirements.txt&quot;).read_text().splitlines()
+             if line.strip() and not line.startswith(&quot;#&quot;)]
+check(req_lines == expected_req, &quot;requirements.txt 5 əsas paketi göstərir&quot;)
+
+locked = {}
+for line in (ROOT / &quot;requirements.lock&quot;).read_text().splitlines():
+    if &quot;==&quot; in line:
+        name, ver = line.strip().split(&quot;==&quot;, 1)
+        locked[name.lower()] = ver
+check(len(locked) &gt;= 13, f&quot;requirements.lock 13+ paket snapshot-u saxlayır ({len(locked)})&quot;)
+lock_errors = []
+for name, expected in locked.items():
+    try:
+        if version(name) != expected:
+            lock_errors.append(f&quot;{name}: {version(name)} != {expected}&quot;)
+    except PackageNotFoundError:
+        lock_errors.append(f&quot;{name}: quraşdırılmayıb&quot;)
+check(not lock_errors, &quot;requirements.lock-dakı bütün versiyalar .venv-ə uyğundur&quot;)
+for line in lock_errors[:8]:
+    print(&quot;    -&quot;, line)
+
+try:
+    import flask, werkzeug, jinja2, markupsafe, itsdangerous, click, blinker
+    import psycopg, psycopg_pool, dotenv, gunicorn
+    check(True, &quot;bütün əsas modullar import olunur&quot;)
+except Exception as exc:
+    check(False, f&quot;import xətası: {exc}&quot;)
+
+r = run([&quot;uv&quot;, &quot;pip&quot;, &quot;check&quot;, &quot;--python&quot;, str(ROOT / &quot;.venv/bin/python&quot;)])
+check(r.returncode == 0, &quot;uv pip check uğurludur&quot;)
+
+section(&quot;7. .env FAYLI&quot;)
+env_text = (ROOT / &quot;.env&quot;).read_text(encoding=&quot;utf-8&quot;)
+env = {}
+for line in env_text.splitlines():
+    if &quot;=&quot; in line:
+        k, v = line.split(&quot;=&quot;, 1)
+        env[k.strip()] = v.strip()
+mode = stat.S_IMODE(os.stat(ROOT / &quot;.env&quot;).st_mode)
+check(mode == 0o600, f&quot;.env hüququ 600-dür (indi {oct(mode)})&quot;)
+for key in (&quot;APP_ENV&quot;, &quot;APP_TIMEZONE&quot;, &quot;DB_HOST&quot;, &quot;DB_PORT&quot;, &quot;DB_NAME&quot;,
+            &quot;DB_USER&quot;, &quot;DB_PASSWORD&quot;, &quot;SECRET_KEY&quot;):
+    check(key in env and bool(env[key]), f&quot;.env-də {key} var&quot;)
+check(re.fullmatch(r&quot;[0-9a-f]{64}&quot;, env.get(&quot;SECRET_KEY&quot;, &quot;&quot;)) is not None,
+      &quot;SECRET_KEY 64 simvollu hex-dir&quot;)
+check(&quot;CHANGE_ME&quot; not in env_text, &quot;.env-də CHANGE_ME yoxdur&quot;)
+check(env.get(&quot;DB_NAME&quot;) == &quot;mekteb_erp&quot;, &quot;DB_NAME=mekteb_erp&quot;)
+check(env.get(&quot;DB_USER&quot;) == &quot;mekteb_app&quot;, &quot;DB_USER=mekteb_app&quot;)
+check(&quot;CHANGE_ME&quot; in (ROOT / &quot;.env.example&quot;).read_text(), &quot;.env.example nümunədir&quot;)
+check(env.get(&quot;SECRET_KEY&quot;) not in (ROOT / &quot;.env.example&quot;).read_text(),
+      &quot;real SECRET_KEY .env.example-da təkrarlanmır&quot;)
+
+r = git(&quot;check-ignore&quot;, &quot;-q&quot;, &quot;.env&quot;)
+check(r.returncode == 0, &quot;git check-ignore .env — fayl Git-dən gizlədilib&quot;)
+r = git(&quot;ls-files&quot;, &quot;--error-unmatch&quot;, &quot;.env&quot;)
+check(r.returncode != 0, &quot;.env təqdim olunmayıb&quot;)
+r = git(&quot;check-ignore&quot;, &quot;-q&quot;, &quot;.venv/test&quot;)
+check(r.returncode == 0, &quot;.venv/ Git-dən gizlədilib&quot;)
+r = git(&quot;check-ignore&quot;, &quot;-q&quot;, &quot;backups/test.dump&quot;)
+check(r.returncode == 0, &quot;backups/*.dump Git-dən gizlədilib&quot;)
+r = git(&quot;check-ignore&quot;, &quot;-q&quot;, &quot;.env.example&quot;)
+check(r.returncode != 0, &quot;.env.example Git-dən gizlədilmir&quot;)
+
+section(&quot;8. GIT VƏ LAYİHƏ FAYLLARI&quot;)
+r = git(&quot;rev-parse&quot;, &quot;--show-toplevel&quot;)
+top = Path(r.stdout.strip()).resolve() if r.returncode == 0 else None
+check(top == ROOT.resolve(), &quot;bu qovluq Git repository-dir&quot;)
+branch = git(&quot;branch&quot;, &quot;--show-current&quot;)
+check(branch.stdout.strip() == &quot;main&quot;, f&quot;cari budaq: {branch.stdout.strip() or &#x27;—&#x27;}&quot;)
+status = git(&quot;status&quot;, &quot;--porcelain&quot;)
+check(status.returncode == 0 and status.stdout.strip() == &quot;&quot;,
+      &quot;git status təmizdir (commit olunmamış dəyişiklik yoxdur)&quot;)
+if status.stdout.strip():
+    for line in status.stdout.splitlines()[:12]:
+        print(&quot;    &quot;, line)
+head = git(&quot;log&quot;, &quot;-1&quot;, &quot;--format=%h %s&quot;)
+check(head.returncode == 0 and bool(head.stdout.strip()), f&quot;son commit: {head.stdout.strip() or &#x27;—&#x27;}&quot;)
+
+tracked = git(&quot;ls-files&quot;).stdout
+check(&quot;.env&quot; not in tracked.splitlines(), &quot;.env izlənən fayllar arasında deyil&quot;)
+check(&quot;scripts/yoxlama_01.py&quot; in tracked.splitlines(), &quot;validator Git-də izlənir&quot;)
+check(&quot;requirements.lock&quot; in tracked.splitlines(), &quot;requirements.lock Git-də izlənir&quot;)
+check(&quot;README.md&quot; in tracked.splitlines(), &quot;README.md Git-də izlənir&quot;)
+check(&quot;dersler/ders_01.html&quot; in tracked.splitlines(), &quot;Dərs 01 HTML Git-də izlənir&quot;)
+
+readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;, errors=&quot;ignore&quot;)
+check(&quot;Mac-first&quot; in readme, &quot;README Mac-first layihəsini izah edir&quot;)
+check((ROOT / &quot;scripts/tam_yukleme_yoxlama_01.sh&quot;).is_file(),
+      &quot;tam_yukleme_yoxlama_01.sh mövcuddur&quot;)
+check((ROOT / &quot;scripts/tam_yukleme_yoxlama_01.sh&quot;).stat().st_mode &amp; stat.S_IXUSR != 0,
+      &quot;tam_yukleme_yoxlama_01.sh icra hüququna malikdir&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 70)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 70)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 01 — Mac mühiti və layihə skeleti hazırdır.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+wc -l scripts/yoxlama_01.py
+.venv/bin/python -m py_compile scripts/yoxlama_01.py
+echo &quot;yoxlama_01.py sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l scripts/yoxlama_01.py</code> <b>231</b> göstərməlidir. <code>py_compile</code> xəta verməməlidir, sonda <code>yoxlama_01.py sintaksisi OK</code> yazılmalıdır. Skriptin tam işə salınması Mərhələ 9-dadır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>py_compile</code> xətası olsa: kodu yarımçıq kopyalamısınız; yenidən tam yapışdırın.</li>
+    <li><code>wc -l</code> 231-dən fərqli olsa: fayl tam deyil, kod yenidən köçürülməlidir.</li>
+    <li>Skripti neçə dəfə işlətsəniz də faylları dəyişmir, bazaya toxunmur; yalnız oxuyur.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 7 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>scripts/yoxlama_01.py</code> nəyi yoxlayır?</li>
+      <li>Nə üçün indi skripti tam işə salmırıq?</li>
+      <li><code>py_compile</code> nə edir?</li>
+      <li><code>[FAIL]</code> sətri nə deməkdir?</li>
+      <li>Skriptin sonda <code>0 FAIL</code> verməsi nəyi təsdiqləyir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>macOS, alətlər, PostgreSQL bağlantısı, qovluqlar, fayllar, 13 paket, .env, Git və sənədləri.</li>
+        <li>Çünki hələ ilk commit yoxdur; <code>git status</code> təmiz olmalıdır.</li>
+        <li>Python faylını bayt-kod kompilyasiyası ilə sintaksis yoxlayır.</li>
+        <li>Həmin yoxlamanın uğursuz olduğunu bildirir — nəticəni düzəltmək lazımdır.</li>
+        <li>Dərs 01-in bütün yoxlamalarının uğurla keçdiyini.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m8">
+  <h2><span class="reqem">09</span> Mərhələ 8 — Tam yükləmə/yoxlama skripti</h2>
+  <p class="lead-sm">
+    Növbəti dəfə bu Mac-da layihəni yenidən qurmaq lazım olsa, hər şeyi əl ilə
+    etmək əvəzinə <code>scripts/tam_yukleme_yoxlama_01.sh</code> faylını işlədəcəyik.
+    Onun <code>--qur</code> rejimi Homebrew alətlərini və <code>.venv</code>-i
+    hazırlayır, sonra yoxlama skriptini başladır. <code>--yoxla</code> rejimi isə
+    heç nəyi dəyişmədən yalnız yoxlayır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — skriptin sintaksisi</span>
+    <p>Bu mərhələdə yeni proqram quraşdırmırıq. Skripti yaradır,
+    <code>bash -n</code> ilə sintaksisini yoxlayır və sonda icra hüququ
+    veririk.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.1</span><h3>tam_yukleme_yoxlama_01.sh faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu Bash skripti Mac üçündür: Homebrew-də çatışmayan alətləri quraşdırır, PostgreSQL xidmətinin işlədiyini yoxlayır, <code>.venv</code>-i hazırlayır, paketləri yeniləyir, <code>requirements.lock</code>-u yenidən yazır. Sonda <code>.venv/bin/python scripts/yoxlama_01.py</code> işlədilir. Skript bazaya toxunmur, heç bir faylı silmir; <code>sudo</code> tələb etmir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tam skript</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/tam_yukleme_yoxlama_01.sh
+nano scripts/tam_yukleme_yoxlama_01.sh</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_01.sh</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 01 — Məktəb ERP: Mac mühiti və layihə skeleti üçün tam yükləmə/yoxlama.
+#
+# İstifadə:
+#   cd ~/mekteb-erp
+#   bash scripts/tam_yukleme_yoxlama_01.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
+#
+# Bu skript bazaya toxunmur, heç nəyi silmir.
+# --qur rejimi Homebrew paketlərini və .venv-i hazırlayır.
+
+set -euo pipefail
+
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+
+usage() {
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;
+    echo &quot;  --qur    Homebrew alətlərini, PostgreSQL 18-i və .venv-i hazırla; sonra yoxla&quot;
+    echo &quot;  --yoxla  yalnız Dərs 01 yoxlamasını işlət (heç nəyi dəyişmir)&quot;
+}
+
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then
+    usage
+    exit 2
+fi
+if [[ &quot;$(uname -s)&quot; != &quot;Darwin&quot; ]]; then
+    echo &quot;❌ Bu skript macOS üçündür; indiki sistem: $(uname -s)&quot;
+    exit 1
+fi
+
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+echo &quot;Layihə qovluğu: $ROOT&quot;
+
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    echo
+    echo &quot;=== 1/4 Homebrew alətləri ===&quot;
+    if ! command -v brew &gt;/dev/null 2&gt;&amp;1; then
+        echo &quot;❌ Homebrew yoxdur. Əvvəlcə https://brew.sh ünvanındakı təlimatı icra edin.&quot;
+        exit 1
+    fi
+    brew --version | head -1
+    for formula in git python@3.14 uv postgresql@18 nginx openssl; do
+        if brew list &quot;$formula&quot; &gt;/dev/null 2&gt;&amp;1; then
+            echo &quot;VAR: $formula&quot;
+        else
+            echo &quot;QURAŞDIRILIR: $formula&quot;
+            brew install &quot;$formula&quot;
+        fi
+    done
+
+    echo
+    echo &quot;=== 2/4 PostgreSQL 18 ===&quot;
+    if ! pg_isready -q; then
+        brew services start postgresql@18
+        sleep 2
+    fi
+    pg_isready
+    psql --version
+
+    echo
+    echo &quot;=== 3/4 .venv və Python paketləri ===&quot;
+    if [[ ! -x .venv/bin/python ]]; then
+        uv venv --python 3.14 .venv
+    fi
+    [[ -f requirements.txt ]] || { echo &quot;❌ requirements.txt yoxdur&quot;; exit 1; }
+    uv pip install --python .venv/bin/python --requirement requirements.txt
+    uv pip freeze --python .venv/bin/python &gt; requirements.lock
+fi
+
+if [[ ! -x .venv/bin/python ]]; then
+    echo &quot;❌ .venv yoxdur. Əvvəlcə: bash scripts/tam_yukleme_yoxlama_01.sh --qur&quot;
+    exit 1
+fi
+if [[ ! -f .env ]]; then
+    echo &quot;❌ .env yoxdur. Dərs 01-in .env addımını icra edin.&quot;
+    exit 1
+fi
+if [[ ! -f scripts/yoxlama_01.py ]]; then
+    echo &quot;❌ scripts/yoxlama_01.py yoxdur.&quot;
+    exit 1
+fi
+
+chmod 600 .env 2&gt;/dev/null || true
+
+echo
+echo &quot;=== DƏRS 01 YOXLAMASI ===&quot;
+exec .venv/bin/python scripts/yoxlama_01.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · Bash yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+chmod +x scripts/tam_yukleme_yoxlama_01.sh
+bash -n scripts/tam_yukleme_yoxlama_01.sh
+wc -l scripts/tam_yukleme_yoxlama_01.sh
+echo &quot;tam_yukleme_yoxlama_01.sh sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>bash -n</code> xəta verməməlidir. <code>wc -l</code> <b>89</b> göstərməlidir. Sonda <code>tam_yukleme_yoxlama_01.sh sintaksisi OK</code> görünməlidir. Skriptin <code>--qur</code> rejimi Mərhələ 9-dadır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>bash -n</code> xəta verirsə: faylı tam yenidən kopyalayın.</li>
+    <li><code>wc -l</code> 89-dan fərqli olsa: fayl tam deyil.</li>
+    <li><code>chmod +x</code> işləmirsə: faylın yerləşdiyi qovluğun yazma hüququnu yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 8 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>tam_yukleme_yoxlama_01.sh --qur</code> nə edir?</li>
+      <li><code>--yoxla</code> rejimi nə edir?</li>
+      <li>Skript niyə <code>brew services start postgresql@18</code> çağıra bilər?</li>
+      <li>Skript fayl silirmi və ya bazaya toxunurmu?</li>
+      <li>Skriptin faylında niyə <code>chmod +x</code> edirik?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Homebrew alətlərini, PostgreSQL-i, .venv-i və paketləri hazırlayır; sonra yoxlayır.</li>
+        <li>Heç nəyi dəyişmir, yalnız <code>yoxlama_01.py</code>-i işlədir.</li>
+        <li>PostgreSQL serveri hələ başlamamışsa, onu bu əmrlə qaldırır.</li>
+        <li>Xeyr; bazaya qoşulmur, fayl silmir, yalnız quraşdırma və yoxlama edir.</li>
+        <li>Skripti <code>./scripts/...</code> kimi birbaşa icra edə bilmək üçün.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m9">
+  <h2><span class="reqem">10</span> Mərhələ 9 — İlk commit, tam yoxlama və qəbul</h2>
+  <p class="lead-sm">
+    Bütün fayllar hazırdır. İndi Git-ə onları ilk dəfə yazırıq və
+    <code>main</code> budağında təmiz bir başlanğıc commit-i yaradırıq.
+    Sonra tam yükləmə/yoxlama skriptini işə salıb <code>0 FAIL</code>
+    nəticəsini görürük. Yalnız bu nəticədən sonra Dərs 01 bitmiş sayılır.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələ Git əmrləri və artıq quraşdırdığımız skriptlərdir.
+    Yeni alət lazım deyil.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.1</span><h3>Bütün faylları commit üçün yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əmrlər Git-in nə izlədiyini və nəyi yeni fayl kimi gördüyünü göstərir. <code>git status --short</code> <code>??</code> ilə başlayan sətirləri göstərir: bunlar hələ Git-ə əlavə olunmadı. Əvvəlcə bunlara baxırıq, sonra <code>git add .</code> ilə hamısını səhnəyə qoyuruq. <code>git diff --cached --stat</code> səhnədə nə olduğunu qısaca göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · Git səhnəsi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git add .
+git status --short
+git diff --cached --stat</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>git status --short</code> başlanğıcda <code>??</code> sətirləri göstərməlidir; <code>git add .</code>-dən sonra onların qarşısında <code>A</code> hərfi olacaq. Səhnədə <code>.env</code> və <code>.venv/</code> görünməməlidir — onlar .gitignore sayəsində cüt cüt gizlədilib.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>.env</code> səhnədə görünürsə: dərhal <code>git reset .env</code> edin və <code>.gitignore</code>-da <code>.env</code> sətrinin olduğunu yoxlayın.</li>
+    <li><code>.venv/</code> görünürsə: <code>git reset .venv</code> edib .gitignore-u yoxlayın.</li>
+    <li>Gözləmədiyiniz fayl varsa: <code>git diff --cached -- fayl</code> ilə əvvəlcə oxuyun, sonra nə edəcəyinizi qərar verin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.2</span><h3>İlk commit-i yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>git commit</code> səhnədəki bütün faylları tarixçəyə yazır. Mesaj “Dərs 01: Mac mühiti və layihə skeleti” olacaq; mesaj qısa və nə edildiyini göstərir. <code>git log --oneline -1</code> bu commit-i göstərməlidir. <code>git status -sb</code> isə iş qovluğunun indi təmiz olduğunu təsdiqləyir: artıq commit olunmamış dəyişiklik yoxdur.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · ilk commit</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git commit -m &quot;Dərs 01: Mac mühiti və layihə skeleti&quot;
+git log --oneline -1
+git status -sb</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxışda <code>[main ...] Dərs 01: Mac mühiti və layihə skeleti</code> sətri görünməlidir. <code>git status -sb</code> yalnız <code>## main</code> göstərməlidir (fayl siyahısı olmamalıdır — iş qovluğu təmizdir).</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Please tell me who you are</code> olsa: <code>git config --global user.name "Ad Soyad"</code> və <code>git config --global user.email "email@example.com"</code> edin.</li>
+    <li><code>nothing to commit</code> olsa: 9.1-də <code>git add .</code> işlədiyinizi yoxlayın.</li>
+    <li>Commit sonrası statusda nəsə qalırsa: <code>git status --short</code> ilə baxın; .DS_Store görünürsə, .gitignore-da <code>.DS_Store</code> sətrini yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.3</span><h3>Tam yoxlama skriptini işə sal: --qur</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> İndi <code>--qur</code> rejimini işlədirik. O, Homebrew alətlərini yoxlayacaq, PostgreSQL-nin hazır olduğunu təsdiqləyəcək, <code>.venv</code>-i təzələyəcək, sonra <code>yoxlama_01.py</code>-i başladacaq. Sondan əvvəl <code>Installed ... packages</code> kimi xətlər görə bilərsiniz — bu, artıq hər şey hazır olanda yenə oluna bilər. Sonda <b>0 FAIL</b> görməliyik.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tam yükləmə və yoxlama</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --qur</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxış <code>=== DƏRS 01 YOXLAMASI ===</code> bölməsinə keçməli və <code>YEKUN NƏTİCƏ: ... 0 FAIL</code> ilə bitməlidir. Sonda <code>HƏR ŞEY HAZIRDIR: Dərs 01 — Mac mühiti və layihə skeleti hazırdır.</code> yazılmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Bir <code>[FAIL]</code> sətri varsa: onun göstərdiyi faylı / addımı düzəldin, sonra skripti təkrar işlədin.</li>
+    <li><code>brew: command not found</code> olsa: Homebrew quraşdırın; skriptin əvvəlində göstərilən mesajı oxuyun.</li>
+    <li>Xidmət xətası olsa: <code>brew services start postgresql@18</code> ilə yenidən başladın və <code>pg_isready</code> ilə yoxlayın.</li>
+    <li><code>.env yoxdur</code> yazılırsa: 5.2-ni tamamlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.4</span><h3>Yalnız yoxlama rejimi və son təsdiq</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Artıq heç nəyi dəyişmədən <code>--yoxla</code> rejimini işlədirik. Bu, nəticənin təkrar olunmasını və skriptin təmiz yoxlama işlədiyini göstərir. <code>echo $?</code> son əmrin çıxış kodunu göstərir: <code>0</code> uğurdur. <code>git status -sb</code> yenə təmiz <code>main</code> göstərməlidir; <code>git log --oneline -1</code> isə ilk commit-i təsdiqləyir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yalnız yoxlama</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
+echo $?
+git status -sb
+git log --oneline -1</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>0 FAIL</code>, <code>echo $?</code> → <code>0</code>, <code>git status -sb</code> → <code>## main</code> və <code>git log</code> → <code>Dərs 01: Mac mühiti və layihə skeleti</code> görünməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>echo $?</code> 0 deyilsə: yuxarıdaki <code>[FAIL]</code> sətrinə baxıb düzəldin.</li>
+    <li>Statusda dəyişiklik varsa: <code>git status --short</code> çıxışına baxın; məsələn <code>.DS_Store</code> üçün <code>.gitignore</code>-a sətri əlavə edin.</li>
+    <li>Validator artıq commit-dən sonra işlədiyinə əmin olun.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 9 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>İlk commit-dən əvvəl niyə <code>git status --short</code> işlədirik?</li>
+      <li><code>git add .</code> nə edir?</li>
+      <li>İlk commit mesajı nədir?</li>
+      <li><code>--qur</code> ilə <code>--yoxla</code> rejimləri arasındakı fərq nədir?</li>
+      <li>Dərs 01-in yekun qəbul əlaməti nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Nəyin yeni, nəyin dəyişmiş olduğunu və .env/.venv-in səhnəyə düşmədiyini görmək üçün.</li>
+        <li>Bütün uyğun faylları Git səhnəsinə əlavə edir (izlənənlər üçün).</li>
+        <li><code>Dərs 01: Mac mühiti və layihə skeleti</code>.</li>
+        <li><code>--qur</code> mühiti hazırlayıb yoxlayır; <code>--yoxla</code> yalnız yoxlayır.</li>
+        <li><code>0 FAIL</code>, <code>echo $?</code> → 0 və <code>git status</code> təmiz olması.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+
+<section class="section" id="yekun">
+  <h2><span class="reqem">11</span> Yekun suallar və qəbul</h2>
+  <p class="lead-sm">
+    Dərs 01-in sonunda bu Mac-da yeni, təmiz və yoxlanıla bilən bir layihə
+    əsası olmalıdır. Aşağıdakı qəbul cədvəlini sətir-sətir yoxlayın. Hamısı
+    uyğundursa, Dərs 02-yə keçə bilərik.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Yoxlama</th><th>Nə görünməlidir?</th></tr></thead>
+      <tbody>
+        <tr><td>Layihə qovluğu</td><td><code>/Users/royatalibova/mekteb-erp</code> mövcuddur</td></tr>
+        <tr><td>Skelet</td><td><code>app/</code>, <code>baza/</code>, <code>scripts/</code>, <code>deploy/</code>, <code>docs/</code>, <code>dersler/</code>, <code>backups/</code>, <code>.github/</code></td></tr>
+        <tr><td>Mühit</td><td>.venv Python 3.14.3; 13 paket; PostgreSQL 18.7 hazırdır</td></tr>
+        <tr><td>Gizlilik</td><td><code>.env</code> 600 hüquqdadır, SECRET_KEY 64 hex; Git izləmir</td></tr>
+        <tr><td>Git</td><td><code>main</code> budağı; ilk commit; <code>git status</code> təmiz</td></tr>
+        <tr><td>Yoxlama</td><td><code>yoxlama_01.py</code> → 0 FAIL; <code>echo $?</code> → 0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gündəlik qısa yoxlama</h3>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Qısa xatırlatma</b> · Dərs 01 yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
+echo $?
+git status -sb</code></pre>
+</div>
+
+  <div class="callout tip">
+    <span class="label">Tez-tez rast gəlinən xətalar</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Simptom</th><th>Nə etməli?</th></tr></thead>
+        <tbody>
+          <tr><td><code>command not found: brew</code></td><td>Homebrew yoxdur; <code>brew.sh</code> səhifəsindəki quraşdırma əmrini işlədin.</td></tr>
+          <tr><td><code>pg_isready: no response</code></td><td><code>brew services start postgresql@18</code>, sonra bir az gözləyib təkrar yoxlayın.</td></tr>
+          <tr><td><code>ModuleNotFoundError</code></td><td><code>.venv/bin/python</code> ilə işlədin; <code>uv pip install --python .venv/bin/python -r requirements.txt</code>.</td></tr>
+          <tr><td><code>git status</code> təmiz deyil</td><td><code>git status --short</code> ilə baxın; <code>.env</code> və <code>.venv</code> görünürsə, .gitignore səhvdir.</td></tr>
+          <tr><td>SECRET_KEY placeholder qalıb</td><td><code>nano .env</code> ilə 64 simvollu açarı yerləşdirin.</td></tr>
+          <tr><td>Validator <code>[FAIL]</code> verir</td><td>Həmin sətri oxuyun; yuxarıdaki uyğun mərhələyə qayıdın və düzəldin.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Yekun — 5 böyük sual</h3>
+  <ol>
+      <li>Nə üçün layihəni əvvəl Mac-da qurub yoxlayırıq, sonra VM-ə aparırıq?</li>
+      <li>Dərs 01-də hansı iki sirli dəyəri qoruyuruq və onlar hara yazılır?</li>
+      <li><code>.venv</code> nə üçün lazımdır?</li>
+      <li>İlk commit-dən əvvəl nəyi yoxlamalıyıq?</li>
+      <li>Dərs 01 uğurla bitibsə, hansı iki əmr <code>0 FAIL</code> və <code>0</code> verməlidir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Kodu real mühitdə sürətli yoxlamaq, problemləri VM-də deyil, burada görmək üçün; sonra yoxlanmış vəziyyət VM-ə deploy olunur.</li>
+        <li><code>SECRET_KEY</code> və <code>DB_PASSWORD</code>; <code>.env</code> faylında saxlanılır, Git-ə getmir.</li>
+        <li>Layihənin Python paketləri sistemdən ayrı, təmiz virtual mühitdə qalsın deyə.</li>
+        <li><code>git status --short</code> və <code>git diff --cached --stat</code> ilə səhnədə .env/.venv yoxdur; yalnız lazımi fayllar var.</li>
+        <li><code>bash scripts/tam_yukleme_yoxlama_01.sh --yoxla</code> (0 FAIL) və <code>echo $?</code> (0).</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="sozluk">
+  <h2><span class="reqem">12</span> Sözlük — sadə dildə izah</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Termin</th><th>Sadə izah</th></tr></thead>
+      <tbody>
+        <tr><td><b>Mac-first</b></td><td>Əvvəl Mac-da qurub yoxlamaq, sonra VM-ə deploy etmək qaydası.</td></tr>
+        <tr><td><b>Terminal</b></td><td>macOS-da əmrləri yazdığımız tətbiq (Spotlight: ⌘Space → Terminal).</td></tr>
+        <tr><td><b>~</b></td><td>Cari istifadəçinin ev qovluğu: <code>/Users/royatalibova</code>.</td></tr>
+        <tr><td><b>Homebrew</b></td><td>macOS üçün paket meneceri; <code>brew</code> əmri ilə işlənir.</td></tr>
+        <tr><td><b>PATH</b></td><td>Əmrlərin axtarıldığı qovluqların siyahısı.</td></tr>
+        <tr><td><b>.venv</b></td><td>Layihənin öz Python virtual mühiti; paketlər burada saxlanır.</td></tr>
+        <tr><td><b>uv</b></td><td>Sürətli Python paket və virtual mühit idarəetmə aləti.</td></tr>
+        <tr><td><b>requirements.txt</b></td><td>Layihənin 5 əsas Python asılılığı.</td></tr>
+        <tr><td><b>requirements.lock</b></td><td>Quraşdırılmış bütün 13 paketin dəqiq versiya snapshot-u.</td></tr>
+        <tr><td><b>.env</b></td><td>Baza bağlantısı və SECRET_KEY kimi məxfi ayarların faylı; Git-ə getmir.</td></tr>
+        <tr><td><b>SECRET_KEY</b></td><td>Flask sessiya cookie-lərini imzalamaq üçün gizli açar.</td></tr>
+        <tr><td><b>.env.example</b></td><td>Real dəyərləri olmayan, komanda üçün nümunə konfiqurasiya.</td></tr>
+        <tr><td><b>.gitignore</b></td><td>Git-in izləməməli olduğu faylların qaydaları.</td></tr>
+        <tr><td><b>Git repository</b></td><td>Layihənin faylları və bütün tarixçəsi; içində <code>.git</code> qovluğu var.</td></tr>
+        <tr><td><b>commit</b></td><td>Tarixçədə yadda saxlama nöqtəsi: dəyişikliklər + mesaj.</td></tr>
+        <tr><td><b>main</b></td><td>Əsas budaq; layihənin sabit vəziyyəti burada saxlanılır.</td></tr>
+        <tr><td><b>stage / staging</b></td><td>Növbəti commit-ə hazırlanan dəyişikliklər səbəti.</td></tr>
+        <tr><td><b>pg_isready</b></td><td>PostgreSQL serverinin qəbul etməyə hazır olub-olmadığını yoxlayan alət.</td></tr>
+        <tr><td><b>pgcrypto</b></td><td>PostgreSQL-in şifrə hash-ləri üçün genişlənməsi.</td></tr>
+        <tr><td><b>ICU / collation</b></td><td>Mətnlərin dil qaydalarına görə sıralanması; burada az-Latn-AZ.</td></tr>
+        <tr><td><b>psql</b></td><td>PostgreSQL-in komanda sətri müştərisi.</td></tr>
+        <tr><td><b>shell script</b></td><td>Bir neçə əmri bir faylda saxlayıb bir dəfəyə işlətmək üçün skript.</td></tr>
+        <tr><td><b>yoxlama skripti</b></td><td>Layihə vəziyyətini avtomatik yoxlayan Python faylı.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>
+    <b>Dərs 01 — Mac mühiti və layihə əsası.</b>
+    Məktəb ERP · Mac-first kurs · 24 dekabr 2026.
+  </p>
+  <p>
+    10 mərhələ · 50 sual · 1 tam yoxlama skripti.
+    <a href="index.html">Dərslər cədvəli</a>.
+  </p>
+  <p class="footnote">
+    Növbəti dərs: <b>Dərs 02 — VM-dən bazanın Mac-a köçürülməsi.</b>
+    (Dump, rollar, ICU locale, bərpa və atributların yoxlanması.)
+  </p>
+</footer>
+
+</div>
+</main>
+
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>
+

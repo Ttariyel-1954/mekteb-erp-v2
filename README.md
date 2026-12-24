@@ -1,0 +1,53 @@
+# Məktəb ERP — Mac-first quruluş
+
+Bu layihə əvvəl Linux VM-də qurulmuş Məktəb ERP layihəsinin Mac-də sıfırdan,
+addım-addım qurulan versiyasıdır. Prinsip sadədir: **əvvəl Mac-da qur və yoxla,
+sonra VM-ə deploy et.**
+
+## Mövcud vəziyyət
+
+- **Dərs 01:** Mac mühiti və layihə skeleti tamamlanır.
+- Baza VM-dən gələcək (Dərs 02), tətbiq kodu sonrakı dərslərdə yazılacaq.
+
+## Mühit
+
+| Tərkib | Versiya |
+|---|---|
+| macOS | Apple Silicon (arm64) |
+| Python | 3.14.3 (.venv) |
+| PostgreSQL | 18.7 (Homebrew) |
+| Flask | 3.1.3 |
+| psycopg | 3.3.10 |
+| Gunicorn | 27.0.1 |
+
+## Layihə qovluqları
+
+- `app/` — Flask tətbiqi (sonrakı dərslər)
+- `baza/` — SQL mənbələri və köçürmə sənədləri
+- `scripts/` — yoxlama və yükləmə skriptləri
+- `deploy/` — VM üçün systemd/Nginx konfiqləri (sonra)
+- `docs/` — texniki sənədlər
+- `dersler/` — HTML dərslər
+- `backups/` — ehtiyatlar (Git-ə girmir)
+
+## İlk quraşdırma
+
+```bash
+cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --qur
+```
+
+## Yalnız yoxlama
+
+```bash
+cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
+```
+
+## Təhlükəsizlik
+
+- `.env` faylı Git-ə verilmir.
+- `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
+- `.venv/`, `backups/*.dump` Git-ə girmir.
+
+Növbəti dərs: **Dərs 02 — VM-dən bazanın Mac-a köçürülməsi**.

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərslər | Məktəb ERP — Mac-first</title>
+<meta name="description" content="Məktəb ERP layihəsinin Mac-first HTML5 dərsləri: macOS, PostgreSQL 18, Python 3.14, Flask, Git, Gunicorn və VM deploy.">
+<link rel="stylesheet" href="assets/ders.css">
+</head>
+<body id="top">
+<div class="wrap">
+
+<header class="hero">
+  <div class="badge">Məktəb ERP · Mac-first</div>
+  <h1>Mac-first dərslər: <em>sıfırdan</em> işlək layihəyə</h1>
+  <p class="lead">
+    Artıq kodları VM-də deyil, əvvəlcə bu Mac-da qurub yoxlayırıq.
+    Sonra yoxlanmış layihəni VM-ə deploy edəcəyik. Hər dərsdə
+    mərhələ-mərhələ izah, kiçik kod blokları, yoxlama və 5 sual var.
+  </p>
+  <div class="meta">
+    <span><b>macOS</b> arm64</span>
+    <span><b>PostgreSQL</b> 18.7</span>
+    <span><b>Python</b> 3.14</span>
+    <span><b>Flask</b> 3.1</span>
+    <span><b>10</b> mərhələ</span>
+    <span><b>50</b> sual</span>
+  </div>
+</header>
+
+<section class="section" id="dersler">
+  <h2><span class="reqem">01</span> Dərslər</h2>
+  <p class="lead-sm">
+    Kurs addım-addım gedir. Dərs 01 Mac mühitini və yeni <code>~/mekteb-erp</code>
+    layihə qovluğunun skeletini qurur. Dərs 02-də VM-dən gətirilən baza bərpa
+    olunacaq. Hər dərsin sonunda <code>yoxlama_XX.py</code> və
+    <code>tam_yukleme_yoxlama_XX.sh</code> olacaq.
+  </p>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+      <span class="pill">Dərs 01 · hazır</span>
+      <h3>Mac mühiti və layihə əsası</h3>
+      <p>
+        macOS alətləri, PostgreSQL 18, <code>.venv</code>, 13 paket,
+        <code>.env</code>, Git repository, README və ilk yoxlama skripti.
+      </p>
+      <a class="btn primary" href="ders_01.html">Dərs 01-i aç</a>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 02 · plan</span>
+      <h3>VM-dən bazanın Mac-a köçürülməsi</h3>
+      <p>
+        VM-dən <code>pg_dump</code>, rollar, ICU locale, bərpa, tam atribut
+        yoxlaması: 55 cədvəl, 15 view, 12 funksiya, 7 trigger, 28 indeks.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 02B · plan</span>
+      <h3>Baza laboratoriyası</h3>
+      <p>
+        Bərpa olunmuş bazanı 50 sorğu ilə kəşf etmək: sxem, JOIN,
+        aqreqasiya, view, trigger, indeks.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 03-A · plan</span>
+      <h3>Flask panelin əsası</h3>
+      <p>
+        Giriş, roller, dashboard, şagirdlər, müəllimlər, siniflər və CRUD.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 03-B · plan</span>
+      <h3>Qalan modullar</h3>
+      <p>
+        Qalan modulların tamamlanması, rol icazələri və yekun yoxlamalar.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 04 · plan</span>
+      <h3>Dərs cədvəli modulu</h3>
+      <p>
+        HTMX ilə canlı filtr, 5×8 həftəlik cədvəl və konflikt yoxlamaları.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 05 · plan</span>
+      <h3>Git və GitHub</h3>
+      <p>
+        Branch, Pull Request, review, GitHub Actions, qorunan <code>main</code>,
+        release tag və komanda işi.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 06 · plan</span>
+      <h3>Mac-da istehsal sınağı</h3>
+      <p>
+        Gunicorn, <code>wsgi.py</code>, 8000 portu, <code>curl</code> yoxlamaları
+        və Mac üzərində yekun test.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 07 · plan</span>
+      <h3>VM-ə deploy</h3>
+      <p>
+        systemd, Nginx, daxili CA/sertifikat, HTTPS, UFW və monitorinq.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+
+    <div class="card">
+      <span class="pill">Dərs 08 · plan</span>
+      <h3>Təhvil və bərpa</h3>
+      <p>
+        Monitorinq, bərpa sınağı, istifadəçi təlimi və qəbul aktı.
+      </p>
+      <span class="btn ghost" aria-disabled="true">Plan</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prinsip">
+  <h2><span class="reqem">02</span> Mac-first qaydası</h2>
+  <div class="callout decision">
+    <span class="label">Dəyişiklik necə gedir?</span>
+    <ol>
+      <li>Hər dərsin kodunu bu Mac-da yazırıq və işlədirik.</li>
+      <li>Yoxlama skripti <b>0 FAIL</b> verənə qədər növbəti mərhələyə keçmirik.</li>
+      <li>Yalnız tam yoxlanmış vəziyyəti sonradan VM-ə deploy edirik.</li>
+      <li>Köhnə <code>~/Məktəb_ERP-si</code> qovluğu ehtiyat kimi toxunulmaz qalır.</li>
+    </ol>
+  </div>
+  <div class="callout note">
+    <span class="label">Hər dərsin formatı</span>
+    <p>
+      3-4 cümlə izah → kiçik kod bloku → <b>Yoxlama</b> → nəticə fərqli olsa
+      <b>“Nəticə belə deyilsə”</b> → 5 sual → dərsin sonunda
+      <code>yoxlama_XX.py</code> və <code>tam_yukleme_yoxlama_XX.sh</code>.
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>
+    <b>Məktəb ERP — Mac-first dərslər.</b> 24 dekabr 2026.
+  </p>
+  <p>
+    Dərs 01 hazırdır · növbəti dərs: Dərs 02 — VM-dən bazanın Mac-a köçürülməsi.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
