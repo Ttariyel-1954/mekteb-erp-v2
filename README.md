@@ -6,7 +6,7 @@ sonra VM-ə deploy et.**
 
 ## Mövcud vəziyyət
 
-- **Dərs 01:** Mac mühiti və layihə skeleti tamamlanır.
+- **Dərs 01:** Mac mühiti və layihə skeleti tamamlandı (54 PASS, 0 FAIL).
 - Baza VM-dən gələcək (Dərs 02), tətbiq kodu sonrakı dərslərdə yazılacaq.
 
 ## Mühit
