@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 02 — VM-dən bazanın Mac-a köçürülməsi | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Mac-first Dərs 02: VM-dəki mekteb_erp bazasını pg_dump ilə götürüb Mac-da pg_restore ilə bərpa etmək, rolları, ICU locale, ACL və 1000 şagirdi yoxlamaq.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js"></script>
+</head>
+<body id="top">
+
+<div id="progress"></div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="index.html">
+    <span class="logo">ME</span>
+    <span><b>Məktəb ERP</b><span>Dərs 02 · Baza köçürməsi</span></span>
+  </a>
+  <span class="status">Şagird versiyası</span>
+
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris"><span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar"><span class="n">Q</span> İki terminal, iki vəzifə</a>
+    <a href="#m0"><span class="n">01</span> Mərhələ 0 — Başlanğıc</a>
+    <a href="#m1"><span class="n">02</span> Mərhələ 1 — VM-də mənbə yoxlaması</a>
+    <a href="#m2"><span class="n">03</span> Mərhələ 2 — Tam dump</a>
+    <a href="#m3"><span class="n">04</span> Mərhələ 3 — Mac-a köçürmə</a>
+    <a href="#m4"><span class="n">05</span> Mərhələ 4 — Rollar</a>
+    <a href="#m5"><span class="n">06</span> Mərhələ 5 — pg_restore</a>
+    <a href="#m6"><span class="n">07</span> Mərhələ 6 — Atribut yoxlaması</a>
+    <a href="#m7"><span class="n">08</span> Mərhələ 7 — yoxlama_02.py</a>
+    <a href="#m8"><span class="n">09</span> Mərhələ 8 — Tam skript</a>
+    <a href="#m9"><span class="n">10</span> Mərhələ 9 — Yekun qəbul</a>
+    <a href="#yekun"><span class="n">11</span> Yekun suallar</a>
+    <a href="#sozluk"><span class="n">12</span> Sözlük</a>
+  </nav>
+
+  <div class="komek">
+    <b>Qayda:</b> hər addımda <b>nə edirik → dəqiq əmr → nə görməliyik</b>.
+    Hər blokun etiketində <b>VM terminalı</b> və ya <b>Mac terminalı</b> olduğu yazılıb.
+  </div>
+
+  <div class="diger">
+    <div class="sinif">Kurs</div>
+    <nav>
+      <a href="index.html"><span class="n">⌂</span> Dərslər cədvəli</a>
+      <a href="ders_01.html"><span class="n">01</span> Mac mühiti və layihə əsası</a>
+      <a href="ders_02.html"><span class="n">●</span> Dərs 02 — Baza köçürməsi</a>
+    </nav>
+  </div>
+</aside>
+
+<main class="main">
+<div class="wrap">
+
+<header class="hero">
+  <div class="crumb"><a href="index.html">Dərslər</a> / Dərs 02 / <b>Baza köçürməsi</b></div>
+  <div class="badge">Dərs 02 · Mac-first</div>
+  <h1>VM-dən Mac-a: <em>heç bir sətri itirmədən</em></h1>
+  <p class="lead">
+    Dərs 01-də yaratdığımız <code>~/mekteb-erp</code> layihəsinə indi əsl baza
+    gəlir. VM-dəki <code>mekteb_erp</code> bazasının tam dump-ını
+    <code>pg_dump</code> ilə alırıq, Mac-a köçürürük, rolları qururuq və
+    <code>pg_restore --create</code> ilə bərpa edirik. Sonda yoxlama
+    <b>0 FAIL</b>, 55 cədvəl, 1000 şagird və 85 biznes yoxlaması təsdiqlənir.
+  </p>
+  <div class="meta">
+    <span><b>55</b> cədvəl</span>
+    <span><b>15</b> view</span>
+    <span><b>1000</b> şagird</span>
+    <span><b>10</b> mərhələ</span>
+    <span><b>50</b> sual</span>
+    <span><b>78</b> PASS <span>· 0 FAIL</span></span>
+  </div>
+</header>
+
+<section class="section" id="giris">
+  <h2><span class="reqem">00</span> Bu dərs nədir?</h2>
+  <p class="lead-sm">
+    Dərs 01-də Mac-da təmiz bir layihə qovluğu, <code>.venv</code>,
+    <code>.env</code> və Git repo yaratdıq. Bu dərs onun üzərinə
+    <b>VM-də artıq işləyən bazanı</b> gətirir. Baza sıfırdan qurulmur:
+    VM-dən alınan dump-un içində sxem, 1000 şagirdlik məlumat, funksiyalar,
+    trigger-lər, indekslər, sahiblik və icazələr birlikdə gəlir.
+  </p>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+      <span class="pill">Bu dərsdə nə edirik?</span>
+      <h3>Dump → köçürmə → bərpa</h3>
+      <p>
+        VM-də <code>pg_dump --format=custom --create</code> ilə dump,
+        <code>scp</code> ilə Mac-a köçürmə, SHA-256 yoxlaması,
+        rolların hazırlanması və <code>pg_restore --create</code> ilə bərpa.
+      </p>
+    </div>
+    <div class="card amber">
+      <span class="pill">Nə qoruyuruq?</span>
+      <h3>Bazanın atributları</h3>
+      <p>
+        Sahə adları, tiplər, constraint-lər, indekslər, view-lər, funksiyalar,
+        trigger-lər, sequence dəyərləri, sahiblik, ACL-lər, <code>pgcrypto</code>
+        və ICU locale <code>az-Latn-AZ</code>.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill">Nəticə nə olacaq?</span>
+      <h3>Mac-da 78 PASS</h3>
+      <p>
+        <code>yoxlama_02.py</code> bərpanı yoxlayacaq: 55 cədvəl, 15 view,
+        12 funksiya, 7 trigger, 28 indeks, 1000 şagird, 1131 dərs yazısı,
+        0 konflikt və mekteb_app / mekteb_ro hüquqları.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <span class="label">Niyə dump, niyə pg_restore?</span>
+    <ol>
+      <li><code>pg_dump</code> bazanın <b>həm strukturunu, həm məlumatını</b> bir fayla yazır.</li>
+      <li><code>--format=custom</code> sıxılmış dump yaradır: <code>pg_restore --list</code> ilə içini yoxlamaq olur.</li>
+      <li><code>--create</code> dump-un içində <code>CREATE DATABASE</code> əmrini və ICU locale-i saxlayır.</li>
+      <li><code>pg_restore --create</code> bu əmri işə salıb bazanı eyni atributlarla bərpa edir.</li>
+      <li>Ona görə sıfırdan 55 cədvəli yenidən yazmırıq; VM-də artıq sınaqdan çıxmış bazanı götürürük.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Təhlükəsizlik sərhədi</span>
+    <ul>
+      <li>VM-dəki bazaya <b>heç nə yazmırıq</b>: yalnız <code>pg_dump</code> oxuyur.</li>
+      <li>Mac-da <code>mekteb_erp</code> artıq varsa, təsadüfi silmirik; əvvəlcə onun nə olduğunu yoxlayırıq.</li>
+      <li>Dump faylını iki dəfə yoxlayırıq: <code>pg_restore --list</code> + SHA-256.</li>
+      <li>VM-dəki köhnə layihə qovluqları bu dərsdə silinmir — əvvəl köçürmə tam təsdiqlənməlidir.</li>
+    </ul>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Bu dərsin yeri</span>
+    <p>
+      Dərs 01 bitmiş olmalıdır: <code>tam_yukleme_yoxlama_01.sh --yoxla</code>
+      <b>54 PASS, 0 FAIL</b> verməlidir. Dərs 02 baza ilə işləyir;
+      Flask tətbiqi Dərs 03-də başlayır. Dərs 02B-də hazır bazanı 50 sorğu ilə
+      araşdıracağıq.
+    </p>
+  </div>
+
+  <h3>Bu dərsin qısa xəritəsi</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>№</th><th>Mərhələ</th><th>Bu mərhələdən sonra</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Hazırlıq</td><td>Dərs 01-in nəticəsi yoxlanıldı</td></tr>
+        <tr><td>1</td><td>VM-də mənbə</td><td>Bazanın adı, sahibi, locale-i göründü</td></tr>
+        <tr><td>2</td><td>Tam dump</td><td><code>mekteb_erp.dump</code> + SHA-256</td></tr>
+        <tr><td>3</td><td>Mac-a köçürmə</td><td>Dump <code>backups/vm/</code> qovluğundadır</td></tr>
+        <tr><td>4</td><td>Rollar</td><td><code>mekteb_owner</code>, <code>mekteb_app</code>, <code>mekteb_ro</code></td></tr>
+        <tr><td>5</td><td><code>pg_restore</code></td><td>Mac-da <code>mekteb_erp</code> bazası</td></tr>
+        <tr><td>6</td><td>Atribut yoxlaması</td><td>ICU, sahiblik, saylar, ACL</td></tr>
+        <tr><td>7</td><td><code>yoxlama_02.py</code></td><td>78 PASS avtomatik qəbul</td></tr>
+        <tr><td>8</td><td>Tam skript</td><td>Bir əmrlə təkrar bərpa/yoxlama</td></tr>
+        <tr><td>9</td><td>Yekun qəbul</td><td>85 + 78 yoxlama, təmiz commit</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2><span class="reqem">Q</span> İki terminal, iki vəzifə</h2>
+  <p class="lead-sm">
+    Dərs 01-də bütün əmrlər Mac terminalında idi. Bu dərsdə iki terminal
+    işlədəcəyik: VM terminalında dump alınır, Mac terminalında bərpa edilir.
+    Hər kod blokunun yuxarısında hansı terminal olduğu yazılıb. Onları
+    qarışdırmayın.
+  </p>
+
+  <div class="callout decision">
+    <span class="label">Terminal etiketləri</span>
+    <ul>
+      <li><b>VM terminalı</b> — UTM-də <code>Teze-VM</code> pəncərəsinin içi.
+        Prompt: <code>tariyel@linux-lab:~/mekteb-erp$</code>. Burada
+        <code>sudo -u postgres ...</code> işlədilir.</li>
+      <li><b>Mac terminalı</b> — macOS Terminal tətbiqi. Prompt:
+        <code>~/mekteb-erp main %</code> (və ya <code>$</code>). Burada
+        <code>psql -h localhost -U deepseek_admin ...</code>,
+        <code>scp</code>, <code>shasum</code> işlədilir.</li>
+      <li>VM-də host adı <code>linux-lab</code>-dır; UTM-də VM-in adı
+        <code>Teze-VM</code> kimi görünə bilər. Bu iki fərqli addır.</li>
+      <li>VM hazırda dayanıbsa: UTM → <b>Teze-VM</b> → <b>Run</b>.
+        Terminal açıq deyilsə, VM desktopunda <b>Ctrl+Alt+T</b> basın.</li>
+    </ul>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Qorunan qaydalar</span>
+    <ul>
+      <li>Bir əmr → bir yoxlama → sonra növbəti.</li>
+      <li>Bu dərsdə <code>DROP DATABASE</code> yoxdur. Heç bir bazanı silməyin.</li>
+      <li>Mac-da <code>mekteb_erp</code> artıq varsa, orada dayanıb mənə yazın.</li>
+      <li><code>.env</code>-in içindəki parolu ekrana çıxarmayın, Git-ə verməyin.</li>
+      <li>Dump-u redaktə etməyin: <code>pg_restore</code> faylı dəyişməz mətn kimi deyil, ikili arxiv kimi oxuyur.</li>
+      <li>VM-dəki layihə qovluqları hələ silinmir; bunu Dərs 02 tam təsdiqləndikdən sonra danışacağıq.</li>
+    </ul>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Bu Mac-da PostgreSQL admin rolu</span>
+    <p>
+      Dərs 01-də fərq etdiyimiz kimi, bu Mac-da tətbiqdən kənar
+      PostgreSQL administrator rolu <code>deepseek_admin</code>-dir. Bütün
+      <code>psql -h localhost -U deepseek_admin</code> əmrlərində bu rol
+      sadəcə əlaqə yaradır; parol <code>~/.pgpass</code> faylından oxunur.
+      Başqa Mac-daysanız, öz admin rolunuzun adını yazın.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="m0">
+  <h2><span class="reqem">01</span> Mərhələ 0 — Başlanğıc: Dərs 01-in nəticəsini yoxla</h2>
+  <p class="lead-sm">
+    Dərsi başlamazdan əvvəl layihənin vəziyyətini yoxlayırıq. Mac-da
+    <code>~/mekteb-erp</code> qovluğu, <code>.venv</code>, <code>.env</code>
+    və 54 PASS olmalıdır. Bu mərhələdə heç nə dəyişmir; yalnız oxuyuruq.
+    Əgər Dərs 01-in validatoru uğursuzdursa, əvvəlcə onu düzəldin.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələ yalnız mövcud vəziyyəti yoxlayır. Yeni alət yoxdur.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.1</span><h3>Dərs 01-in qəbul nəticəsini yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>tam_yukleme_yoxlama_01.sh --yoxla</code>
+  Dərs 01-in bütün yoxlamalarını qaytarır. <code>tail -4</code> çıxışın son dörd
+  sətrini göstərir; burada <code>0 FAIL</code> görünməlidir.
+  <code>git status -sb</code> isə iş qovluğunun təmiz olduğunu göstərir.
+  Dərs 02-yə təmiz başlanğıcdan başlamaq üçün bu iki nəticə vacibdir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 01 qəbulu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_01.sh --yoxla | tail -4
+git status -sb</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>YEKUN NƏTİCƏ: 54 PASS, 0 FAIL</code> görünməlidir.
+  <code>git status -sb</code> yalnız <code>## main</code> göstərməlidir. Əgər
+  <code>FAIL</code> varsa, Dərs 01-in həmin mərhələsinə qayıdın.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>No such file or directory</code> olsa: əvvəlcə <code>cd ~/mekteb-erp</code> edin və Dərs 01-in tamamlandığını yoxlayın.</li>
+    <li><code>[FAIL]</code> sətri varsa: onun yazdığı addımı düzəldib validatoru təkrar işlədin.</li>
+    <li>Status təmiz deyilsə: <code>git status --short</code> ilə baxın; Dərs 02-yə başlamazdan əvvəl Dərs 01 commit-i olmalıdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.2</span><h3>Mac-da mekteb_erp bazasının hələ olmadığını yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu Mac-dakı PostgreSQL
+  serverinə <code>mekteb_erp</code> adlı baza olub-olmadığını soruşur.
+  Dərs 02-ni ilk dəfə edirsinizsə, nəticə <b>0</b> olmalıdır — hələ bərpa etməmişik.
+  <code>pg_database</code> sistem kataloqudur; <code>-At</code> yalnız nəticəni
+  səliqəli çap edir. <code>-w</code> parolu interaktiv soruşmağı dayandırır:
+  <code>~/.pgpass</code> işləyir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · baza adı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -At \
+  -c "SELECT count(*) FROM pg_database WHERE datname='mekteb_erp';"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>0</code> görünməlidir. <b>1</b> görünürsə,
+  Mac-da artıq <code>mekteb_erp</code> var — onu silməyin, dayanıb mənə yazın.
+  Həmçinin <code>ls -ld ~/mekteb-erp</code> qovluğun mövcud olduğunu göstərməlidir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>connection refused</code> olsa: <code>pg_isready</code> ilə yoxlayın; işləmirsə <code>brew services start postgresql@18</code>.</li>
+    <li><code>role "deepseek_admin" does not exist</code> olsa: bu Mac-da admin rolunun adı fərqlidir; onu <code>-U</code> yerinə yazın.</li>
+    <li>Nəticə <b>1</b> olsa: bazanı silməyin. <code>psql -h localhost -U deepseek_admin -d postgres -c "SELECT datname, datdba::regrole FROM pg_database WHERE datname='mekteb_erp';"</code> çıxışını mənə göndərin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.3</span><h3>Dump üçün qovluğun hazırlığı</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Dump faylını Mac-da təmiz bir yerdə
+  saxlayacağıq: <code>backups/vm/</code>. Bu qovluq <code>.gitignore</code> ilə
+  Git-dən gizlədilib, çünki dump böyükdür və məxfi məlumat daşıyır.
+  <code>mkdir -p</code> qovluğu yoxdursa yaradır. Sonra <code>ls -ld</code>
+  onun mövcudluğunu təsdiqləyir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · dump qovluğu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+mkdir -p backups/vm
+ls -ld backups/vm
+git check-ignore -q backups/vm/mekteb_erp.dump &amp;&amp; echo 'OK: dump Git-dən gizlədilib'</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>drwxr-xr-x</code> ilə <code>backups/vm</code>
+  görünməli, sonra <code>OK: dump Git-dən gizlədilib</code> yazılmalıdır.
+  Bu qovluq boşdur; dump hələ gəlməyib.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Qovluq yaranmırsa: <code>pwd</code> ilə <code>~/mekteb-erp</code> daxilində olduğunuzu yoxlayın.</li>
+    <li><code>git check-ignore</code> nəticə vermirsə: <code>.gitignore</code>-da <code>backups/*</code> sətrinin olduğunu yoxlayın.</li>
+    <li>Qovluq artıq varsa: <code>mkdir -p</code> xəta vermir; davam edə bilərsiniz.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 0 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li>Dərs 02-yə başlamazdan əvvəl Dərs 01-in validatoru neçə PASS verməlidir?</li>
+    <li>Mac-da <code>mekteb_erp</code> artıq varsa nə etməliyik?</li>
+    <li><code>-At</code> və <code>-w</code> psql açarları nə edir?</li>
+    <li>Dump niyə <code>backups/vm/</code> qovluğunda saxlanılır?</li>
+    <li><code>git check-ignore</code> bu mərhələdə nəyi təsdiqləyir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li><b>54 PASS, 0 FAIL</b>.</li>
+      <li>Dərhal silmirik; dayanıb vəziyyəti yoxlayırıq və mənə yazırıq.</li>
+      <li><code>-At</code> cədvəl başlıqlarını verir, nəticəni səliqəli sətir kimi çıxarır; <code>-w</code> parol soruşmağa imkan vermir.</li>
+      <li>Çünki dump böyükdür, məxfi məlumat daşıyır və Git-ə girməməlidir.</li>
+      <li>Dump faylının Git tərəfindən izlənmədiyini.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="m1">
+  <h2><span class="reqem">02</span> Mərhələ 1 — VM-də mənbəni yoxla</h2>
+  <p class="lead-sm">
+    İndi VM terminalına keçirik. Dump almazdan əvvəl hansı bazanı
+    köçürdüyümüzü yoxlayırıq: adı <code>mekteb_erp</code>, sahibi
+    <code>mekteb_owner</code>, ICU locale <code>az-Latn-AZ</code>, içində
+    1000 şagird. Bu mərhələdə yalnız oxuyucu sorğular var.
+  </p>
+  <div class="callout note">
+    <span class="label">VM-i açın</span>
+    <p>UTM pəncərəsində <b>Teze-VM</b> işləməlidir. Terminal pəncərəsi
+    görünmürsə, VM desktopunda <b>Ctrl+Alt+T</b> basın. Prompt
+    <code>tariyel@linux-lab:~/mekteb-erp$</code> olmalıdır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.1</span><h3>VM-i tanı: host, istifadəçi, qovluq</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bu əmrlər üç suala cavab verir:
+  VM-in host adı nədir, hansı istifadəçi kimi işləyirik və layihə qovluğu
+  hansıdır? <code>hostname</code> <code>linux-lab</code>, <code>whoami</code>
+  <code>tariyel</code> göstərməlidir. <code>cd ~/mekteb-erp</code> bizi köhnə
+  layihə qovluğuna aparır; burada Dərs 05-06 faylları ola bilər, amma baza
+  ayrıca PostgreSQL-də saxlanılır.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · VM kimliyi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>hostname
+whoami
+cd ~/mekteb-erp
+pwd</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>linux-lab</code>, <code>tariyel</code> və
+  <code>/home/tariyel/mekteb-erp</code> görünməlidir. Prompt
+  <code>tariyel@linux-lab:~/mekteb-erp$</code> kimi olacaq.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Host adı <code>linux-lab</code> deyilsə: yanlış VM-də ola bilərsiniz; UTM-də <b>Teze-VM</b> pəncərəsində olduğunuzu yoxlayın.</li>
+    <li><code>cd: no such file or directory</code> olsa: <code>ls -la ~</code> ilə qovluğun adına baxın.</li>
+    <li>Terminal açılmırsa: VM desktopunda <b>Ctrl+Alt+T</b>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.2</span><h3>Bazanın adını, sahibini və locale-ini yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_database</code> kataloqunda
+  <code>mekteb_erp</code> sətrini tapırıq. <code>datdba</code> bazanın sahibini
+  verir — <code>mekteb_owner</code> olmalıdır. <code>datlocprovider = i</code>
+  ICU deməkdir, <code>datlocale = az-Latn-AZ</code> isə Azərbaycan dilinin
+  sıralamasını təmin edir. Bu üç atribut Dərs 02-də bərpadan sonra da
+  eyni qalmalıdır.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · mənbə baza atributları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>sudo -u postgres psql -d postgres -P pager=off -c "SELECT datname, pg_get_userbyid(datdba) AS owner, datlocprovider, datlocale FROM pg_database WHERE datname='mekteb_erp';"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>mekteb_erp | mekteb_owner | i | az-Latn-AZ</code>
+  sətri görünməlidir. Baza yoxdursa bu dərsin baza hissəsi üçün əvvəlcə Dərs 02-nin köhnə versiyasını işləməlisiniz; mənə yazın.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>sudo</code> parol soruşursa: VM istifadəçi parolunuzu yazın (bu dərs onu tələb etmir).</li>
+    <li>Sətir gəlmirsə: <code>sudo -u postgres psql -At -c "SELECT datname FROM pg_database;"</code> ilə bazaların adına baxın.</li>
+    <li>Sahibi <code>mekteb_owner</code> deyilsə: köçürdüyümüz baza səhvdir — davam etmədən mənə yazın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.3</span><h3>Mənbə bazanın saylarını təsdiqlə</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu əsas sayları bir cədvəldə
+  göstərir: 55 cədvəl, 15 view, 12 funksiya, 7 trigger, 28 indeks;
+  1000 şagird, 64 müəllim, 2000 valideyn, 516 təyinat, 1131 dərs yazısı.
+  Bu rəqəmlər Mac-da bərpadan sonra da eyni olmalıdır. Meymu bir dəfə
+  fotoşəkil kimi yadda saxlayın.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · mənbə sayları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>sudo -u postgres psql -d mekteb_erp -At -F '|' -c "
+SELECT
+  (SELECT count(*) FROM information_schema.tables WHERE table_schema='mekteb' AND table_type='BASE TABLE') AS tables,
+  (SELECT count(*) FROM information_schema.views WHERE table_schema='mekteb') AS views,
+  (SELECT count(*) FROM information_schema.routines WHERE routine_schema='mekteb' AND routine_type='FUNCTION') AS functions,
+  (SELECT count(*) FROM mekteb.students) AS students,
+  (SELECT count(*) FROM mekteb.teachers) AS teachers,
+  (SELECT count(*) FROM mekteb.guardians) AS guardians;"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Nəticə bir sətirdə
+  <code>55|15|12|1000|64|2000</code> olmalıdır. Başqa ədəd görürsünüzsə,
+  VM-dəki baza gözlənilən deyil — davam etməyin, mənə yazın.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>relation mekteb.students does not exist</code> olsa: <code>mekteb</code> sxemi olmayan başqa bazadasınız; <code>1.2</code>-ni təkrarlayın.</li>
+    <li>Saylar fərqlidirsə: VM-də sonradan nəsə dəyişdirilib ola bilər — mənə tam çıxışı göndərin.</li>
+    <li><code>permission denied</code> olsa: çox güman ki <code>sudo -u postgres</code> hissəsini unutmusunuz.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 1 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li>VM-in host adı və istifadəçisi nədir?</li>
+    <li><code>datdba</code> nə göstərir, gözlənilən dəyər nədir?</li>
+    <li><code>datlocprovider = i</code> nə deməkdir?</li>
+    <li><code>datlocale = az-Latn-AZ</code> nə üçün lazımdır?</li>
+    <li>1.3-də gözlənilən say sırası nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li><code>linux-lab</code> və <code>tariyel</code>.</li>
+      <li>Bazanın sahibini; <code>mekteb_owner</code> olmalıdır.</li>
+      <li>Bazanın ICU locale işlətdiyini.</li>
+      <li>Azərbaycan dilinin sıralama və müqayisə qaydası.</li>
+      <li><code>55|15|12|1000|64|2000</code>.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="m2">
+  <h2><span class="reqem">03</span> Mərhələ 2 — VM-dən tam dump götür</h2>
+  <p class="lead-sm">
+    Dump — bazanın bütün strukturunu, məlumatını və atributlarını bir fayla
+    yazan anlıq görüntüdür. Biz <code>pg_dump</code>-un custom formatından
+    istifadə edirik: sıxılmışdır, içindəki obyektlərin siyahısını
+    <code>pg_restore --list</code> ilə görmək olur. <code>--create</code>
+    açarı isə bazanın yaranma atributlarını da fayla əlavə edir.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — VM-də quraşdırma yoxdur</span>
+    <p>VM-də artıq PostgreSQL 18 var. Bu mərhələdə yeni paket
+    quraşdırmırıq. Yalnız <code>pg_dump</code> və <code>pg_restore</code>
+    alətlərini oxuma üçün işlədirik.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.1</span><h3>Dump qovluğunu yarat və pg_dump işlət</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>mkdir -p</code> VM-də
+  <code>~/mekteb-erp-vm-dump</code> qovluğu yaradır. <code>pg_dump</code>
+  <code>mekteb_erp</code> bazasını oxuyub <code>/tmp/mekteb_erp.dump</code>
+  faylına yazır; postgres istifadəçisi ev qovluğunuza yaza bilmədiyi üçün
+  əvvəlcə <code>/tmp</code>-ə yazırıq. <code>--format=custom</code>
+  <code>pg_restore</code> ilə açılan sıxılmış formatı, <code>--create</code>
+  isə <code>CREATE DATABASE ... ICU_LOCALE = 'az-Latn-AZ'</code> əmrini
+  fayla daxil edir. Sonra faylı öz qovluğunuza köçürüb sahibini özünüzə
+  dəyişirik.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · mekteb_erp dump</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+mkdir -p ~/mekteb-erp-vm-dump
+sudo -u postgres pg_dump --format=custom --create --file=/tmp/mekteb_erp.dump mekteb_erp
+sudo mv /tmp/mekteb_erp.dump ~/mekteb-erp-vm-dump/mekteb_erp.dump
+sudo chown "$USER:$USER" ~/mekteb-erp-vm-dump/mekteb_erp.dump
+ls -lh ~/mekteb-erp-vm-dump/mekteb_erp.dump</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>ls -lh</code> faylın yarandığını və
+  həcminin təqribən 400 KB olduğunu göstərməlidir. Həqiqi ölçü 410–430 KB
+  ətrafında ola bilər; 0 bayt olmamalıdır. Xəta çıxmayıbsa, davam edin.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>pg_dump: error: connection to server ...</code> olsa: PostgreSQL işləmir. <code>sudo systemctl status postgresql</code> ilə yoxlayın; Dərs 06-nın VM baza hissəsindəki vəziyyətə baxın.</li>
+    <li><code>permission denied</code> olsa: <code>sudo -u postgres</code> hissəsinin olduğunu yoxlayın.</li>
+    <li>Dump 0 baytdırsa: <code>ls -lh /tmp/mekteb_erp.dump</code> ilə baxın; əmrdə <code>mekteb_erp</code> adının düzgün yazıldığını yoxlayın.</li>
+    <li><code>mv: cannot stat /tmp/mekteb_erp.dump</code> olsa: dump prosesi yarımçıq dayanıb; <code>2.1</code>-i təkrar işlədin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.2</span><h3>Dump-un içini yoxla: 55 cədvəl və CREATE DATABASE</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_restore --list</code> dump-un
+  içindəki TOC (obyekt siyahısı) sətirlərini göstərir. <code>grep -c</code>
+  <code>' TABLE mekteb '</code> cədvəl sayını <b>55</b>, indeksləri <b>28</b>
+  kimi yoxlamaq üçün istifadə olunur. <code>pg_restore --create -f -</code>
+  isə dump-dan SQL mətnini çap edir: <code>grep</code> içində
+  <code>CREATE DATABASE</code> və <code>ALTER DATABASE ... OWNER</code>
+  sətirlərini göstərir. Bu, dump-un baza atributlarını həqiqətən saxladığını
+  sübut edir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · dump yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp-vm-dump
+ls -lh mekteb_erp.dump
+pg_restore --list mekteb_erp.dump | head -12
+pg_restore --list mekteb_erp.dump | grep -c ' TABLE mekteb '
+pg_restore --list mekteb_erp.dump | grep -c ' INDEX '
+pg_restore --create -f - mekteb_erp.dump | grep -E 'CREATE DATABASE|ALTER DATABASE'</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Birinci <code>grep -c</code> <b>55</b>,
+  ikinci <code>grep -c</code> <b>28</b> göstərməlidir. Sonda
+  <code>CREATE DATABASE mekteb_erp WITH TEMPLATE = template0 ... ICU_LOCALE = 'az-Latn-AZ';</code>
+  və <code>ALTER DATABASE mekteb_erp OWNER TO mekteb_owner;</code> sətirləri
+  görünməlidir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>pg_restore: error: could not open input file</code> olsa: <code>2.1</code>-dəki dump yaranmayıb; onu təkrar işlədin.</li>
+    <li>55 və ya 28 deyilsə: dump natamamdır; <code>ls -lh</code> həcmini yoxlayın və <code>2.1</code>-i təkrardan götürün.</li>
+    <li><code>grep</code> sətir tapmırsa: versiya 18.7 olmalıdır; <code>pg_dump --version</code> çıxışına baxın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.3</span><h3>Dump-un SHA-256 barmaq izini yarat</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>sha256sum</code> faylın
+  məzmunundan 64 simvollu unikal hash hesablayır. Həmin hash-i
+  <code>mekteb_erp.dump.sha256</code> faylına yazırıq. Fayl Mac-a çatdıqdan
+  sonra eyni hesabı təkrar edib iki hash-in eyni olduğunu yoxlayacağıq —
+  beləliklə, yolda nəsə dəyişmədiyinə əmin olacağıq. Bu, böyük faylın
+  səhvsiz köçürüldüyünü yoxlamağın standart yoludur.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>VM terminalı</b> · SHA-256 manifesti</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp-vm-dump
+sha256sum mekteb_erp.dump &gt; mekteb_erp.dump.sha256
+cat mekteb_erp.dump.sha256</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Bir sətir görünməlidir: 64 hex simvol, iki boşluq,
+  <code>mekteb_erp.dump</code>. Həmin hash-i qeyd edin; Mac-da
+  <code>shasum -a 256 -c</code> yoxlaması <code>OK</code> verməlidir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>sha256sum: command not found</code> olsa (macOS-da belə olur): VM Ubuntu-dur, amma alternativ <code>shasum -a 256 mekteb_erp.dump</code> işləyər.</li>
+    <li>Manifest boşdursa: <code>cd ~/mekteb-erp-vm-dump</code> etmədən əmr işləmiş ola bilərsiniz; yenidən yoxlayın.</li>
+    <li>Fayl adı fərqli görünürsə: əmri həmin qovluqda təkrarlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 2 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li><code>pg_dump --format=custom</code> nə üçün seçilir?</li>
+    <li><code>--create</code> açarı dump-a nə əlavə edir?</li>
+    <li>Nə üçün dump əvvəlcə <code>/tmp</code>-ə yazılır, sonra qovluğa köçürülür?</li>
+    <li><code>pg_restore --list</code> nə göstərir?</li>
+    <li>SHA-256 manifesti nə üçün lazımdır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>Sıxılmış, <code>pg_restore</code> ilə açılan format; obyektlər siyahısını görmək mümkündür.</li>
+      <li><code>CREATE DATABASE</code> əmrini — encoding, locale, ICU və sahiblik məlumatını.</li>
+      <li>Postgres istifadəçisi ev qovluğunuza yaza bilmir; <code>/tmp</code> isə hamıya açıqdır.</li>
+      <li>Dump içindəki cədvəl, view, funksiya, trigger, indeks kimi obyektlərin TOC siyahısını.</li>
+      <li>Faylın Mac-a dəyişmədən çatdığını sübut etmək üçün.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="m3">
+  <h2><span class="reqem">04</span> Mərhələ 3 — Dump-u Mac-a köçür</h2>
+  <p class="lead-sm">
+    Dump VM-dədir; indi onu <code>scp</code> ilə Mac-dakı
+    <code>~/mekteb-erp/backups/vm/</code> qovluğuna köçürəcəyik.
+    <code>scp</code> SSH üzərindən fayl kopyalayır: adi şifrə ilə və ya SSH
+    açarı ilə işləyir. Kopyaladıqdan sonra SHA-256-nı Mac-da yenidən
+    hesablayıb VM-dəki ilə müqayisə edirik.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p><code>scp</code> macOS-un standart alətidir. Bu mərhələdə
+    <code>scp</code>, <code>ls</code> və <code>shasum</code> işlədilir.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.1</span><h3>Dump və manifesti Mac-a kopyala</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>scp</code> iki faylı:
+  dump-u və SHA-256 manifestini VM-dən Mac-a köçürür. Mənbədə
+  <code>tariyel@linux-lab.local</code> istifadəçi və hostu, sonra iki nöqtədən
+  sonra VM-dəki tam yolu göstəririk. Təyinat isə Mac-dakı
+  <code>~/mekteb-erp/backups/vm/</code> qovluğudur. Terminal sizdən VM
+  istifadəçinin parolunu soruşa bilər — bu normaldır, parolu mənə yazmayın.
+  SSH açarı əlavə olunubsa, parol soruşulmur.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · scp ilə köçürmə</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+mkdir -p backups/vm
+scp tariyel@linux-lab.local:/home/tariyel/mekteb-erp-vm-dump/mekteb_erp.dump ~/mekteb-erp/backups/vm/
+scp tariyel@linux-lab.local:/home/tariyel/mekteb-erp-vm-dump/mekteb_erp.dump.sha256 ~/mekteb-erp/backups/vm/
+ls -lh ~/mekteb-erp/backups/vm/</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>ls -lh</code> iki faylı göstərməlidir:
+  <code>mekteb_erp.dump</code> (təxminən 400 KB) və
+  <code>mekteb_erp.dump.sha256</code> (82 bayt). <code>scp</code> xətası
+  olmamalıdır. Parol 3 dəfə səhv olsa, əmr dayanır; <code>3.1</code>-i
+  təkrarlayın.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Could not resolve hostname linux-lab.local</code> olsa: VM-də <code>hostname -I</code> ilə IP-ni tapın, sonra host əvəzinə onu yazın (məsələn <code>tariyel@192.168.252.7:...</code>).</li>
+    <li><code>Permission denied (publickey,password)</code> olsa: VM parolunuzu düzgün yazdığınıza əmin olun; SSH açarı əlavə edilibsə, açarı istifadə etdiyinizi yoxlayın.</li>
+    <li><code>No such file or directory</code> olsa: VM-də <code>ls -lh ~/mekteb-erp-vm-dump</code> ilə faylın adını yoxlayın.</li>
+    <li>Mac-dakı <code>backups/vm</code> yoxdursa: <code>mkdir -p ~/mekteb-erp/backups/vm</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.2</span><h3>Mac-da SHA-256-nı yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> macOS-da SHA hesablama aləti
+  <code>shasum</code>-dur; <code>-a 256</code> SHA-256 seçir, <code>-c</code>
+  isə manifestdəki hash-i faylın indiki məzmunu ilə tutuşdurur.
+  <code>mekteb_erp.dump: OK</code> nəticəsi faylın VM-dəki ilə eyni
+  olduğunu təsdiqləyir. Sonda <code>shasum -a 256 ... &gt; ...sha256</code>
+  manifesti Mac-da yenidən yaradırıq ki, format macOS üçün də eyni olsun.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · hash yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp/backups/vm
+shasum -a 256 -c mekteb_erp.dump.sha256
+shasum -a 256 mekteb_erp.dump &gt; mekteb_erp.dump.sha256
+cat mekteb_erp.dump.sha256</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Birinci əmr
+  <code>mekteb_erp.dump: OK</code> verməlidir. Sonda manifestdə 64 hex simvol
+  və <code>mekteb_erp.dump</code> adı görünməlidir. Hash VM-dəki
+  <code>cat mekteb_erp.dump.sha256</code> ilə eyni olmalıdır.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>FAILED</code> olsa: fayl natamam köçüb; <code>3.1</code>-i təkrar işlədin.</li>
+    <li><code>shasum: mekteb_erp.dump: No such file</code> olsa: <code>ls -lh ~/mekteb-erp/backups/vm/</code> ilə baxın.</li>
+    <li>Manifest faylında fiqurlar fərqlidirsə, VM-dəki hash ilə müqayisə edin; eyni deyilsə, dump yenidən köçürülməlidir.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 3 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li><code>scp</code> nə edir?</li>
+    <li>Dump Mac-da hansı qovluğa qoyulur?</li>
+    <li>Mac-da SHA-256 yoxlaması hansı əmrlə edilir?</li>
+    <li><code>mekteb_erp.dump: OK</code> nə deməkdir?</li>
+    <li>Hash uyğun gəlmirsə nə etməliyik?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>SSH üzərindən faylı bir kompüterdən digərinə kopyalayır.</li>
+      <li><code>~/mekteb-erp/backups/vm/</code>.</li>
+      <li><code>shasum -a 256 -c mekteb_erp.dump.sha256</code>.</li>
+      <li>Faylın məzmununun manifestdəki hash-ə tam uyğun olduğunu.</li>
+      <li>Faylı yenidən köçürüb hash-i təkrar yoxlayırıq.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="m4">
+  <h2><span class="reqem">05</span> Mərhələ 4 — Mac-da rolları hazırla</h2>
+  <p class="lead-sm">
+    PostgreSQL-də rollar klaster səviyyəsindədir — bazanın içində deyil.
+    Ona görə dump-dan əvvəl Mac-da üç rol yaratmalıyıq:
+    <code>mekteb_owner</code> (obyekt sahibi, login yox),
+    <code>mekteb_app</code> (tətbiq) və <code>mekteb_ro</code> (oxuyan).
+    Bunlar üçün mənbə <code>baza/00_roles.sql</code> faylıdır; o, həm də
+    rol parollarını təyin edir.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yalnız SQL skripti</span>
+    <p><code>baza/00_roles.sql</code> Dərs 02-nin köhnə mənbəyindən götürülüb.
+    Fayl 17 SQL skriptinin birincisidir. Bu mərhələdə SQL işlədilir, paket
+    quraşdırılmır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.1</span><h3>SQL mənbələrini yeni layihəyə köçür</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Köhnə layihədə <code>baza/</code>
+  qovluğunda 17 SQL faylı var: rollar, sxem, seed, indekslər, view-lər,
+  funksiyalar, trigger-lər, grant-lar və yoxlamalar. Onları yeni Mac
+  layihəsinə köçürürük: <code>~/Məktəb_ERP-si/baza/*.sql</code> →
+  <code>~/mekteb-erp/baza/</code>. <code>cp</code> kopyalayır, köhnə fayllara
+  toxunmur. <code>ls | wc -l</code> sayın 17 olduğunu təsdiqləyir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · SQL mənbələri</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cp ~/Məktəb_ERP-si/baza/*.sql ~/mekteb-erp/baza/
+ls -1 baza/*.sql | wc -l
+ls -1 baza/*.sql | head -20</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>17</b> göstərməlidir.
+  Siyahıda <code>00_roles.sql</code>, <code>01_schema.sql</code>,
+  <code>200_checks.sql</code> və s. görünməlidir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>cp: No such file or directory</code> olsa: köhnə qovluğun adını <code>ls -ld ~/Məktəb_ERP-si/baza</code> ilə yoxlayın.</li>
+    <li>17-dən az fayl olsa: Dərs 02-nin köhnə baza faylları tam olmayıb; onları tamamlayın.</li>
+    <li>Fayl adlarında Azərbaycan hərfi varsa, səhvən başqa fayl kopyalamamısınız; yalnız <code>*.sql</code> lazımdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.2</span><h3>Üç rolu yarat: 00_roles.sql</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>psql -f baza/00_roles.sql</code>
+  faylı Mac-dakı PostgreSQL-də icra edir. Skript üç rolu yaradır:
+  <code>mekteb_owner</code> (NOLOGIN), <code>mekteb_app</code> və
+  <code>mekteb_ro</code> (LOGIN). Əgər rol artıq varsa, <code>CREATE ROLE</code>
+  buraxılır, amma <code>ALTER ROLE ... PASSWORD</code> həmişə işləyir —
+  ona görə bu skripti təkrar işlətmək təhlükəsizdir. <code>ON_ERROR_STOP=1</code>
+  ilk xətada dayanmağı təmin edir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · rolların yaradılması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+psql -Xw -h localhost -U deepseek_admin -d postgres -v ON_ERROR_STOP=1 -f baza/00_roles.sql</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Nəticədə üç rol sətri görünməlidir:
+  <code>mekteb_app | t</code>, <code>mekteb_owner | f</code>,
+  <code>mekteb_ro | t</code>. <code>t</code> = login var, <code>f</code> = login yox.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>permission denied to create role</code> olsa: <code>-U deepseek_admin</code> rolunun CREATEROLE hüququ yoxdur; admin rolunuzu yoxlayın.</li>
+    <li><code>role "mekteb_owner" already exists</code> xətası olsa: skript <code>IF NOT EXISTS</code> məntiqindən istifadə edir, amma fayl tam kopyalanmamış ola bilər; 4.1-i təkrarlayın.</li>
+    <li>Parol xətası olsa: <code>~/.pgpass</code> faylının icazəsini <code>chmod 600 ~/.pgpass</code> ilə qoruyun.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.3</span><h3>deepseek_admin-ə mekteb_owner üzərində SET icazəsi ver</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_restore</code> obyektlərin
+  sahibini <code>mekteb_owner</code> edərkən sizin adınızdan
+  <code>SET ROLE mekteb_owner</code> etməyə çalışır. PostgreSQL 16+-da
+  rolu yaratmaq kifayət deyil; <code>SET TRUE</code> icazəsi də ayrıca verilməlidir.
+  Bu əmr yalnız PostgreSQL admin roluna bu imkanı verir, bazanın
+  hüquqlarını dəyişmir. Sonra <code>SET ROLE</code> işlədiyini yoxlayırıq.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · SET ROLE icazəsi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -v ON_ERROR_STOP=1 \
+  -c "GRANT mekteb_owner TO deepseek_admin WITH SET TRUE;"
+psql -Xw -h localhost -U deepseek_admin -d postgres -At \
+  -c "SET ROLE mekteb_owner; SELECT current_user;"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Sonda <code>mekteb_owner</code>
+  görünməlidir. <code>GRANT ROLE</code> mesajı gəlməsə də əmrin səhvsiz
+  bitməsi kifayətdir. Bu, yalnız Mac-dakı admin roluna verilən hüquqdur;
+  <code>mekteb_app</code> və <code>mekteb_ro</code>-ya əlavə hüquq
+  verilmir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>permission denied to grant role</code> olsa: <code>deepseek_admin</code> rolunun adminindən SET icazəsi yoxdur; admin rolu ilə işlədin.</li>
+    <li><code>permission denied to set role</code> qaytarılsa: <code>GRANT</code> əmrinin bütöv icra olunduğunu yoxlayın.</li>
+    <li><code>WARNING: role ... has already been granted ...</code> olsa: bu xəbərdarlıqdır, işi davam etdirin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.4</span><h3>Rolların atributlarını yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_roles</code> cədvəlindən
+  üç rolun atributlarını göstəririk. <code>rolcanlogin</code> sütunu
+  login imkanını, <code>rolsuper</code> superuser olub-olmadığını göstərir.
+  Gözlənti budur: yalnız <code>mekteb_app</code> və <code>mekteb_ro</code>
+  login edə bilir, <code>mekteb_owner</code> edə bilmir və heç biri superuser
+  deyil. Bu, baza sahibliyi ilə tətbiq hüquqlarını ayırır.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · rol atributları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -P pager=off -c "
+SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole
+FROM pg_roles
+WHERE rolname LIKE 'mekteb_%'
+ORDER BY rolname;"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Üç sətir olmalıdır. <code>mekteb_owner</code>
+  üçün <code>rolcanlogin = f</code>; <code>mekteb_app</code> və
+  <code>mekteb_ro</code> üçün <code>t</code>. <code>rolsuper</code> hamısında
+  <code>f</code> olmalıdır.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Üç sətir gəlmirsə: 4.2-ni təkrar işlədin; skriptin xətasını oxuyun.</li>
+    <li><code>mekteb_owner</code> login edə bilirsə: <code>ALTER ROLE mekteb_owner NOLOGIN;</code> lazımdır (00_roles.sql bunu edir).</li>
+    <li>Hər hansı <code>rolsuper = t</code> olsa: dərhal dayanıb mənə yazın — bu gözlənilməzdir.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 4 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li>PostgreSQL rolları bazanın içində, yoxsa klaster səviyyəsində saxlanılır?</li>
+    <li><code>mekteb_owner</code> nə üçün NOLOGIN-dir?</li>
+    <li><code>00_roles.sql</code> iki dəfə işlədilsə nə olar?</li>
+    <li>Nə üçün <code>deepseek_admin</code>-ə <code>SET ROLE mekteb_owner</code> icazəsi veririk?</li>
+    <li><code>rolcanlogin</code> və <code>rolsuper</code> nə göstərir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>Klaster səviyyəsində; bir PostgreSQL serverindəki bütün bazalar üçün ortaqdır.</li>
+      <li>O, obyektlərin sahibidir; tətbiq onun adından giriş etmir — tətbiq <code>mekteb_app</code> işlədir.</li>
+      <li>Skript <code>IF NOT EXISTS</code> məntiqi ilə işləyir və parolları yeniləyir; təhlükəsizdir.</li>
+      <li>Çünki <code>pg_restore</code> obyektlərin sahibliyini qaytarmaq üçün sahib roluna keçməlidir.</li>
+      <li><code>rolcanlogin</code> giriş imkanını, <code>rolsuper</code> superuser olub-olmadığını.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="m5">
+  <h2><span class="reqem">06</span> Mərhələ 5 — pg_restore: bazanı bərpa et</h2>
+  <p class="lead-sm">
+    Bütün hazırlıq bitdi. İndi <code>pg_restore --create</code> dump-un içindəki
+    <code>CREATE DATABASE</code> əmrini işlədəcək: bazanı ICU
+    <code>az-Latn-AZ</code> ilə yaradacaq, sahibini <code>mekteb_owner</code>
+    edəcək, sonra 55 cədvəli, məlumatı, view-ləri, funksiyaları, trigger-ləri
+    və bütün icazələri bərpa edəcək. Bu, dərsin ən həssas addımıdır; əvvəl
+    baza adının boş olduğunu bir daha yoxlayırıq.
+  </p>
+  <div class="callout warn">
+    <span class="label">Bu addımdan əvvəl</span>
+    <p><code>mekteb_erp</code> artıq varsa, <code>pg_restore --create</code>
+    “database already exists” xətası verəcək. Baza adını <b>silməyin</b>;
+    dayanıb mənə yazın. Bu dərsdə <code>DROP DATABASE</code> əmri yoxdur.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.1</span><h3>Hədəf baza adının boş olduğunu son dəfə yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_restore --create</code>
+  hədəf bazanı özü yaradacaq. Əgər <code>mekteb_erp</code> artıq varsa,
+  əmr xəta verəcək — bu dərsin əvvəlindən qalıq baza ola bilər.
+  <code>SELECT count(*)</code> 0 qaytarırsa, hədəf təmizdir. <code>createdb
+  --template=template0</code> kimi qalıqlar da burada görünə bilər; hər halda
+  nəticə 0 olmalıdır.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · hədəf baza</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -At \
+  -c "SELECT count(*) FROM pg_database WHERE datname='mekteb_erp';"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>0</code> görünməlidir.
+  <b>1</b> görünürsə, dayanın: bu bazanın nədən yarandığını bilmirsinizsə,
+  onu silməyin, mənə yazın.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Nəticə 1-dirsə: <code>psql -h localhost -U deepseek_admin -d postgres -c "SELECT datname, datdba::regrole FROM pg_database WHERE datname='mekteb_erp';"</code> çıxışını göndərin.</li>
+    <li>Bağlantı xətası olsa: <code>pg_isready</code> və <code>brew services start postgresql@18</code>.</li>
+    <li>psql tapılmırsa: <code>export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.2</span><h3>pg_restore --create ilə bazanı bərpa et</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>pg_restore</code> custom
+  dump-u oxuyur. <code>--create</code> dump-un içindəki <code>CREATE
+  DATABASE</code> əmrini işə salır; <code>--exit-on-error</code> ilk ciddi
+  xətada dərhal dayanır — yarımçıq bərpa ilə davam etmir. <code>-d postgres</code>
+  əvvəlcə hansı admin bazasına qoşulacağını göstərir: yeni baza yaradıldıqdan
+  sonra <code>pg_restore</code> özü <code>\connect mekteb_erp</code> edəcək.
+  <code>-w</code> heç bir parolu interaktiv soruşmur; admin bağlantısı
+  <code>.pgpass</code>-dən gəlir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · bərpa əmri</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+pg_restore -w -h localhost -U deepseek_admin -d postgres \
+  --create --exit-on-error backups/vm/mekteb_erp.dump
+echo "pg_restore exit: $?"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>pg_restore</code> adətən heç nə
+  çap etmir və <code>echo</code> <code>pg_restore exit: 0</code> göstərir.
+  Heç bir xəta sətri olmamalıdır. Bu, 55 cədvəlin, bütün məlumatın və
+  atributların bərpa olunduğunu bildirir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>database "mekteb_erp" already exists</code> olsa: 5.1-i yoxlayın; bazanı silməyin, mənə yazın.</li>
+    <li><code>role "mekteb_owner" does not exist</code> olsa: 4.2-ni işlədin.</li>
+    <li><code>permission denied to set role "mekteb_owner"</code> olsa: 4.3-dəki <code>GRANT ... WITH SET TRUE</code> əmrini işlədin.</li>
+    <li><code>invalid locale name: az-Latn-AZ</code> olsa: Mac PostgreSQL-də <code>az-Latn-AZ-x-icu</code> olduğunu yoxlayın; <code>locale-provider=icu</code> ilə yaradılmalıdır.</li>
+    <li>Başqa xəta olsa: ilk <code>pg_restore: error:</code> sətrini mənə göndərin, davam etməyin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.3</span><h3>Bəzi atributları və tətbiq girişini dərhal yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bərpadan sonra ilk üç sorğu
+  bazanın adını, sahibini, ICU locale-ini və encoding-i təsdiqləyir.
+  Sonra <code>.env</code>-dəki parolu <code>PGPASSWORD</code> mühit dəyişəninə
+  qoyub <code>mekteb_app</code> ilə <code>mekteb_erp</code> bazasına qoşuluruq.
+  <code>current_user</code> və <code>current_database()</code> tətbiq
+  bağlantısının doğru satıldığını göstərir. Bu əmrlər heç bir məlumat
+  yazmır, yalnız oxuyur.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · bərpa sonrası ilk yoxlama</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -P pager=off -c "
+SELECT datname, pg_get_userbyid(datdba) AS owner, datlocprovider, datlocale,
+       pg_encoding_to_char(encoding) AS enc
+FROM pg_database WHERE datname='mekteb_erp';"
+cd ~/mekteb-erp
+export PGPASSWORD="$(grep '^DB_PASSWORD=' .env | cut -d= -f2-)"
+psql -h 127.0.0.1 -U mekteb_app -d mekteb_erp -c "SELECT current_user, current_database();"
+unset PGPASSWORD</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Birinci nəticədə
+  <code>mekteb_erp | mekteb_owner | i | az-Latn-AZ | UTF8</code>
+  görünməlidir. İkinci nəticədə <code>mekteb_app | mekteb_erp</code>.
+  Hər iki əmrdə xəta olmamalıdır. <code>unset PGPASSWORD</code> parolu
+  mühitdən təmizləyir.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>password authentication failed for user "mekteb_app"</code> olsa: <code>00_roles.sql</code> parolu yeniləyir; 4.2-ni təkrar işlədin.</li>
+    <li><code>database "mekteb_erp" does not exist</code> olsa: 5.2-ni təkrar yoxlayın.</li>
+    <li>Nəticədə <code>datlocprovider = c</code> olsa: baza ICU ilə yaradılmayıb; bərpa əmrini səhv yerdə işləmiş ola bilərsiniz — dayanıb mənə yazın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 5 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li><code>pg_restore --create</code> nə edir?</li>
+    <li><code>--exit-on-error</code> nəyə görə vacibdir?</li>
+    <li><code>-d postgres</code> nə üçün verilir?</li>
+    <li>Bərpadan sonra baza sahibi kim olmalıdır?</li>
+    <li><code>PGPASSWORD</code> niyə <code>mekteb_app</code> üçün istifadə olunur?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>Dump-un içindəki <code>CREATE DATABASE</code> əmrini işlədib bazanı yaradır, sonra bütün obyektləri bərpa edir.</li>
+      <li>İlk ciddi xətada dayanır; yarımçıq bazanı yoxlamadan davam etməyin.</li>
+      <li>Dump hələ baza yaradarkən admin bağlantısı üçün <code>postgres</code> bazasına qoşulur.</li>
+      <li><code>mekteb_owner</code>.</li>
+      <li>Çünki tətbiq <code>mekteb_app</code> rolu ilə qoşulur və parol <code>.env</code>-də saxlanılır.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+
+<section class="section" id="m6">
+  <h2><span class="reqem">07</span> Mərhələ 6 — Atributları yoxla: icazə, sahiblik, locale</h2>
+  <p class="lead-sm">
+    Bərpa xətasız bitdi, amma bu hələ kifayət deyil. İndi bazanın
+    <b>atributlarını</b> yoxlayırıq: encoding, collation, ICU locale, baza
+    və sxem sahibi, obyektlərin sayı, sequence-lər, icazələr və
+    <code>200_checks.sql</code>-in 85 biznes yoxlaması. Bu mərhələdən sonra
+    bərpanın həqiqətən tam olduğuna əmin olacağıq.
+  </p>
+  <div class="callout note">
+    <span class="label">Yalnız oxuyucu sorğular</span>
+    <p>Bu mərhələdəki sorğular heç nəyi dəyişmir. Bütün əmrlər
+    <b>Mac terminalı</b> üçündür.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.1</span><h3>Baza və sxem atributlarını yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu <code>pg_database</code> kataloqundan baza adını, sahibini, locale provider-i, ICU locale-i, encoding-i, collation-u və ctype-i göstərir. Gözlənilən dəyərlər: <code>mekteb_owner</code>, <code>i</code> (ICU), <code>az-Latn-AZ</code>, <code>UTF8</code>, <code>C.UTF-8</code>. <code>pg_get_userbyid(datdba)</code> rəqəmli sahib ID-sini rol adına çevirir. Sonda <code>pg_namespace</code>-dən <code>mekteb</code> sxeminin sahibini yoxlayırıq; o da <code>mekteb_owner</code> olmalıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · baza atributları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+select pg_get_userbyid(datdba) owner, datlocprovider, datlocale,
+       pg_encoding_to_char(encoding) enc, datcollate, datctype
+from pg_database where datname=current_database();&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+select nspname, pg_get_userbyid(nspowner)
+from pg_namespace where nspname=&#x27;mekteb&#x27;;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci nəticə <code>mekteb_owner|i|az-Latn-AZ|UTF8|C.UTF-8|C.UTF-8</code> olmalıdır. İkinci nəticə <code>mekteb|mekteb_owner</code>. Əgər locale <code>c</code>-dirsə və ya encoding fərqlidirsə, bərpa yanlış yerdə gedib — davam etməyin.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Nəticədə <code>i</code> əvəzinə <code>c</code> görünürsə: baza ICU ilə yaradılmayıb; <code>5.2</code>-ni yoxlayın.</li>
+    <li>Sahib <code>deepseek_admin</code>-dirsə: bərpa zamanı sahiblik əmrləri işləməyib; <code>4.3</code> SET icazəsini yoxlayın.</li>
+    <li>Boş nəticə gəlirsə: <code>mekteb_erp</code> bazası yoxdur və ya yanlış bazadasınız — <code>-d mekteb_erp</code> yazdığınızı yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.2</span><h3>Obyekt saylarını və sahibliyi yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu altı say qaytarır: cədvəl, view, funksiya, trigger, <code>idx_</code> indeksi və bütün cədvəl/view/sequence obyektlərinin sayı. Gözlənilən: <code>55, 15, 12, 7, 28, 124</code>. Sonra <code>pg_class</code>-da sahibi <code>mekteb_owner</code> olmayan obyektlərin sayını yoxlayırıq — nəticə 0 olmalıdır. <code>pg_trigger</code>-də <code>tgisinternal</code> istisna olunur: beləliklə, yalnız bizim <code>trg_*</code> trigger-lərimiz sayılır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · obyekt sayları və sahibliyi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+select
+ (select count(*) from information_schema.tables where table_schema=&#x27;mekteb&#x27; and table_type=&#x27;BASE TABLE&#x27;),
+ (select count(*) from information_schema.views where table_schema=&#x27;mekteb&#x27;),
+ (select count(*) from information_schema.routines where routine_schema=&#x27;mekteb&#x27; and routine_type=&#x27;FUNCTION&#x27;),
+ (select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where not t.tgisinternal and n.nspname=&#x27;mekteb&#x27;),
+ (select count(*) from pg_indexes where schemaname=&#x27;mekteb&#x27; and indexname like &#x27;idx_%&#x27;),
+ (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname=&#x27;mekteb&#x27; and c.relkind in (&#x27;r&#x27;,&#x27;p&#x27;,&#x27;v&#x27;,&#x27;S&#x27;,&#x27;m&#x27;));&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c &quot;
+select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace
+where n.nspname=&#x27;mekteb&#x27; and c.relkind in (&#x27;r&#x27;,&#x27;p&#x27;,&#x27;v&#x27;,&#x27;S&#x27;,&#x27;m&#x27;) and pg_get_userbyid(c.relowner) &lt;&gt; &#x27;mekteb_owner&#x27;;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci nəticə <code>55|15|12|7|28|124</code> olmalıdır. İkinci nəticə <code>0</code> — heç bir obyektin sahibi səhv deyil. Trigger sayı 7-dir; indeks sayı yalnız <code>idx_</code> ilə başlayanlardır (avtomatik PK indeksləri sayılmır).</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>55 deyilsə: <code>5.2</code>-dəki bərpa tam çatmayıb — <code>pg_restore</code> xətasına baxın.</li>
+    <li>124 deyilsə: sequence-lərdən biri itib; dump bütövlüyünü yoxlayın.</li>
+    <li>Sahibsizlik sayı 0 deyilsə: <code>SET ROLE</code> icazəsini <code>4.3</code>-də təkrar yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.3</span><h3>Sayları və icazələri yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu əsas sətir saylarını və üç konflikt növünü qaytarır. Gözlənilən: 1000 şagird, 64 müəllim, 2000 valideyn, 516 <code>class_subject</code>, 1131 <code>timetable_entries</code>, 40 sinif, 48 otaq, 70 istifadəçi, 8 rol, 15 icazə, 1 aktiv tədris ili. Konflikt sorğuları eyni sinif/müəllim/otaq üçün eyni gün-saatda iki dərs olub-olmadığını yoxlayır; hamısı 0 olmalıdır. Sonda <code>has_table_privilege</code> ilə app yazmağı, ro isə yalnız oxumağı təsdiqləyir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · saylar və icazə yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+select
+ (select count(*) from mekteb.classes),
+ (select count(*) from mekteb.students),
+ (select count(*) from mekteb.teachers),
+ (select count(*) from mekteb.guardians),
+ (select count(*) from mekteb.class_subjects),
+ (select count(*) from mekteb.timetable_entries),
+ (select count(*) from mekteb.rooms),
+ (select count(*) from mekteb.subjects),
+ (select count(*) from mekteb.departments),
+ (select count(*) from mekteb.users),
+ (select count(*) from mekteb.roles),
+ (select count(*) from mekteb.permissions);&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c &quot;
+select count(*) from (select class_id, day_of_week, period_no from mekteb.timetable_entries group by 1,2,3 having count(*)&gt;1) x;&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+select has_table_privilege(&#x27;mekteb_app&#x27;,&#x27;mekteb.students&#x27;,&#x27;SELECT&#x27;),
+       has_table_privilege(&#x27;mekteb_app&#x27;,&#x27;mekteb.students&#x27;,&#x27;INSERT&#x27;),
+       has_table_privilege(&#x27;mekteb_ro&#x27;,&#x27;mekteb.students&#x27;,&#x27;SELECT&#x27;),
+       has_table_privilege(&#x27;mekteb_ro&#x27;,&#x27;mekteb.students&#x27;,&#x27;INSERT&#x27;);&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci nəticə <code>40|1000|64|2000|516|1131|48|20|8|70|8|15</code> olmalıdır. Konflikt sorğusu <code>0</code> qaytarmalıdır. Son nəticə <code>t|t|t|f</code> — app oxuyur və yazır, ro oxuyur, yazmır. Və əlbəttə, <code>students</code> cədvəlində 1000 sətir olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Saylar fərqlidirsə: bərpa yarımçıqdır və ya VM-dəki baza başqadır; tam çıxışı göndərin.</li>
+    <li>Konflikt 0 deyilsə: <code>mekteb.timetable_entries</code> məlumatında problem var; dərsi davam etməyin.</li>
+    <li>İcazə nəticəsi fərqli olsa: <code>baza/130_grants.sql</code> bərpa olunmayıb ola bilər — dump-un TOC-dakı ACL-lərə baxın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.4</span><h3>85 biznes yoxlamasını işə sal</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>baza/200_checks.sql</code> Dərs 02-nin hazırladığı 85 məntiqi yoxlamadır: sətir sayları, view-lər, funksiyalar, icazələr və daha çox. O, müvəqqəti cədvəl yaradıb <code>expected</code> ilə <code>actual</code>-ı müqayisə edir və sonda <code>failed_checks</code> sayını göstərir. Biz <code>tail -20</code> ilə çıxışın sonunu görürük. Bu skript <b>admin</b> ilə işlədilir, çünki <code>SET ROLE mekteb_owner</code> edir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · 85 yoxlama</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -v ON_ERROR_STOP=1   -f baza/200_checks.sql | tail -20</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Sonda <code>failed_checks</code> sütununda <b>0</b> və ya boş ziddiyyət cədvəli görünməlidir. Yuxarıda 85 sətir müqayisə edilib. Əgər səhv uyğunsuzluq varsa, həmin sətir sizə hansı cədvəl/funksiyanın problemi olduğunu göstərəcək.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>permission denied to set role</code>: <code>4.3</code>-dəki <code>GRANT ... WITH SET TRUE</code> əmrini işlədin.</li>
+    <li><code>failed_checks</code> 0 deyilsə: yuxarıdaki uyğunsuzluq sətirlərini mənə göndərin; bu, bərpanın tam olmadığını göstərir.</li>
+    <li>Fayl tapılmırsa: <code>ls baza/200_checks.sql</code> ilə 4.1-də kopyalandığını yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 6 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Bərpadan sonra baza sahibi kim olmalıdır?</li>
+      <li><code>datlocprovider = i</code> nə deməkdir?</li>
+      <li>55 cədvəl, 15 view, 12 funksiya, 7 trigger, 28 indeks yoxlaması nəyi təsdiqləyir?</li>
+      <li><code>200_checks.sql</code>-in yekununda <code>failed_checks</code> nə göstərir?</li>
+      <li>Nə üçün <code>has_table_privilege</code> yalnız icazəni yoxlayır, real yazma etmir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>mekteb_owner</code>.</li>
+        <li>Bazanın ICU locale işlətdiyini (locale provider ICU).</li>
+        <li>Dump-un bütün əsas obyektlərinin Mac-da bərpa olunduğunu.</li>
+        <li>Uğursuz yoxlama sayını; 0 olmalıdır.</li>
+        <li>Çünki test sorğusu məlumatı dəyişmədən hüququ soruşur — təhlükəsizdir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m7">
+  <h2><span class="reqem">08</span> Mərhələ 7 — Avtomatik validator: yoxlama_02.py</h2>
+  <p class="lead-sm">
+    Əl ilə sorğular faydalıdır, amma hər dəfə təkrarlanmalıdır. Ona görə
+    Dərs 02-nin bütün yoxlamalarını <code>scripts/yoxlama_02.py</code>-də
+    toplayırıq. Skript dump-un SHA-256-sını, TOC saylarını, baza atributlarını,
+    rolları, sahibliyi, 55 cədvəli, sətir saylarını və icazələri yoxlayır.
+    Nəticədə <b>78 PASS, 0 FAIL</b> görməliyik.
+  </p>
+  <div class="callout note">
+    <span class="label">Bu skript nəyi dəyişmir?</span>
+    <p>Validator yalnız oxuyur: heç bir <code>INSERT</code>, <code>UPDATE</code>,
+    <code>DELETE</code>, <code>DROP</code> yoxdur. O, <code>.env</code>-dəki
+    <code>mekteb_app</code> bağlantısı ilə işləyir.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.1</span><h3>yoxlama_02.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu fayl Dərs 02-nin avtomatik qəbul skriptidir: dump və manifest varsa SHA-256-nı yoxlayır, <code>pg_restore --list</code> ilə TOC saylarını tutuşdurur, <code>psycopg</code> ilə bazaya qoşulub bütün atributları oxuyur. Hər yoxlama üçün <code>[PASS]</code> / <code>[FAIL]</code> çap edir. Sonda <code>78 PASS, 0 FAIL</code> gözləyirik.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · validator faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/yoxlama_02.py
+nano scripts/yoxlama_02.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_02.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 02 — VM-dən gələn bazanın Mac-da bərpasını yoxlayır.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_02.py
+
+Validator .env-dəki mekteb_app bağlantısından istifadə edir; heç bir data dəyişmir.
+&quot;&quot;&quot;
+
+from pathlib import Path
+import hashlib
+import os
+import platform
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
+
+from dotenv import dotenv_values
+import psycopg
+from psycopg.rows import dict_row
+
+passed = 0
+failed = 0
+env = dotenv_values(ROOT / &quot;.env&quot;)
+DUMP = ROOT / &quot;backups/vm/mekteb_erp.dump&quot;
+SHA = Path(str(DUMP) + &quot;.sha256&quot;)
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+def run(cmd, timeout=60):
+    try:
+        return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                              timeout=timeout)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, &quot;&quot;, &quot;command not found&quot;)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, &quot;&quot;, &quot;timeout&quot;)
+
+
+def scalar(sql, params=None):
+    with conn.cursor() as cur:
+        cur.execute(sql, params)
+        row = cur.fetchone()
+        return row[0] if row else None
+
+
+def one(sql, params=None):
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(sql, params)
+        return cur.fetchone()
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 02 YOXLAMASI (VM-dən Mac-a baza köçürülməsi)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. DUMP FAYLI VƏ MANİFEST&quot;)
+check(platform.system() == &quot;Darwin&quot;, f&quot;macOS: {platform.mac_ver()[0]}&quot;)
+exists = DUMP.is_file()
+check(exists, f&quot;VM dump-u var: backups/vm/mekteb_erp.dump ({DUMP.stat().st_size if exists else 0} bayt)&quot;)
+if exists:
+    check(DUMP.stat().st_size &gt; 100_000, &quot;dump 100 KB-dan böyükdür&quot;)
+    check(DUMP.read_bytes()[:1] == b&quot;P&quot;, &quot;dump custom pg_dump formatındadır (PGDMP başlığı)&quot;)
+sha_text = SHA.read_text().strip() if SHA.is_file() else &quot;&quot;
+check(SHA.is_file(), &quot;SHA-256 manifesti var: backups/vm/mekteb_erp.dump.sha256&quot;)
+m = re.search(r&quot;^([0-9a-f]{64})[ \t]+\*?(.+?)$&quot;, sha_text, re.M)
+if exists and SHA.is_file():
+    actual = hashlib.sha256(DUMP.read_bytes()).hexdigest()
+    expected = m.group(1) if m else &quot;&quot;
+    check(expected == actual, f&quot;SHA-256 dump-a uyğundur: {actual[:16]}…&quot;)
+else:
+    check(False, &quot;SHA-256 yoxlanmadı — dump və ya manifest yoxdur&quot;)
+
+list_r = run([&quot;pg_restore&quot;, &quot;--list&quot;, str(DUMP)])
+toc = list_r.stdout if list_r.returncode == 0 else &quot;&quot;
+check(list_r.returncode == 0 and len(toc.splitlines()) &gt; 50,
+      f&quot;pg_restore --list dump-u oxuyur ({len(toc.splitlines())} sətir)&quot;)
+for needle, label, expected in [
+    (&quot; TABLE mekteb &quot;, &quot;cədvəl&quot;, 55),
+    (&quot; VIEW mekteb &quot;, &quot;view&quot;, 15),
+    (&quot; FUNCTION mekteb &quot;, &quot;funksiya&quot;, 12),
+    (&quot; TRIGGER mekteb &quot;, &quot;trigger&quot;, 7),
+    (&quot; INDEX &quot;, &quot;indeks&quot;, 28),
+]:
+    n = toc.count(needle)
+    check(n == expected, f&quot;dump TOC: {n} {label} (gözlənilən {expected})&quot;)
+dbline = next((line for line in toc.splitlines()[:20] if &quot;dbname:&quot; in line), &quot;&quot;)
+check(&quot;mekteb_erp&quot; in dbline, f&quot;dump mekteb_erp bazasından alınıb: {dbline.strip()}&quot;)
+
+create_r = run([&quot;pg_restore&quot;, &quot;--create&quot;, &quot;-f&quot;, &quot;-&quot;, str(DUMP)])
+create_txt = create_r.stdout if create_r.returncode == 0 else &quot;&quot;
+create_ok = (&quot;CREATE DATABASE mekteb_erp WITH TEMPLATE = template0 ENCODING = &#x27;UTF8&#x27; &quot;
+             &quot;LOCALE_PROVIDER = icu LOCALE = &#x27;C.UTF-8&#x27; ICU_LOCALE = &#x27;az-Latn-AZ&#x27;;&quot; in create_txt)
+check(create_ok, &quot;dump CREATE DATABASE əmrində encoding, locale və ICU atributları var&quot;)
+check(&quot;ALTER DATABASE mekteb_erp OWNER TO mekteb_owner;&quot; in create_txt,
+      &quot;dump baza sahibini mekteb_owner kimi saxlayır&quot;)
+
+section(&quot;2. MEKTEB_APP BAĞLANTISI VƏ BAZA ATRIBUTLARI&quot;)
+conn = None
+try:
+    conn = psycopg.connect(
+        host=env.get(&quot;DB_HOST&quot;, &quot;127.0.0.1&quot;), port=env.get(&quot;DB_PORT&quot;, &quot;5432&quot;),
+        dbname=env.get(&quot;DB_NAME&quot;, &quot;mekteb_erp&quot;), user=env.get(&quot;DB_USER&quot;, &quot;mekteb_app&quot;),
+        password=env.get(&quot;DB_PASSWORD&quot;, &quot;&quot;), connect_timeout=5,
+    )
+    conn.autocommit = True
+    check(True, &quot;mekteb_app rolu ilə mekteb_erp bazasına qoşulma uğurludur&quot;)
+except Exception as exc:
+    check(False, f&quot;mekteb_app bağlantısı uğursuz: {exc}&quot;)
+
+if conn is None:
+    print(&quot;\n&quot; + &quot;=&quot; * 72)
+    print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+    print(&quot;Baza bağlantısı olmadığı üçün qalan yoxlamalar işlənmədi.&quot;)
+    print(&quot;=&quot; * 72)
+    sys.exit(1)
+
+who = one(&quot;SELECT current_user AS u, current_database() AS d, current_setting(&#x27;server_version&#x27;) AS v&quot;)
+check(who[&quot;u&quot;] == &quot;mekteb_app&quot;, f&quot;cari PostgreSQL istifadəçisi: {who[&#x27;u&#x27;]}&quot;)
+check(who[&quot;d&quot;] == &quot;mekteb_erp&quot;, f&quot;cari baza: {who[&#x27;d&#x27;]}&quot;)
+check(who[&quot;v&quot;].split()[0].startswith(&quot;18.&quot;), f&quot;PostgreSQL server: {who[&#x27;v&#x27;]}&quot;)
+
+attrs = one(&quot;&quot;&quot;
+    SELECT pg_get_userbyid(datdba) AS owner, pg_encoding_to_char(encoding) AS enc,
+           datcollate, datctype, datlocprovider, datlocale
+    FROM pg_database WHERE datname = current_database()
+&quot;&quot;&quot;)
+check(attrs[&quot;owner&quot;] == &quot;mekteb_owner&quot;, f&quot;baza sahibi: {attrs[&#x27;owner&#x27;]}&quot;)
+check(attrs[&quot;enc&quot;] == &quot;UTF8&quot;, f&quot;encoding: {attrs[&#x27;enc&#x27;]}&quot;)
+check(attrs[&quot;datcollate&quot;] == &quot;C.UTF-8&quot;, f&quot;datcollate: {attrs[&#x27;datcollate&#x27;]}&quot;)
+check(attrs[&quot;datctype&quot;] == &quot;C.UTF-8&quot;, f&quot;datctype: {attrs[&#x27;datctype&#x27;]}&quot;)
+check(attrs[&quot;datlocprovider&quot;] == &quot;i&quot;, f&quot;locale provider: {attrs[&#x27;datlocprovider&#x27;]} (ICU)&quot;)
+check(attrs[&quot;datlocale&quot;] == &quot;az-Latn-AZ&quot;, f&quot;ICU locale: {attrs[&#x27;datlocale&#x27;]}&quot;)
+
+schema_owner = scalar(&quot;&quot;&quot;
+    SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname=&#x27;mekteb&#x27;
+&quot;&quot;&quot;)
+check(schema_owner == &quot;mekteb_owner&quot;, f&quot;mekteb sxeminin sahibi: {schema_owner}&quot;)
+
+section(&quot;3. ROLLARIN ATRIBUTLARI&quot;)
+with conn.cursor(row_factory=dict_row) as cur:
+    cur.execute(&quot;&quot;&quot;
+        SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolinherit, rolconnlimit
+        FROM pg_roles
+        WHERE rolname IN (&#x27;mekteb_owner&#x27;, &#x27;mekteb_app&#x27;, &#x27;mekteb_ro&#x27;)
+        ORDER BY rolname
+    &quot;&quot;&quot;)
+    roles = {r[&quot;rolname&quot;]: r for r in cur.fetchall()}
+check(len(roles) == 3, &quot;üç mekteb rolu mövcuddur&quot;)
+if len(roles) == 3:
+    check(roles[&quot;mekteb_owner&quot;][&quot;rolcanlogin&quot;] is False, &quot;mekteb_owner NOLOGIN-dir&quot;)
+    check(roles[&quot;mekteb_app&quot;][&quot;rolcanlogin&quot;] is True, &quot;mekteb_app LOGIN-dir&quot;)
+    check(roles[&quot;mekteb_ro&quot;][&quot;rolcanlogin&quot;] is True, &quot;mekteb_ro LOGIN-dir&quot;)
+    check(not any(r[&quot;rolsuper&quot;] for r in roles.values()), &quot;heç bir mekteb rolu superuser deyil&quot;)
+    check(not any(r[&quot;rolcreatedb&quot;] for r in roles.values()), &quot;heç bir mekteb rolu CREATEDB deyil&quot;)
+    check(not any(r[&quot;rolcreaterole&quot;] for r in roles.values()), &quot;heç bir mekteb rolu CREATEROLE deyil&quot;)
+    check(all(r[&quot;rolconnlimit&quot;] == -1 for r in roles.values()), &quot;rol bağlantı limiti limitsizdir (-1)&quot;)
+
+section(&quot;4. OBYEKTLƏRİN SAYI VƏ SAHİBLİYİ&quot;)
+obj = one(&quot;&quot;&quot;
+    SELECT
+      (SELECT count(*)::bigint FROM information_schema.tables
+         WHERE table_schema=&#x27;mekteb&#x27; AND table_type=&#x27;BASE TABLE&#x27;) AS tables,
+      (SELECT count(*)::bigint FROM information_schema.views
+         WHERE table_schema=&#x27;mekteb&#x27;) AS views,
+      (SELECT count(*)::bigint FROM information_schema.routines
+         WHERE routine_schema=&#x27;mekteb&#x27; AND routine_type=&#x27;FUNCTION&#x27;) AS functions,
+      (SELECT count(*)::bigint FROM pg_trigger t
+         JOIN pg_class c ON c.oid=t.tgrelid
+         JOIN pg_namespace n ON n.oid=c.relnamespace
+         WHERE NOT t.tgisinternal AND n.nspname=&#x27;mekteb&#x27; AND t.tgname LIKE &#x27;trg_%&#x27;) AS triggers,
+      (SELECT count(*)::bigint FROM pg_indexes
+         WHERE schemaname=&#x27;mekteb&#x27; AND indexname LIKE &#x27;idx_%&#x27;) AS indexes
+&quot;&quot;&quot;)
+for key, expected in [(&quot;tables&quot;, 55), (&quot;views&quot;, 15), (&quot;functions&quot;, 12),
+                      (&quot;triggers&quot;, 7), (&quot;indexes&quot;, 28)]:
+    check(obj[key] == expected, f&quot;{key}: {obj[key]} (gözlənilən {expected})&quot;)
+
+owners = one(&quot;&quot;&quot;
+    SELECT
+      count(*) FILTER (WHERE pg_get_userbyid(c.relowner) &lt;&gt; &#x27;mekteb_owner&#x27;) AS wrong_class,
+      count(*) AS all_class
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND c.relkind IN (&#x27;r&#x27;,&#x27;p&#x27;,&#x27;v&#x27;,&#x27;S&#x27;,&#x27;m&#x27;)
+&quot;&quot;&quot;)
+check(owners[&quot;wrong_class&quot;] == 0,
+      f&quot;124 cədvəl/view/sequence obyektinin hamısı mekteb_owner-a aiddir&quot;)
+check(owners[&quot;all_class&quot;] == 124, f&quot;obyekt sayı: {owners[&#x27;all_class&#x27;]}&quot;)
+
+wrong_fn = scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND pg_get_userbyid(p.proowner) &lt;&gt; &#x27;mekteb_owner&#x27;
+&quot;&quot;&quot;)
+check(wrong_fn == 0, &quot;12 funksiyanın hamısı mekteb_owner-a aiddir&quot;)
+check(scalar(&quot;SELECT count(*) FROM pg_extension WHERE extname=&#x27;pgcrypto&#x27;&quot;) == 1,
+      &quot;pgcrypto genişlənməsi quraşdırılıb&quot;)
+check(scalar(&quot;SELECT extversion FROM pg_extension WHERE extname=&#x27;pgcrypto&#x27;&quot;) == &quot;1.4&quot;,
+      &quot;pgcrypto versiyası 1.4-dür&quot;)
+check(scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND c.relkind=&#x27;S&#x27;
+&quot;&quot;&quot;) == 54, &quot;54 sequence bərpa olunub&quot;)
+
+dacl = scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_default_acl d JOIN pg_namespace n ON n.oid=d.defaclnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27;
+&quot;&quot;&quot;)
+check(dacl == 3, f&quot;default ACL qaydası: {dacl} (gözlənilən 3)&quot;)
+
+check(scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND NOT i.indisvalid
+&quot;&quot;&quot;) == 0, &quot;bütün indekslər etibarlıdır&quot;)
+
+cons = dict((r[0], r[1]) for r in (conn.execute(
+    &quot;SELECT contype, count(*)::bigint FROM pg_constraint c JOIN pg_namespace n &quot;
+    &quot;ON n.oid=c.connamespace WHERE n.nspname=&#x27;mekteb&#x27; GROUP BY 1&quot;).fetchall()))
+check(cons.get(&quot;p&quot;) == 55, f&quot;primary key: {cons.get(&#x27;p&#x27;)} (gözlənilən 55)&quot;)
+check(cons.get(&quot;f&quot;) == 92, f&quot;foreign key: {cons.get(&#x27;f&#x27;)} (gözlənilən 92)&quot;)
+check(cons.get(&quot;u&quot;) == 42, f&quot;unique: {cons.get(&#x27;u&#x27;)} (gözlənilən 42)&quot;)
+check(cons.get(&quot;c&quot;) == 61, f&quot;check: {cons.get(&#x27;c&#x27;)} (gözlənilən 61)&quot;)
+
+section(&quot;5. SƏTİR SAYLARI VƏ KONFLİKTSİZLİK&quot;)
+counts = one(&quot;&quot;&quot;
+    SELECT
+      (SELECT count(*)::bigint FROM mekteb.classes) AS classes,
+      (SELECT count(*)::bigint FROM mekteb.students) AS students,
+      (SELECT count(*)::bigint FROM mekteb.students WHERE status=&#x27;active&#x27;) AS active_students,
+      (SELECT count(*)::bigint FROM mekteb.teachers) AS teachers,
+      (SELECT count(*)::bigint FROM mekteb.guardians) AS guardians,
+      (SELECT count(*)::bigint FROM mekteb.class_subjects) AS class_subjects,
+      (SELECT count(*)::bigint FROM mekteb.timetable_entries) AS timetable,
+      (SELECT count(*)::bigint FROM mekteb.rooms) AS rooms,
+      (SELECT count(*)::bigint FROM mekteb.subjects) AS subjects,
+      (SELECT count(*)::bigint FROM mekteb.departments) AS departments,
+      (SELECT count(*)::bigint FROM mekteb.users) AS users,
+      (SELECT count(*)::bigint FROM mekteb.roles) AS roles,
+      (SELECT count(*)::bigint FROM mekteb.permissions) AS permissions,
+      (SELECT count(*)::bigint FROM mekteb.academic_years WHERE is_active) AS active_year,
+      (SELECT count(*)::bigint FROM
+         (SELECT class_id, day_of_week, period_no FROM mekteb.timetable_entries
+          GROUP BY 1,2,3 HAVING count(*) &gt; 1) x) AS class_conflicts,
+      (SELECT count(*)::bigint FROM
+         (SELECT teacher_id, day_of_week, period_no FROM mekteb.timetable_entries
+          GROUP BY 1,2,3 HAVING count(*) &gt; 1) x) AS teacher_conflicts,
+      (SELECT count(*)::bigint FROM
+         (SELECT room_id, day_of_week, period_no FROM mekteb.timetable_entries
+          GROUP BY 1,2,3 HAVING count(*) &gt; 1) x) AS room_conflicts
+&quot;&quot;&quot;)
+expected_counts = {
+    &quot;classes&quot;: 40, &quot;students&quot;: 1000, &quot;active_students&quot;: 1000, &quot;teachers&quot;: 64,
+    &quot;guardians&quot;: 2000, &quot;class_subjects&quot;: 516, &quot;timetable&quot;: 1131, &quot;rooms&quot;: 48,
+    &quot;subjects&quot;: 20, &quot;departments&quot;: 8, &quot;users&quot;: 70, &quot;roles&quot;: 8,
+    &quot;permissions&quot;: 15, &quot;active_year&quot;: 1,
+}
+for key, expected in expected_counts.items():
+    check(counts[key] == expected, f&quot;{key}: {counts[key]} (gözlənilən {expected})&quot;)
+for key in [&quot;class_conflicts&quot;, &quot;teacher_conflicts&quot;, &quot;room_conflicts&quot;]:
+    check(counts[key] == 0, f&quot;{key}: {counts[key]}&quot;)
+
+section(&quot;6. İCAZƏLƏR (mekteb_app və mekteb_ro)&quot;)
+check(scalar(&quot;SELECT has_database_privilege(&#x27;mekteb_app&#x27;, current_database(), &#x27;CONNECT&#x27;)&quot;),
+      &quot;mekteb_app bazaya CONNECT edə bilir&quot;)
+check(scalar(&quot;SELECT has_database_privilege(&#x27;mekteb_ro&#x27;, current_database(), &#x27;CONNECT&#x27;)&quot;),
+      &quot;mekteb_ro bazaya CONNECT edə bilir&quot;)
+check(scalar(&quot;SELECT has_schema_privilege(&#x27;mekteb_app&#x27;, &#x27;mekteb&#x27;, &#x27;USAGE&#x27;)&quot;),
+      &quot;mekteb_app sxemaya USAGE edə bilir&quot;)
+check(scalar(&quot;SELECT has_schema_privilege(&#x27;mekteb_ro&#x27;, &#x27;mekteb&#x27;, &#x27;USAGE&#x27;)&quot;),
+      &quot;mekteb_ro sxemaya USAGE edə bilir&quot;)
+
+perm = one(&quot;&quot;&quot;
+    SELECT
+      count(*) FILTER (WHERE NOT (
+          has_table_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;SELECT&#x27;)
+          AND has_table_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;INSERT&#x27;)
+          AND has_table_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;UPDATE&#x27;)
+          AND has_table_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;DELETE&#x27;))) AS app_missing,
+      count(*) FILTER (WHERE NOT has_table_privilege(&#x27;mekteb_ro&#x27;, c.oid, &#x27;SELECT&#x27;)) AS ro_no_select,
+      count(*) FILTER (WHERE has_table_privilege(&#x27;mekteb_ro&#x27;, c.oid, &#x27;INSERT&#x27;)
+                        OR has_table_privilege(&#x27;mekteb_ro&#x27;, c.oid, &#x27;UPDATE&#x27;)
+                        OR has_table_privilege(&#x27;mekteb_ro&#x27;, c.oid, &#x27;DELETE&#x27;)) AS ro_extra
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND c.relkind=&#x27;r&#x27;
+&quot;&quot;&quot;)
+check(perm[&quot;app_missing&quot;] == 0, &quot;mekteb_app 55 cədvəlin hamısında SELECT/INSERT/UPDATE/DELETE edə bilir&quot;)
+check(perm[&quot;ro_no_select&quot;] == 0, &quot;mekteb_ro 55 cədvəlin hamısını oxuya bilir&quot;)
+check(perm[&quot;ro_extra&quot;] == 0, &quot;mekteb_ro heç bir cədvəldə INSERT/UPDATE/DELETE edə bilmir&quot;)
+check(scalar(&quot;SELECT has_table_privilege(&#x27;mekteb_ro&#x27;, &#x27;mekteb.students&#x27;, &#x27;INSERT&#x27;)&quot;) is False,
+      &quot;mekteb_ro.nun students cədvəlinə INSERT hüququ yoxdur&quot;)
+
+fn_priv = scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND NOT (
+        has_function_privilege(&#x27;mekteb_app&#x27;, p.oid, &#x27;EXECUTE&#x27;)
+        AND has_function_privilege(&#x27;mekteb_ro&#x27;, p.oid, &#x27;EXECUTE&#x27;))
+&quot;&quot;&quot;)
+check(fn_priv == 0, &quot;hər iki rol bütün funksiyaları icra edə bilir&quot;)
+
+seq_priv = scalar(&quot;&quot;&quot;
+    SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname=&#x27;mekteb&#x27; AND c.relkind=&#x27;S&#x27; AND NOT (
+        has_sequence_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;USAGE&#x27;)
+        AND has_sequence_privilege(&#x27;mekteb_app&#x27;, c.oid, &#x27;SELECT&#x27;))
+&quot;&quot;&quot;)
+check(seq_priv == 0, &quot;mekteb_app bütün sequence-lərdə USAGE və SELECT hüququna malikdir&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: VM-dən gələn baza Mac-da tam bərpa olunub.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis və işə salma</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+wc -l scripts/yoxlama_02.py
+.venv/bin/python -m py_compile scripts/yoxlama_02.py
+.venv/bin/python scripts/yoxlama_02.py</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>335</b> göstərməlidir. <code>py_compile</code> xəta verməməlidir. Validatorun sonu <code>YEKUN NƏTİCƏ: 78 PASS, 0 FAIL</code> ilə bitməlidir. Əgər bir <code>[FAIL]</code> varsa, onun dediyi mərhələyə qayıdın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>py_compile</code> xətası: faylı tam kopyalamamısınız; yenidən yapışdırın.</li>
+    <li>Validator <code>78 PASS</code> deyil: hanı <code>[FAIL]</code> sətri varsa, onu düzəldin.</li>
+    <li>Baza bağlantısı xətası: <code>.env</code> dəyərlərini və 4.2-ni yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 7 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>yoxlama_02.py</code> ən çox nəyi yoxlayır?</li>
+      <li>Validator niyə <code>mekteb_app</code> ilə qoşulur?</li>
+      <li>Nə üçün dump-un SHA-256-sı yoxlanılır?</li>
+      <li><code>78 PASS, 0 FAIL</code> nəyi təsdiqləyir?</li>
+      <li>Validator məlumatı dəyişirmi?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Dump-un bütövlüyünü, baza atributlarını, rolları, sahibliyi, sayları və icazələri.</li>
+        <li>Çünki tətbiqin həqiqi bağlantı roludur; validator onunla real bağlantını da yoxlayır.</li>
+        <li>Faylın VM-dəki ilə eyni olduğunu təsdiqləmək üçün.</li>
+        <li>Dərs 02-nin bütün avtomatik yoxlamalarının keçdiyini.</li>
+        <li>Xeyr; yalnız oxuyucu sorğular işlədir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m8">
+  <h2><span class="reqem">09</span> Mərhələ 8 — Tam yükləmə/yoxlama skripti</h2>
+  <p class="lead-sm">
+    Hər dəfə bütün addımları əl ilə təkrarlamaq əvəzinə
+    <code>scripts/tam_yukleme_yoxlama_02.sh</code> istifadə edəcəyik.
+    <code>--qur</code> rejimi rolları hazırlayır, SHA-nı yoxlayır,
+    <code>mekteb_erp</code> yoxdursa dump-dan bərpa edir; artıq varsa
+    onu <b>silmir</b>. Sonra validatoru işlədir. <code>--yoxla</code> rejimi isə
+    heç nəyi dəyişmədən yalnız validatoru işlədir.
+  </p>
+  <div class="callout warn">
+    <span class="label">Skript mövcud bazanı əvəz etmir</span>
+    <p><code>--qur</code> bazanı yoxlayır: varsa “artıq mövcuddur” deyib
+    bərpanı buraxır. Yəni ikinci dəfə işlətməyiniz əminliklə təhlükəsizdir.
+    Amma onu “hər şeyi sıfırlama” əmri kimi qəbul etməyin.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.1</span><h3>tam_yukleme_yoxlama_02.sh faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu Bash skripti Dərs 02-nin bütün yolunu bir yerdə saxlayır. Dumpın SHA-256 manifestini yoxlayır; <code>--qur</code> rejimində <code>00_roles.sql</code>-i işlədir, admin roluna <code>SET</code> icazəsi verir və <code>mekteb_erp</code> yoxdursa <code>pg_restore --create</code> işlədir. Sonda <code>yoxlama_02.py</code>-i çağırır. <code>--yoxla</code> rejimi heç nə dəyişmir, yalnız yoxlayır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tam skript</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/tam_yukleme_yoxlama_02.sh
+nano scripts/tam_yukleme_yoxlama_02.sh</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_02.sh</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 02 — VM-dən gələn bazanın Mac-da bərpası üçün tam yükləmə/yoxlama.
+#
+# İstifadə:
+#   cd ~/mekteb-erp
+#   bash scripts/tam_yukleme_yoxlama_02.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_02.sh --yoxla
+#
+# --qur: rolları yaradır; mekteb_erp yoxdursa dump-dan bərpa edir.
+#        Mövcud mekteb_erp bazasını SİLMİR və dəyişmir.
+# ADMIN_DB_USER ilə PostgreSQL admin rolunu dəyişmək olar (default: deepseek_admin).
+
+set -euo pipefail
+
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+ADMIN_DB_USER=&quot;${MEK_ADMIN_DB_USER:-deepseek_admin}&quot;
+DUMP=&quot;$ROOT/backups/vm/mekteb_erp.dump&quot;
+SHA=&quot;$ROOT/backups/vm/mekteb_erp.dump.sha256&quot;
+
+usage() {
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;
+    echo &quot;  --qur    rolları hazırla; mekteb_erp yoxdursa dump-dan bərpa et; yoxla&quot;
+    echo &quot;  --yoxla  heç nə dəyişmədən yalnız yoxla&quot;
+}
+
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then usage; exit 2; fi
+if [[ &quot;$(uname -s)&quot; != &quot;Darwin&quot; ]]; then
+    echo &quot;❌ Bu skript macOS üçündür; indiki sistem: $(uname -s)&quot;; exit 1
+fi
+
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu yoxdur: $ROOT&quot;; exit 1; }
+echo &quot;Layihə qovluğu: $ROOT&quot;
+
+if [[ ! -x .venv/bin/python ]]; then
+    echo &quot;❌ .venv yoxdur. Əvvəlcə Dərs 01-i tamamlayın.&quot;; exit 1
+fi
+if [[ ! -f &quot;$DUMP&quot; ]]; then
+    echo &quot;❌ Dump yoxdur: $DUMP&quot;
+    echo &quot;  VM-dən dump-u Mac-a köçürüb bu faylı yerləşdirin.&quot;
+    exit 1
+fi
+if [[ ! -f &quot;$SHA&quot; ]]; then
+    echo &quot;❌ SHA-256 manifesti yoxdur: $SHA&quot;; exit 1
+fi
+
+echo
+echo &quot;=== 1/4 Dump bütövlüyü ===&quot;
+(cd &quot;$(dirname &quot;$DUMP&quot;)&quot; &amp;&amp; shasum -a 256 -c &quot;$(basename &quot;$SHA&quot;)&quot;)
+
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    if ! pg_isready -q; then
+        echo &quot;❌ PostgreSQL işləmir. Əvvəlcə: brew services start postgresql@18&quot;
+        exit 1
+    fi
+    psql -Xw -h localhost -U &quot;$ADMIN_DB_USER&quot; -d postgres -At -c &quot;SELECT 1&quot; &gt;/dev/null \
+        || { echo &quot;❌ &#x27;$ADMIN_DB_USER&#x27; ilə PostgreSQL-ə qoşulmaq olmur.&quot;; exit 1; }
+
+    echo
+    echo &quot;=== 2/4 Rolların hazırlanması ===&quot;
+    [[ -f baza/00_roles.sql ]] || { echo &quot;❌ baza/00_roles.sql yoxdur&quot;; exit 1; }
+    psql -Xw -h localhost -U &quot;$ADMIN_DB_USER&quot; -d postgres -v ON_ERROR_STOP=1 \
+        -f baza/00_roles.sql &gt;/dev/null
+    psql -Xw -h localhost -U &quot;$ADMIN_DB_USER&quot; -d postgres -v ON_ERROR_STOP=1 \
+        -c &quot;GRANT mekteb_owner TO \&quot;$ADMIN_DB_USER\&quot; WITH SET TRUE;&quot; &gt;/dev/null
+    echo &quot;Rollar hazırdır: mekteb_owner (NOLOGIN), mekteb_app, mekteb_ro&quot;
+
+    echo
+    echo &quot;=== 3/4 Bazanın bərpası ===&quot;
+    DB_EXISTS=&quot;$(psql -Xw -h localhost -U &quot;$ADMIN_DB_USER&quot; -d postgres -At \
+        -c &quot;SELECT 1 FROM pg_database WHERE datname=&#x27;mekteb_erp&#x27;&quot;)&quot;
+    if [[ &quot;$DB_EXISTS&quot; == &quot;1&quot; ]]; then
+        echo &quot;ℹ️  mekteb_erp artıq mövcuddur — --qur onu əvəz etmir.&quot;
+    else
+        pg_restore -w -h localhost -U &quot;$ADMIN_DB_USER&quot; -d postgres \
+            --create --exit-on-error &quot;$DUMP&quot;
+        echo &quot;✅ mekteb_erp dump-dan bərpa olundu&quot;
+    fi
+fi
+
+echo
+echo &quot;=== 4/4 Dərs 02 yoxlaması ===&quot;
+exec .venv/bin/python scripts/yoxlama_02.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+chmod +x scripts/tam_yukleme_yoxlama_02.sh
+bash -n scripts/tam_yukleme_yoxlama_02.sh
+wc -l scripts/tam_yukleme_yoxlama_02.sh
+echo &quot;tam_yukleme_yoxlama_02.sh sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>bash -n</code> xəta verməməlidir. <code>wc -l</code> <b>84</b> göstərməlidir. Sonda <code>tam_yukleme_yoxlama_02.sh sintaksisi OK</code> görünməlidir. Skriptin işlədilməsi Mərhələ 9-dadır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>bash -n</code> xətası: faylı tam yenidən köçürün.</li>
+    <li><code>wc -l</code> 84-dən fərqlidirsə: fayl tam deyil.</li>
+    <li><code>chmod +x</code> işləmirsə: <code>ls -ld scripts</code> ilə yazma hüququnu yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 8 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>tam_yukleme_yoxlama_02.sh --qur</code> nə edir?</li>
+      <li><code>--yoxla</code> rejimi nə edir?</li>
+      <li>Skript mövcud <code>mekteb_erp</code> bazasını silirmi?</li>
+      <li>Skript nə üçün <code>GRANT mekteb_owner ... WITH SET TRUE</code> edir?</li>
+      <li>Skriptin ilk yoxladığı şey nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Dump manifestini yoxlayır, rolları hazırlayır, baza yoxdursa bərpa edir, sonra validatoru işlədir.</li>
+        <li>Heç nəyi dəyişmir, yalnız <code>yoxlama_02.py</code>-i çağırır.</li>
+        <li>Xeyr — varsa bərpanı buraxır, bazanı silmir.</li>
+        <li>Çünki <code>pg_restore</code> obyekt sahibliyini bərpa etmək üçün <code>mekteb_owner</code> roluna keçməlidir.</li>
+        <li>Dump-ın SHA-256 manifestini.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m9">
+  <h2><span class="reqem">10</span> Mərhələ 9 — İlk commit və Dərs 02 qəbulu</h2>
+  <p class="lead-sm">
+    Artıq baza Mac-da işləyir. İndi Dərs 02-nin fayllarını Git-də qeyd
+    edirik və yekun yoxlamaları işlədirik. Bu dəfə Dərs 01-dən fərqli
+    olaraq validator <code>git status</code>-a baxmır — amma təmiz tarixçə
+    saxlamaq üçün commit etməliyik. Sonda <code>--yoxla</code> 78 PASS,
+    <code>200_checks.sql</code> 0 failed göstərməlidir.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Bu mərhələ Git commit, <code>--yoxla</code> və <code>200_checks</code>
+    işlətməsidir.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.1</span><h3>Dəyişiklikləri commit üçün yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>git status --short</code> Dərs 02-də yaranan yeni faylları göstərir: <code>baza/*.sql</code>, <code>scripts/yoxlama_02.py</code>, <code>scripts/tam_yukleme_yoxlama_02.sh</code>, dərs HTML-i və s. <code>git add .</code> onları səhnəyə qoyur; <code>git diff --cached --stat</code> nəyin commit olunacağını qısaca göstərir. <code>backups/vm/</code> siyahıda olmamalıdır — o, Git-dən gizlədilib.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · Git səhnəsi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git add .
+git diff --cached --stat
+git status --short | grep -E &#x27;backups/vm|\.env|\.venv&#x27; || echo &#x27;OK: dump, .env və .venv səhnədə deyil&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>git diff --cached --stat</code> Dərs 02 fayllarını göstərməlidir. Sonda <code>OK: dump, .env və .venv səhnədə deyil</code> yazılmalıdır. Bu üç şey commit-ə girmir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>backups/vm</code> səhnədə görünürsə: <code>git restore --staged backups</code> ilə çıxarın və <code>.gitignore</code>-u yoxlayın.</li>
+    <li>.venv görünürsə: <code>git restore --staged .venv</code> edin; .gitignore səhvdir.</li>
+    <li>Git commit üçün identitet xətası olsa: <code>git config --global user.name "Ad Soyad"</code> və <code>user.email</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.2</span><h3>Dərs 02 commit-ini yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>git commit</code> bu dərsin bütün fayllarını tarixçəyə yazır. Mesaj “Dərs 02: VM bazası Mac-a köçürüldü” olacaq. Sonra <code>git log --oneline -1</code> commit-i göstərir, <code>git status -sb</code> isə iş qovluğunun təmiz qaldığını təsdiqləyir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · commit</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git commit -m &quot;Dərs 02: VM bazası Mac-a köçürüldü&quot;
+git log --oneline -1
+git status -sb</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Commit sətri görünməlidir. <code>git status -sb</code> yalnız <code>## main</code> göstərməlidir — commit olunmamış dəyişiklik qalmamalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>nothing to commit</code> olsa: <code>9.1</code>də <code>git add .</code> işlədiyinizi yoxlayın.</li>
+    <li>Statusda dosya qalırsa: <code>git status --short</code> ilə baxın; .DS_Store üçün .gitignore sətrini yoxlayın.</li>
+    <li>Commit üçün identitet yoxdursa: <code>git config --global user.name</code> və <code>user.email</code> təyin edin.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.3</span><h3>Yekun iki yoxlamanı işə sal</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Birinci əmr <code>--yoxla</code> rejimidir; <code>tail -4</code> yalnız nəticənin sonunu göstərir. İkinci əmr 85 məntiqi yoxlamanı işlədir. Üçüncü əmr isə həmin yoxlamanın uğursuz sayını birbaşa seçir: <code>failed_checks</code> 0 olmalıdır. Beləliklə, bir tərəfdən dump və atribut validatoru, digər tərəfdən Dərs 02-nin biznes məntiq yoxlamaları təsdiqlənir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yekun qəbul</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_02.sh --yoxla | tail -4
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -v ON_ERROR_STOP=1   -f baza/200_checks.sql | grep -A2 failed_checks | head -3
+git status -sb</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>YEKUN NƏTİCƏ: 78 PASS, 0 FAIL</code>; <code>failed_checks</code> sətrində <code>0</code> və <code>git status -sb</code> → <code>## main</code>. Bu üç nəticə varsa, Dərs 02 tam qəbul edilib.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>78 deyilsə: validatorun <code>[FAIL]</code> sətrinə baxıb uyğun mərhələyə qayıdın.</li>
+    <li><code>failed_checks</code> 0 deyilsə: 6.4-ün göstərdiyi uyğunsuzluqları düzəldin.</li>
+    <li>Git statusda nəsə qalırsa: ehtimal ki, commit edilməmiş düzəliş var; <code>git status --short</code> ilə baxın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 9 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Dərs 02-də nə üçün commit edirik?</li>
+      <li><code>git diff --cached --stat</code> nə göstərir?</li>
+      <li>Hansı fayllar səhnədə olmamalıdır?</li>
+      <li>Yekun qəbulda hansı iki say 0 olmalıdır?</li>
+      <li>Dərs 02-dən sonra növbəti dərs nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Dərsin fayllarını tarixçədə saxlamaq və dəyişikliklərin izini yaratmaq üçün.</li>
+        <li>Commit üçün səhnəyə alınmış faylların dəyişiklik statistikasını.</li>
+        <li><code>backups/vm</code> dump-ı, <code>.env</code> və <code>.venv</code>.</li>
+        <li><code>YEKUN: … 0 FAIL</code> və <code>failed_checks = 0</code>.</li>
+        <li>Dərs 02B — bərpa olunmuş bazanı 50 sorğu ilə öyrənmək.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="yekun">
+  <h2><span class="reqem">11</span> Yekun suallar və qəbul</h2>
+  <p class="lead-sm">
+    Dərs 02-nin sonunda Mac-da VM-dən gəlmiş baza, tam atributları ilə
+    işləməlidir. Aşağıdakı cədvəli sətir-sətir yoxlayın. Hamısı uyğundursa,
+    Dərs 02B-yə — bazanı sorğularla öyrənməyə keçə bilərik.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Yoxlama</th><th>Nə görünməlidir?</th></tr></thead>
+      <tbody>
+        <tr><td>Dump faylı</td><td><code>backups/vm/mekteb_erp.dump</code> var; SHA-256 manifesti uyğundur</td></tr>
+        <tr><td>Dump TOC</td><td>55 cədvəl, 15 view, 12 funksiya, 7 trigger, 28 indeks</td></tr>
+        <tr><td>Baza atributları</td><td>sahibi <code>mekteb_owner</code>; encoding UTF8; ICU <code>az-Latn-AZ</code>; collate <code>C.UTF-8</code></td></tr>
+        <tr><td>Obyekt sahibliyi</td><td>124 cədvəl/view/sequence və 12 funksiyanın hamısı <code>mekteb_owner</code></td></tr>
+        <tr><td>Saylar</td><td>55 cədvəl, 1000 şagird, 64 müəllim, 2000 valideyn, 1131 dərs yazısı; 0 konflikt</td></tr>
+        <tr><td>İcazələr</td><td><code>mekteb_app</code> yazır-oxuyur; <code>mekteb_ro</code> yalnız oxuyur; default ACL 3 qayda</td></tr>
+        <tr><td>Validator</td><td><code>yoxlama_02.py</code> → <b>78 PASS, 0 FAIL</b></td></tr>
+        <tr><td>Biznes yoxlaması</td><td><code>baza/200_checks.sql</code> → <b>85 yoxlama, failed_checks = 0</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gündəlik qısa yoxlama</h3>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 02 yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_02.sh --yoxla | tail -4
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
+  -c "SELECT count(*) FROM mekteb.students;"</code></pre>
+  </div>
+  <p>
+    İlk əmr <code>78 PASS, 0 FAIL</code>, ikinci əmr <code>1000</code>
+    göstərməlidir.
+  </p>
+
+  <div class="callout tip">
+    <span class="label">Tez-tez rast gəlinən xətalar</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Simptom</th><th>Nə etməli?</th></tr></thead>
+        <tbody>
+          <tr><td><code>database "mekteb_erp" already exists</code></td><td>5.1-i yoxlayın. Bazanı silməyin; nədən yarandığı məlum deyilsə mənə yazın.</td></tr>
+          <tr><td><code>role "mekteb_owner" does not exist</code></td><td><code>baza/00_roles.sql</code>-i işlədin (4.2).</td></tr>
+          <tr><td><code>permission denied to set role</code></td><td><code>GRANT mekteb_owner TO deepseek_admin WITH SET TRUE</code> (4.3).</td></tr>
+          <tr><td><code>invalid locale name: az-Latn-AZ</code></td><td>Bərpa <code>--create</code> ilə gedibmi; Mac-da ICU collation varmı?</td></tr>
+          <tr><td><code>shasum: ... No such file</code></td><td><code>ls -lh ~/mekteb-erp/backups/vm/</code> ilə dump-un orada olduğunu yoxlayın.</td></tr>
+          <tr><td><code>[FAIL]</code> sətri</td><td>Validatorun dediyi mərhələyə qayıdın; xəritə yuxarıdaki cədvəldədir.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Yekun — 5 böyük sual</h3>
+  <ol>
+    <li>Nə üçün bazanı sıfırdan SQL ilə qurmur, VM-dən dump götürürük?</li>
+    <li><code>pg_dump --format=custom --create</code> nə saxlayır?</li>
+    <li>Sahiblik, icazə və ICU locale-in itmədiyini necə yoxlayırıq?</li>
+    <li><code>yoxlama_02.py</code> ilə <code>200_checks.sql</code>-in fərqi nədir?</li>
+    <li>Dərs 02-nin sonunda hansı üç nəticə birlikdə görünməlidir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>VM-dəki baza artıq sınaqdan çıxıb; dump onun bütün strukturunu, məlumatını və atributlarını bir dəfəyə gətirir.</li>
+      <li>Custom (sıxılmış, TOC-lu) dump-ı və <code>CREATE DATABASE ... ICU_LOCALE='az-Latn-AZ' OWNER...</code> əmrini.</li>
+      <li>Baza kataloqu, <code>pg_class</code> sahiblik, <code>has_table_privilege</code>, default ACL və <code>datlocprovider/datlocale</code> sorğuları ilə.</li>
+      <li>Validator dump-un SHA-sını və texniki atributları; <code>200_checks.sql</code> isə 85 biznes məntiq yoxlamasını yoxlayır.</li>
+      <li><code>78 PASS, 0 FAIL</code>, <code>failed_checks = 0</code> və <code>git status</code> təmiz.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="sozluk">
+  <h2><span class="reqem">12</span> Sözlük — sadə dildə izah</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Termin</th><th>Sadə izah</th></tr></thead>
+      <tbody>
+        <tr><td><b>dump</b></td><td>Bazanın strukturunu, məlumatını və atributlarını bir faylda saxlayan anlıq görüntü.</td></tr>
+        <tr><td><b>pg_dump</b></td><td>PostgreSQL bazasından dump yaradan alət.</td></tr>
+        <tr><td><b>pg_restore</b></td><td><code>pg_dump</code>-un custom dump-ını bazaya qaytaran alət.</td></tr>
+        <tr><td><b>custom format</b></td><td><code>pg_dump -Fc</code>-nin sıxılmış ikili formatı; TOC-lu, <code>pg_restore --list</code> ilə oxunur.</td></tr>
+        <tr><td><b>TOC</b></td><td>Table of Contents — dump içindəki cədvəl, view, trigger və s. obyektlərin siyahısı.</td></tr>
+        <tr><td><b>--create</b></td><td><code>pg_dump</code>-a <code>CREATE DATABASE</code> əmrini əlavə edən açar.</td></tr>
+        <tr><td><b>--exit-on-error</b></td><td><code>pg_restore</code>-un ilk ciddi xətada dayanmasını təmin edən açar.</td></tr>
+        <tr><td><b>SHA-256</b></td><td>Faylın məzmunundan alınan 64 hex simvollu unikal barmaq izi.</td></tr>
+        <tr><td><b>scp</b></td><td>SSH üzərindən fayl köçürən əmr.</td></tr>
+        <tr><td><b>rol</b></td><td>PostgreSQL-də istifadəçi/hesab; klaster səviyyəsində saxlanılır.</td></tr>
+        <tr><td><b>rolcanlogin</b></td><td>Rolun giriş etməsinə icazə verilib-verilmədiyini göstərən atribut.</td></tr>
+        <tr><td><b>baza sahibi (owner)</b></td><td>Bazanı idarə edən rol; bizdə <code>mekteb_owner</code>-dir.</td></tr>
+        <tr><td><b>sxem</b></td><td>Cədvəl və funksiyaları qruplaşdıran ad sahəsi; bizdə <code>mekteb</code>.</td></tr>
+        <tr><td><b>ACL</b></td><td>Obyektlərə kimin nə hüququ olduğunu saxlayan siyahı.</td></tr>
+        <tr><td><b>GRANT</b></td><td>Rola hüquq vermək: məs. <code>GRANT SELECT ON ... TO ...</code>.</td></tr>
+        <tr><td><b>default privileges</b></td><td>Gələcəkdə yaradılacaq obyektlərə avtomatik verilən hüquqlar.</td></tr>
+        <tr><td><b>SET ROLE</b></td><td>Admin sessiyasının hansı rolun hüquqları ilə işləməli olduğunu dəyişmək.</td></tr>
+        <tr><td><b>sequence</b></td><td>Avtomatik artan ID-lərin (1, 2, 3...) mənbəyi.</td></tr>
+        <tr><td><b>constraint</b></td><td>Cədvəldə icazə verilən dəyərlərin qaydası: PK, FK, UNIQUE, CHECK.</td></tr>
+        <tr><td><b>view</b></td><td>Sorğudan yaranan sanal cədvəl; bizdə 15 ədəd.</td></tr>
+        <tr><td><b>trigger</b></td><td>Müəyyən hadisədə (INSERT/UPDATE/DELETE) avtomatik işə düşən funksiya; bizdə 7 ədəd.</td></tr>
+        <tr><td><b>funksiya</b></td><td>SQL ilə çağırılan əməliyyat; bizdə 12 ədəd.</td></tr>
+        <tr><td><b>ICU</b></td><td>Mətnlərin dil qaydalarına görə sıralanmasını təmin edən beynəlxalq kitabxana.</td></tr>
+        <tr><td><b>locale</b></td><td>Dilin, ölkənin və sıralama qaydasının ayarları; burada <code>az-Latn-AZ</code>.</td></tr>
+        <tr><td><b>encoding</b></td><td>Mətnin bayt təsviri; bizdə UTF8.</td></tr>
+        <tr><td><b>hash</b></td><td>Faylın barmaq izi — eyni məzmun eyni hash verir.</td></tr>
+        <tr><td><b>manifest</b></td><td>Hash dəyərini və fayl adını saxlayan kiçik mətn faylı.</td></tr>
+        <tr><td><b>superuser</b></td><td>PostgreSQL-də bütün hüquqlara malik rol; bizim mekteb rollarımız superuser deyil.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>
+    <b>Dərs 02 — VM-dən bazanın Mac-a köçürülməsi.</b>
+    Məktəb ERP · Mac-first kurs · 24 dekabr 2026.
+  </p>
+  <p>
+    10 mərhələ · 50 sual · 78 avtomatik yoxlama · 85 biznes yoxlaması.
+    <a href="index.html">Dərslər cədvəli</a> ·
+    <a href="ders_01.html">Dərs 01</a>.
+  </p>
+  <p class="footnote">
+    Növbəti dərs: <b>Dərs 02B — Bərpa olunmuş bazanı 50 sorğu ilə kəşf et.</b>
+  </p>
+</footer>
+
+</div>
+</main>
+
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

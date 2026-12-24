@@ -7,6 +7,7 @@ sonra VM-ə deploy et.**
 ## Mövcud vəziyyət
 
 - **Dərs 01:** Mac mühiti və layihə skeleti tamamlandı (54 PASS, 0 FAIL).
+- **Dərs 02:** VM-dən bazanın Mac-a köçürülməsi — dərs və skriptlər hazırdır; real VM dump-u ilə yekun bərpa gözlənilir.
 - Baza VM-dən gələcək (Dərs 02), tətbiq kodu sonrakı dərslərdə yazılacaq.
 
 ## Mühit
@@ -50,4 +51,4 @@ bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
 - `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
 - `.venv/`, `backups/*.dump` Git-ə girmir.
 
-Növbəti dərs: **Dərs 02 — VM-dən bazanın Mac-a köçürülməsi**.
+Növbəti dərs: **Dərs 02B — Bərpa olunmuş bazanı 50 sorğu ilə kəşf et**.
