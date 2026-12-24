@@ -7,7 +7,7 @@ sonra VM-ə deploy et.**
 ## Mövcud vəziyyət
 
 - **Dərs 01:** Mac mühiti və layihə skeleti tamamlandı (54 PASS, 0 FAIL).
-- **Dərs 02:** VM-dən bazanın Mac-a köçürülməsi — dərs və skriptlər hazırdır; real VM dump-u ilə yekun bərpa gözlənilir.
+- **Dərs 02:** VM-dən bazanın Mac-a köçürülməsi tamamlandı (78 PASS, 0 FAIL; 85 yoxlama, 0 uğursuz).
 - Baza VM-dən gələcək (Dərs 02), tətbiq kodu sonrakı dərslərdə yazılacaq.
 
 ## Mühit
