@@ -213,8 +213,9 @@ with app.test_client() as client:
     check("1000" in body and "Sistem Administratoru" in body,
           "dashboard-da 1000 və admin adı görünür")
     check("Məktəb ERP" in body, "navbar brand görünür")
-    check('href="/teachers/"' not in body and 'href="/classes/"' not in body,
-          "hələ olmayan müəllim/sinif linkləri göstərilmir")
+    check(('href="/teachers/"' in body) == ('teachers.list_teachers' in endpoints) and
+          ('href="/classes/"' in body) == ('classes.list_classes' in endpoints),
+          "müəllim/sinif linkləri mövcud endpoint-lərə uyğundur")
 
     r = client.get("/login")
     check(r.status_code == 302 and r.headers.get("Location") == "/",
@@ -223,8 +224,9 @@ with app.test_client() as client:
     r = client.get("/students/")
     check(r.status_code == 200 and has_count(r.get_data(as_text=True), 1000),
           "/students/ 200, Cəmi 1000 nəticə")
-    check("Yeni şagird" not in r.get_data(as_text=True),
-          "Dərs 03-də hələ ‘Yeni şagird’ düyməsi yoxdur")
+    check(("Yeni şagird" in r.get_data(as_text=True)) ==
+          ("students.student_new" in endpoints),
+          "‘Yeni şagird’ düyməsi endpoint varsa görünür")
 
     for label, qs, n in [
         ("axtarış Məmməd", {"q": "Məmməd"}, 50),

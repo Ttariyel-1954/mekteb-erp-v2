@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Siniflər — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="h3 mb-1">Siniflər</h1>
+  <p class="text-muted mb-0">Aktiv siniflər və şagird sayı</p>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Sinif</th><th>Səviyyə</th><th>Sinif müəllimi</th><th>Şagird</th><th>Tutum</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in classes %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.grade_name }}</td>
+          <td>{{ c.homeroom_teacher or '—' }}</td>
+          <td>{{ c.student_count }}</td>
+          <td>{{ c.capacity }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('classes.class_detail', class_id=c.id) }}">Bax</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-muted">Sinif yoxdur.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

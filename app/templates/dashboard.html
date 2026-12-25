@@ -23,6 +23,7 @@
       <div class="card-body">
         <div class="text-muted small">Müəllimlər</div>
         <div class="display-6 fw-semibold">{{ counts.teachers }}</div>
+        <a class="small text-decoration-none" href="{{ url_for('teachers.list_teachers') }}">Siyahıya bax</a>
       </div>
     </div>
   </div>
@@ -31,6 +32,7 @@
       <div class="card-body">
         <div class="text-muted small">Siniflər</div>
         <div class="display-6 fw-semibold">{{ counts.classes }}</div>
+        <a class="small text-decoration-none" href="{{ url_for('classes.list_classes') }}">Siyahıya bax</a>
       </div>
     </div>
   </div>

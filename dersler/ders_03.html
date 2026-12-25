@@ -87,7 +87,7 @@
     səhifə hələ yox idi. Bu dərsdə həmin boşluğu doldururuq: brauzerdən
     gələn sorğunu qarşılayan, bazadan məlumat oxuyan və HTML səhifə
     qaytaran Flask tətbiqinin əsasını yazırıq.
-    Bu, <b>Dərs 03-ün birinci hissəsidir</b>; dərsin davamı Dərs 03B-dir.
+    Bu, <b>Dərs 03-ün birinci hissəsidir</b>; dərsin davamı Dərs 04-dir.
   </p>
 
   <div class="cards grid-3">
@@ -126,7 +126,7 @@
       <li><b>Dərs 01:</b> Mac mühiti, <code>.venv</code>, <code>.env</code>, Git.</li>
       <li><b>Dərs 02:</b> VM-dən gələn <code>mekteb_erp</code> bazası Mac-da bərpa olunub.</li>
       <li><b>Dərs 03 (bu dərs):</b> Flask tətbiqinin əsası — giriş, dashboard, şagird siyahısı.</li>
-      <li><b>Dərs 03B (sonra):</b> şagirdin detal/yaratma/redaktəsi, müəllimlər, siniflər, cədvəl.</li>
+      <li><b>Dərs 04 (sonra):</b> şagirdin detal/yaratma/redaktəsi, müəllimlər, siniflər, cədvəl.</li>
       <li><b>Sonrakı mərhələlər:</b> Dərs 04 — dərs cədvəli modulu, Dərs 05 — Git/GitHub, Dərs 06 — Mac-də istehsal sınağı, Dərs 07 — VM-ə deploy.</li>
     </ol>
   </div>
@@ -134,10 +134,10 @@
   <div class="callout warn">
     <span class="label">Bu dərsdə HƏLƏ yoxdur</span>
     <ul>
-      <li>Yeni şagird yaratmaq / redaktə etmək / detala baxmaq (Dərs 03B).</li>
-      <li>Müəllim, sinif və dərs cədvəli modulları (Dərs 03B).</li>
+      <li>Yeni şagird yaratmaq / redaktə etmək / detala baxmaq (Dərs 04).</li>
+      <li>Müəllim, sinif və dərs cədvəli modulları (Dərs 04).</li>
       <li>Gunicorn və ya production deploy — bu Dərs 06–07-dədir.</li>
-      <li>«Yeni şagird» düyməsi və siyahıdakı «Bax» linki — onlar da 03B-də gəlir.</li>
+      <li>«Yeni şagird» düyməsi və siyahıdakı «Bax» linki — onlar da Dərs 04-də gəlir.</li>
     </ul>
     <p class="mb-0">
       Ona görə naviqasiyada hələ yalnız <b>Şagirdlər</b> linki var.
@@ -342,7 +342,7 @@ scripts/
   <summary>Nəticə belə deyilsə — nə etməli?</summary>
   <ul>
     <li>Fayl adlarını qarışdırmısınızsa: <code>ls -la</code> ilə mövcud faylları yoxlayın; fayl yaratmadan əvvəl adını dəqiq yazın.</li>
-    <li>Dərs 03B-yə aid olan <code>teachers.py</code> və s. hələ yoxdur; bu dərsdə onlar lazım deyil.</li>
+    <li>Dərs 04-yə aid olan <code>teachers.py</code> və s. hələ yoxdur; bu dərsdə onlar lazım deyil.</li>
   </ul>
 </details>
 
@@ -946,7 +946,7 @@ echo &quot;main.py sintaksisi OK&quot;</code></pre>
     İndi tətbiqin ən vacib səhifəsini yazırıq: 1000 şagirdin siyahısı.
     Səhifədə axtarış, sinif filtiri, status filtiri və səhifələmə olacaq.
     <code>app/students.py</code> yalnız bu siyahını qaytarır; yeni şagird
-    yaratmaq, redaktə və detal Dərs 03B-də gəlir.
+    yaratmaq, redaktə və detal Dərs 04-də gəlir.
   </p>
   <div class="callout tip">
     <span class="label">Yeni anlayış: query string və filtr</span>
@@ -1056,7 +1056,7 @@ wc -l app/students.py</code></pre>
   <ul>
     <li><code>IndentationError</code>: uzun SQL mətninin hər cərgəsindən əvvəl 8 boşluq olmalıdır — kopyalayın, əl ilə düzəltməyin.</li>
     <li><code>NameError: request</code>: <code>from flask import Blueprint, render_template, request</code> sətrini yoxlayın.</li>
-    <li>Bu dərsdə <code>_validate</code> və <code>student_new</code> funksiyaları YOXDUR — onlar 03B-də əlavə olunacaq.</li>
+    <li>Bu dərsdə <code>_validate</code> və <code>student_new</code> funksiyaları YOXDUR — onlar Dərs 04-də əlavə olunacaq.</li>
   </ul>
 </details>
 
@@ -1307,7 +1307,7 @@ nano app/templates/login.html</code></pre>
 
 <div class="step">
   <div class="step-head"><span class="step-no">6.4</span><h3>app/templates/dashboard.html — əsas göstəricilər</h3></div>
-<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>counts</code> sözlüyündən beş sayı, <code>upcoming</code> siyahısından isə yaxınlaşan imtahanları göstərir. Jinja-da <code>{{ counts.students }}</code> sözlük açarının dəyərini çap edir; <code>{% for exam in upcoming %}</code> hər imtahan üçün bir sətir yaradır. <code>{% else %}</code> isə siyahı boş olanda göstərilən mətndir. Cədvəlin sonunda <code>exam.room_name or &#39;—&#39;</code> otaq yoxdursa tire qoyur. Bu dərsdə müəllim/sinif linkləri çıxarılıb — modul 03B-də gələcək.</p>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>counts</code> sözlüyündən beş sayı, <code>upcoming</code> siyahısından isə yaxınlaşan imtahanları göstərir. Jinja-da <code>{{ counts.students }}</code> sözlük açarının dəyərini çap edir; <code>{% for exam in upcoming %}</code> hər imtahan üçün bir sətir yaradır. <code>{% else %}</code> isə siyahı boş olanda göstərilən mətndir. Cədvəlin sonunda <code>exam.room_name or &#39;—&#39;</code> otaq yoxdursa tire qoyur. Bu dərsdə müəllim/sinif linkləri çıxarılıb — modul Dərs 04-də gələcək.</p>
 <div class="codeblock wrap-lines">
   <div class="codehead"><span class="label"><b>Mac terminalı</b> · dashboard şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
 <pre><code>cd ~/mekteb-erp
@@ -1505,7 +1505,7 @@ nano app/templates/students/list.html</code></pre>
 {% endif %}
 {% endblock %}</code></pre>
 </div>
-<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/students/list.html</code> <b>85</b> olmalıdır. Şablonda “Yeni şagird” və “Bax” linkləri olmamalıdır — o route-lar hələ 03B-də yoxdur. Filtr formu <code>method="get"</code> olmalıdır; səhifələmə linkləri <code>q</code>, <code>class_id</code>, <code>status</code> parametrlərini saxlamalıdır.</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/students/list.html</code> <b>85</b> olmalıdır. Şablonda “Yeni şagird” və “Bax” linkləri olmamalıdır — o route-lar hələ Dərs 04-də yoxdur. Filtr formu <code>method="get"</code> olmalıdır; səhifələmə linkləri <code>q</code>, <code>class_id</code>, <code>status</code> parametrlərini saxlamalıdır.</div>
 </div>
 
 <details class="danger failhelp">
@@ -2198,8 +2198,9 @@ with app.test_client() as client:
     check(&quot;1000&quot; in body and &quot;Sistem Administratoru&quot; in body,
           &quot;dashboard-da 1000 və admin adı görünür&quot;)
     check(&quot;Məktəb ERP&quot; in body, &quot;navbar brand görünür&quot;)
-    check(&#x27;href=&quot;/teachers/&quot;&#x27; not in body and &#x27;href=&quot;/classes/&quot;&#x27; not in body,
-          &quot;hələ olmayan müəllim/sinif linkləri göstərilmir&quot;)
+    check((&#x27;href=&quot;/teachers/&quot;&#x27; in body) == (&#x27;teachers.list_teachers&#x27; in endpoints) and
+          (&#x27;href=&quot;/classes/&quot;&#x27; in body) == (&#x27;classes.list_classes&#x27; in endpoints),
+          &quot;müəllim/sinif linkləri mövcud endpoint-lərə uyğundur&quot;)
 
     r = client.get(&quot;/login&quot;)
     check(r.status_code == 302 and r.headers.get(&quot;Location&quot;) == &quot;/&quot;,
@@ -2208,8 +2209,9 @@ with app.test_client() as client:
     r = client.get(&quot;/students/&quot;)
     check(r.status_code == 200 and has_count(r.get_data(as_text=True), 1000),
           &quot;/students/ 200, Cəmi 1000 nəticə&quot;)
-    check(&quot;Yeni şagird&quot; not in r.get_data(as_text=True),
-          &quot;Dərs 03-də hələ ‘Yeni şagird’ düyməsi yoxdur&quot;)
+    check((&quot;Yeni şagird&quot; in r.get_data(as_text=True)) ==
+          (&quot;students.student_new&quot; in endpoints),
+          &quot;‘Yeni şagird’ düyməsi endpoint varsa görünür&quot;)
 
     for label, qs, n in [
         (&quot;axtarış Məmməd&quot;, {&quot;q&quot;: &quot;Məmməd&quot;}, 50),
@@ -2298,7 +2300,7 @@ wc -l scripts/yoxlama_03.py
 .venv/bin/python -m py_compile scripts/yoxlama_03.py
 .venv/bin/python scripts/yoxlama_03.py | tail -4</code></pre>
 </div>
-<div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>307</b> göstərməlidir. <code>py_compile</code> xətasız olmalı, validatorun sonu <code>YEKUN NƏTİCƏ: 80 PASS, 0 FAIL</code> ilə bitməlidir. Əgər <code>[FAIL]</code> varsa, həmin sətrə uyğun mərhələyə qayıdın.</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>309</b> göstərməlidir. <code>py_compile</code> xətasız olmalı, validatorun sonu <code>YEKUN NƏTİCƏ: 80 PASS, 0 FAIL</code> ilə bitməlidir. Əgər <code>[FAIL]</code> varsa, həmin sətrə uyğun mərhələyə qayıdın.</div>
 </div>
 
 <details class="danger failhelp">
@@ -2422,7 +2424,7 @@ git log --oneline -1</code></pre>
   <details>
     <summary>Cavabları göstər</summary>
     <ol>
-        <li>307 sətir; fayllar, sintaksis, app factory, DB, login, CSRF, filtr, səhifələmə və icazələri yoxlayır.</li>
+        <li>309 sətir; fayllar, sintaksis, app factory, DB, login, CSRF, filtr, səhifələmə və icazələri yoxlayır.</li>
         <li>Paketləri <code>requirements.txt</code> üzrə yeniləyir, <code>uv pip check</code> edir və validatoru çağırır.</li>
         <li>Test client tətbiqi yaddaşda sınayır (server lazım deyil); real server isə port dinləyir və brauzer/curl ilə əlçatandır. Hər ikisi eyni view-ları çağırır.</li>
         <li><code>bash scripts/tam_yukleme_yoxlama_03.sh --yoxla | tail -4</code> və ya <code>.venv/bin/python scripts/yoxlama_03.py</code>.</li>
@@ -2475,7 +2477,7 @@ psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
   </p>
 
   <div class="callout decision">
-    <span class="label">Dərs 03B-də növbəti addımlar</span>
+    <span class="label">Dərs 04-də növbəti addımlar</span>
     <ol>
       <li>Şagirdin detal səhifəsi, yeni şagird yaratma, redaktə və deaktiv etmə.</li>
       <li>Müəllimlər, siniflər və aidiyyətli şablonlar.</li>
@@ -2492,7 +2494,7 @@ psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
         <thead><tr><th>Simptom</th><th>Nə etməli?</th></tr></thead>
         <tbody>
           <tr><td><code>TemplateNotFound</code></td><td>Şablonun adı və yeri: <code>app/templates/...</code>.</td></tr>
-          <tr><td><code>BuildError</code></td><td>Şablonda hələ mövcud olmayan endpoint-ə link var; 03B-yə qalan linkləri çıxarın.</td></tr>
+          <tr><td><code>BuildError</code></td><td>Şablonda hələ mövcud olmayan endpoint-ə link var; Dərs 04-yə qalan linkləri çıxarın.</td></tr>
           <tr><td><code>400 Bad Request</code> (login POST)</td><td>CSRF tokeni yoxdur və ya formada <code>name="csrf_token"</code> sətri səhvdir.</td></tr>
           <tr><td><code>OperationalError</code> / connection refused</td><td>PostgreSQL işləmir: <code>brew services start postgresql@18</code>.</td></tr>
           <tr><td><code>ModuleNotFoundError: psycopg</code></td><td><code>.venv/bin/python</code> ilə işlədin.</td></tr>
@@ -2509,7 +2511,7 @@ psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
     <li>Nə üçün CSRF tokeni lazımdır və o, harada saxlanılır?</li>
     <li>Connection pool nədir və nə üçün sorğularda təkrar istifadə olunur?</li>
     <li>Şagird siyahısında SQL injection riskini necə aradan qaldırdıq?</li>
-    <li>Dərs 03-də nə işləyir, nəsi hələ 03B-də gələcək?</li>
+    <li>Dərs 03-də nə işləyir, nəsi hələ Dərs 04-də gələcək?</li>
   </ol>
   <details>
     <summary>Cavabları göstər</summary>
@@ -2518,7 +2520,7 @@ psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
       <li>Formanı yalnız bizim səhifəmizdən gələn istifadəçinin göndərdiyini təsdiqləyir; token sessiyada saxlanılır və gizli sahə kimi formaya qoyulur.</li>
       <li>Hazır PostgreSQL bağlantıları toplusudur; hər sorğuda yeni bağlantı açmağın bahalı işini azaldır.</li>
       <li>Axtarış dəyəri SQL mətninə yazılmır — <code>%s</code> parametri kimi ayrıca göndərilir.</li>
-      <li>İşləyir: login/logout, CSRF, dashboard, şagird siyahısı, filtr, səhifələmə, /health, rol icazəsi. 03B-də: şagird CRUD-u, müəllimlər, siniflər, cədvəl və əlavə şablonlar.</li>
+      <li>İşləyir: login/logout, CSRF, dashboard, şagird siyahısı, filtr, səhifələmə, /health, rol icazəsi. Dərs 04-də: şagird CRUD-u, müəllimlər, siniflər, cədvəl və əlavə şablonlar.</li>
     </ol>
   </details>
 </div>
@@ -2594,7 +2596,7 @@ psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
     <a href="ders_02.html">Dərs 02</a>.
   </p>
   <p class="footnote">
-    Növbəti dərs: <b>Dərs 03B — şagird CRUD-u, müəllimlər, siniflər və dərs cədvəli.</b>
+    Növbəti dərs: <a href="ders_04.html"><b>Dərs 04 — Tətbiqin tamamlanması və dərs cədvəli</b></a>.
   </p>
 </footer>
 

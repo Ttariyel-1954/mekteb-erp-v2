@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ student.first_name }} {{ student.last_name }} — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ student.last_name }} {{ student.first_name }} {{ student.father_name }}</h1>
+    <p class="text-muted mb-0">
+      {{ student.class_name or 'Sinif təyin edilməyib' }}
+      <span class="badge {{ 'bg-success' if student.status == 'active' else 'bg-secondary' }}">{{ student.status }}</span>
+    </p>
+  </div>
+  {% if 'students.edit' in current_user.permissions %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('students.student_edit', student_id=student.id) }}">Redaktə</a>
+    {% if student.status == 'active' %}
+    <form method="post" action="{{ url_for('students.student_deactivate', student_id=student.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-outline-warning" type="submit">Deaktiv et</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Şagird məlumatı</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Şəxsiyyət nömrəsi</dt><dd class="col-sm-8">{{ student.national_id or '—' }}</dd>
+          <dt class="col-sm-4">Doğum tarixi</dt><dd class="col-sm-8">{{ student.birth_date or '—' }}</dd>
+          <dt class="col-sm-4">Cinsiyyət</dt><dd class="col-sm-8">{{ 'Qadın' if student.gender == 'F' else 'Kişi' }}</dd>
+          <dt class="col-sm-4">Telefon</dt><dd class="col-sm-8">{{ student.phone or '—' }}</dd>
+          <dt class="col-sm-4">E-poçt</dt><dd class="col-sm-8">{{ student.email or '—' }}</dd>
+          <dt class="col-sm-4">Ünvan</dt><dd class="col-sm-8">{{ student.address or '—' }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Davamiyyət</div>
+      <div class="card-body">
+        {% if attendance %}
+        <div class="row text-center g-3">
+          <div class="col-4"><div class="display-6">{{ attendance.total_lessons }}</div><div class="small text-muted">Cəmi</div></div>
+          <div class="col-4"><div class="display-6">{{ attendance.present_lessons }}</div><div class="small text-muted">İştirak</div></div>
+          <div class="col-4"><div class="display-6">{{ attendance.attendance_rate or '—' }}%</div><div class="small text-muted">Faiz</div></div>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Davamiyyət məlumatı yoxdur.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-header bg-white fw-semibold">Valideynlər / qəyyumlar</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light"><tr><th>Ad</th><th>Soyad</th><th>Əlaqə</th><th>Telefon</th><th>Əsas</th></tr></thead>
+      <tbody>
+        {% for g in guardians %}
+        <tr>
+          <td>{{ g.first_name }}</td>
+          <td>{{ g.last_name }}</td>
+          <td>{{ g.relation }}</td>
+          <td>{{ g.phone }}</td>
+          <td>{{ 'Bəli' if g.is_primary else 'Xeyr' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-muted">Valideyn təyin edilməyib.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-3">
+  <div class="card-header bg-white fw-semibold">Qiymət xülasəsi</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light"><tr><th>Yarımillik</th><th>Qiymət sayı</th><th>Orta bal</th></tr></thead>
+      <tbody>
+        {% for g in grades %}
+        <tr><td>{{ g.term_name }}</td><td>{{ g.grade_count }}</td><td>{{ g.average_score }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="text-muted">Qiymət yoxdur.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-3">
+  <a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}">← Siyahıya qayıt</a>
+</div>
+{% endblock %}

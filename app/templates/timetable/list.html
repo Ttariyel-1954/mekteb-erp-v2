@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Dərs cədvəli — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Dərs cədvəli</h1>
+    <p class="text-muted mb-0">{{ year.name }} tədris ili · həftəlik dərs şəbəkəsi</p>
+  </div>
+  {% if 'timetable.edit' in current_user.permissions %}
+  <a class="btn btn-primary" href="{{ url_for('timetable.entry_new') }}">+ Yeni dərs</a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form id="filters" method="get" action="{{ url_for('timetable.index') }}"
+          hx-get="{{ url_for('timetable.grid') }}"
+          hx-target="#schedule" hx-swap="outerHTML"
+          hx-trigger="change, submit" hx-indicator="#grid-indicator"
+          hx-sync="this:replace">
+      <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-2">
+          <label class="form-label small" for="view">Görünüş</label>
+          <select class="form-select" id="view" name="view">
+            <option value="class" {{ 'selected' if view == 'class' else '' }}>Sinif üzrə</option>
+            <option value="teacher" {{ 'selected' if view == 'teacher' else '' }}>Müəllim üzrə</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label small" for="class_id">Sinif</label>
+          <select class="form-select" id="class_id" name="class_id">
+            {% for c in classes %}
+            <option value="{{ c.id }}" {{ 'selected' if class_id == c.id else '' }}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4">
+          <label class="form-label small" for="teacher_id">Müəllim</label>
+          <select class="form-select" id="teacher_id" name="teacher_id">
+            {% for t in teachers %}
+            <option value="{{ t.id }}" {{ 'selected' if teacher_id == t.id else '' }}>{{ t.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small" for="day">Gün</label>
+          <select class="form-select" id="day" name="day">
+            <option value="">Bütün günlər</option>
+            {% for d, name in days %}
+            <option value="{{ d }}" {{ 'selected' if day == d else '' }}>{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-1 d-grid">
+          <button class="btn btn-outline-primary" type="submit">Filtrlə</button>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end mt-2">
+        <span id="grid-indicator" class="htmx-indicator small text-muted">Yüklənir…</span>
+      </div>
+    </form>
+    <noscript>
+      <p class="small text-muted mb-0">JavaScript yoxdursa, “Filtrlə” düyməsi səhifəni yeniləyir.</p>
+    </noscript>
+  </div>
+</div>
+
+{% include "timetable/_grid.html" %}
+{% endblock %}

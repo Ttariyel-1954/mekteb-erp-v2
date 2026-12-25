@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Müəllimlər — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">Müəllimlər</h1>
+    <p class="text-muted mb-0">Ad, soyad və ya şöbə üzrə axtarış</p>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end" method="get">
+      <div class="col-md-9">
+        <label class="form-label small" for="q">Axtarış</label>
+        <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Ad və ya soyad">
+      </div>
+      <div class="col-md-3 d-grid">
+        <button class="btn btn-outline-primary" type="submit">Axtar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Ad</th><th>Soyad</th><th>Şöbə</th><th>Vəzifə</th><th>Fənn təyinatı</th><th>Həftəlik saat</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <td>{{ t.first_name }}</td>
+          <td>{{ t.last_name }}</td>
+          <td>{{ t.department_name or '—' }}</td>
+          <td>{{ t.position or '—' }}</td>
+          <td>{{ t.class_subject_count }}</td>
+          <td>{{ t.weekly_hours }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('teachers.teacher_detail', teacher_id=t.id) }}">Bax</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-muted">Müəllim tapılmadı.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yeni dərs' if mode == 'new' else 'Dərsi redaktə et' }} — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h1 class="h3 mb-1">{{ 'Yeni dərs' if mode == 'new' else 'Dərsi redaktə et' }}</h1>
+        <p class="text-muted mb-0">
+          {{ 'Cədvələ yeni dərs əlavə et' if mode == 'new' else 'Cədvəldəki dərsin sinfini, müəllimini, otağını və saatını dəyiş' }}
+        </p>
+      </div>
+      <a class="btn btn-outline-secondary" href="{{ url_for('timetable.index') }}">← Cədvələ qayıt</a>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post"
+              action="{{ url_for('timetable.entry_new') if mode == 'new' else url_for('timetable.entry_edit', entry_id=entry_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="mb-3">
+            <label class="form-label" for="class_subject_id">Fənn təyinatı (sinif · fənn · müəllim)</label>
+            <select class="form-select" id="class_subject_id" name="class_subject_id" required>
+              <option value="">Seçin…</option>
+              {% for cs in class_subjects %}
+              <option value="{{ cs.id }}" {{ 'selected' if (data.get('class_subject_id')|string) == (cs.id|string) else '' }}>
+                {{ cs.class_name }} · {{ cs.subject_name }} · {{ cs.teacher_name }} ({{ cs.weekly_hours }} saat)
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Sinif və müəllim bu seçimdən avtomatik götürülür.</div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="day_of_week">Həftə günü</label>
+              <select class="form-select" id="day_of_week" name="day_of_week" required>
+                {% for d, name in days %}
+                <option value="{{ d }}" {{ 'selected' if (data.get('day_of_week')|string) == (d|string) else '' }}>{{ name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="period_no">Dərs saatı</label>
+              <select class="form-select" id="period_no" name="period_no" required>
+                {% for p in periods %}
+                <option value="{{ p }}" {{ 'selected' if (data.get('period_no')|string) == (p|string) else '' }}>{{ p }}-ci saat</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="room_id">Otaq</label>
+              <select class="form-select" id="room_id" name="room_id">
+                <option value="">Otaq seçilməyib</option>
+                {% for r in rooms %}
+                <option value="{{ r.id }}" {{ 'selected' if (data.get('room_id')|string) == (r.id|string) else '' }}>{{ r.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="alert alert-light border mt-4 mb-0 small">
+            <b>Konflikt qaydası:</b> eyni sinif, eyni müəllim və ya eyni otaq həmin gün və saatda
+            artıq dərsdədirsə, PostgreSQL trigger-i yazını dayandırır və xəta mesajı göstərilir.
+            Bütün yoxlamalar verilənlər bazasında aparılır; brauzerdəki məlumata güvənmirik.
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Yadda saxla</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('timetable.index') }}">Ləğv et</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if mode == 'edit' %}
+    <div class="card border-danger-subtle shadow-sm mt-3">
+      <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <b class="text-danger">Dərsi sil</b>
+          <p class="small text-muted mb-0">Bu əməliyyat dərsi cədvəldən birdəfəlik silir.</p>
+        </div>
+        <form method="post" action="{{ url_for('timetable.entry_delete', entry_id=entry_id) }}"
+              onsubmit="return confirm('Bu dərsi cədvəldən silmək istədiyinizə əminsiniz?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-danger" type="submit">Dərsi sil</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

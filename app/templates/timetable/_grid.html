@@ -1,0 +1,69 @@
+<div id="schedule">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+    <div>
+      <h2 class="h4 mb-1">{{ title }}</h2>
+      <p class="text-muted small mb-0">
+        {{ year.name }} tədris ili · 5 gün × 8 saat
+        {% if day %}· {{ day_names[day] }} göstərilir{% endif %}
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <div class="summary-pill"><span>Plan</span><b>{{ planned }}</b><small>saat</small></div>
+      <div class="summary-pill"><span>Cədvəldə</span><b>{{ actual }}</b><small>dərs</small></div>
+      <div class="summary-pill"><span>Boş</span><b>{{ free_slots }}</b><small>xana</small></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-bordered timetable-grid mb-0 align-top">
+        <caption class="visually-hidden">{{ title }}</caption>
+        <thead class="table-light">
+          <tr>
+            <th class="period-col">Saat</th>
+            {% for d, name in shown_days %}
+            <th>{{ name }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in periods %}
+          <tr>
+            <th class="period-col">{{ p }}</th>
+            {% for d, name in shown_days %}
+            {% set cell = grid[d][p] %}
+            <td class="{{ 'lesson-cell' if cell else 'empty-cell' }}">
+              {% if cell %}
+              <div class="lesson-subject">{{ cell.subject_name }}</div>
+              <div class="lesson-meta">
+                {{ cell.class_name if view == 'teacher' else cell.teacher_name }}
+              </div>
+              <div class="lesson-room">{{ cell.room_name or 'Otaq yoxdur' }}</div>
+              {% if 'timetable.edit' in current_user.permissions %}
+              <a class="lesson-edit" href="{{ url_for('timetable.entry_edit', entry_id=cell.id) }}">Redaktə</a>
+              {% endif %}
+              {% else %}
+              {% if 'timetable.edit' in current_user.permissions %}
+              <a class="slot-add"
+                 aria-label="{{ name }}, {{ p }}-ci saat: dərs əlavə et"
+                 href="{{ url_for('timetable.entry_new', class_id=class_id, day=d, period=p) if view == 'class' else url_for('timetable.entry_new', day=d, period=p) }}">＋</a>
+              {% else %}
+              <span class="slot-empty">—</span>
+              {% endif %}
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if 'timetable.edit' in current_user.permissions %}
+  <p class="small text-muted mt-2 mb-0">
+    Boş xanadakı <b>＋</b> düyməsi həmin gün və saat üçün yeni dərs formasını açır.
+    Dolu xanada <b>Redaktə</b> düyməsi var. Konfliktləri PostgreSQL trigger-ləri yoxlayır.
+  </p>
+  {% endif %}
+</div>

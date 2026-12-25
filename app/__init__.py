@@ -1,4 +1,4 @@
-"""Flask tətbiqinin fabriki — Dərs 03 (əsas hissə)."""
+"""Flask tətbiqinin fabriki."""
 import os
 import secrets
 
@@ -7,8 +7,11 @@ from flask import Flask, abort, g, render_template, request, session
 
 from . import db
 from .auth import auth_bp
+from .classes import classes_bp
 from .main import main_bp
 from .students import students_bp
+from .teachers import teachers_bp
+from .timetable import timetable_bp
 
 
 def get_csrf_token():
@@ -41,6 +44,9 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(students_bp)
+    app.register_blueprint(teachers_bp)
+    app.register_blueprint(classes_bp)
+    app.register_blueprint(timetable_bp)
 
     @app.before_request
     def load_user():
@@ -96,4 +102,3 @@ def create_app(test_config=None):
         return render_template("errors/500.html"), 500
 
     return app
-

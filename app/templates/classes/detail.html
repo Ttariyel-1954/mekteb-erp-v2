@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ cls.name }} — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1">{{ cls.name }}</h1>
+    <p class="text-muted mb-0">
+      {{ cls.grade_name }} · Sinif müəllimi: {{ cls.homeroom_teacher or '—' }} · Tutum: {{ cls.capacity }}
+    </p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('timetable.index', view='class', class_id=cls.id) }}">Həftəlik cədvəli aç</a>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">Şagirdlər</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light"><tr><th>Ad</th><th>Soyad</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.first_name }}</td>
+          <td>{{ s.last_name }}</td>
+          <td>
+            <span class="badge {{ 'bg-success' if s.status == 'active' else 'bg-secondary' }}">{{ s.status }}</span>
+          </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.student_detail', student_id=s.id) }}">Bax</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-muted">Bu sinifdə şagird yoxdur.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white fw-semibold">Fənn təyinatları</div>
+  <div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light"><tr><th>Fənn</th><th>Müəllim</th><th>Həftəlik saat</th></tr></thead>
+      <tbody>
+        {% for s in subjects %}
+        <tr><td>{{ s.subject_name }}</td><td>{{ s.teacher_name }}</td><td>{{ s.weekly_hours }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="text-muted">Fənn təyin edilməyib.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<a class="btn btn-outline-secondary" href="{{ url_for('classes.list_classes') }}">← Siyahıya qayıt</a>
+{% endblock %}

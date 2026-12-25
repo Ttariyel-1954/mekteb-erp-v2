@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Yeni şagird' if mode == 'new' else 'Şagirdi redaktə et' }} — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <h1 class="h3 mb-3">{{ 'Yeni şagird' if mode == 'new' else 'Şagirdi redaktə et' }}</h1>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="post"
+              action="{{ url_for('students.student_new') if mode == 'new' else url_for('students.student_edit', student_id=student.get('id')) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="first_name">Ad</label>
+              <input class="form-control" id="first_name" name="first_name"
+                     value="{{ student.get('first_name', '') }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="last_name">Soyad</label>
+              <input class="form-control" id="last_name" name="last_name"
+                     value="{{ student.get('last_name', '') }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="father_name">Ata adı</label>
+              <input class="form-control" id="father_name" name="father_name"
+                     value="{{ student.get('father_name', '') }}" required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="gender">Cinsiyyət</label>
+              <select class="form-select" id="gender" name="gender" required>
+                <option value="" {{ 'selected' if not student.get('gender') else '' }}>Seçin</option>
+                <option value="M" {{ 'selected' if student.get('gender') == 'M' else '' }}>Kişi</option>
+                <option value="F" {{ 'selected' if student.get('gender') == 'F' else '' }}>Qadın</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="birth_date">Doğum tarixi</label>
+              <input class="form-control" id="birth_date" name="birth_date" type="date"
+                     value="{{ student.get('birth_date', '') }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="national_id">Şəxsiyyət nömrəsi</label>
+              <input class="form-control" id="national_id" name="national_id"
+                     value="{{ student.get('national_id', '') }}">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="class_id">Sinif</label>
+              <select class="form-select" id="class_id" name="class_id">
+                <option value="">Sinif yoxdur</option>
+                {% for c in classes %}
+                <option value="{{ c.id }}" {{ 'selected' if (student.get('class_id')|string) == (c.id|string) else '' }}>{{ c.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="status">Status</label>
+              <select class="form-select" id="status" name="status">
+                {% for value, label in [('active','Aktiv'), ('inactive','Deaktiv'), ('graduated','Məzun'), ('transferred','Transfer'), ('expelled','Xaric')] %}
+                <option value="{{ value }}" {{ 'selected' if student.get('status', 'active') == value else '' }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="phone">Telefon</label>
+              <input class="form-control" id="phone" name="phone"
+                     value="{{ student.get('phone', '') }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="email">E-poçt</label>
+              <input class="form-control" id="email" name="email" type="email"
+                     value="{{ student.get('email', '') }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="address">Ünvan</label>
+              <input class="form-control" id="address" name="address"
+                     value="{{ student.get('address', '') }}">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary" type="submit">Yadda saxla</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('students.list_students') }}">Ləğv et</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

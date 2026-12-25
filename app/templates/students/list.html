@@ -6,6 +6,9 @@
     <h1 class="h3 mb-1">Şagirdlər</h1>
     <p class="text-muted mb-0">Cəmi {{ total }} nəticə</p>
   </div>
+  {% if 'students.edit' in current_user.permissions %}
+  <a class="btn btn-primary" href="{{ url_for('students.student_new') }}">+ Yeni şagird</a>
+  {% endif %}
 </div>
 
 <div class="card shadow-sm mb-3">
@@ -47,7 +50,7 @@
     <table class="table table-hover align-middle mb-0">
       <thead class="table-light">
         <tr>
-          <th>Ad</th><th>Soyad</th><th>Sinif</th><th>Şəxsiyyət nömrəsi</th><th>Status</th>
+          <th>Ad</th><th>Soyad</th><th>Sinif</th><th>Şəxsiyyət nömrəsi</th><th>Status</th><th></th>
         </tr>
       </thead>
       <tbody>
@@ -60,9 +63,12 @@
           <td>
             <span class="badge {{ 'bg-success' if s.status == 'active' else 'bg-secondary' }}">{{ s.status }}</span>
           </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('students.student_detail', student_id=s.id) }}">Bax</a>
+          </td>
         </tr>
         {% else %}
-        <tr><td colspan="5" class="text-muted">Uyğun şagird tapılmadı.</td></tr>
+        <tr><td colspan="6" class="text-muted">Uyğun şagird tapılmadı.</td></tr>
         {% endfor %}
       </tbody>
     </table>

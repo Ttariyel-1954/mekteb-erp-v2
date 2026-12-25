@@ -8,7 +8,8 @@ sonra VM-ə deploy et.**
 
 - **Dərs 01:** Mac mühiti və layihə skeleti tamamlandı (54 PASS, 0 FAIL).
 - **Dərs 02:** VM-dən bazanın Mac-a köçürülməsi tamamlandı (78 PASS, 0 FAIL; 85 yoxlama, 0 uğursuz).
-- **Dərs 03:** Flask tətbiqinin əsası (I hissə) — işləyir (80 PASS, 0 FAIL).
+- **Dərs 03:** Flask tətbiqinin əsası (I hissə) — 80 PASS, 0 FAIL.
+- **Dərs 04:** Tətbiqin tamamlanması və dərs cədvəli (HTMX) — 76 PASS, 0 FAIL.
 
 ## Mühit
 
@@ -45,6 +46,7 @@ cd ~/mekteb-erp
 bash scripts/tam_yukleme_yoxlama_01.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_02.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_03.sh --yoxla
+bash scripts/tam_yukleme_yoxlama_04.sh --yoxla
 ```
 
 ## Təhlükəsizlik
@@ -53,4 +55,4 @@ bash scripts/tam_yukleme_yoxlama_03.sh --yoxla
 - `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
 - `.venv/`, `backups/*.dump` Git-ə girmir.
 
-Növbəti dərs: **Dərs 03B — şagird CRUD-u, müəllimlər, siniflər və dərs cədvəli**.
+Növbəti dərs: **Dərs 05 — Git və GitHub**.

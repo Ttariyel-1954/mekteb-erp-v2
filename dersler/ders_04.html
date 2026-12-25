@@ -1,0 +1,3624 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 04 — Tətbiqin tamamlanması və dərs cədvəli | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Mac-first Dərs 04: şagird CRUD-u, müəllimlər, siniflər, HTMX ilə 5×8 həftəlik dərs cədvəli, filtr, əlavə/redaktə/silmə və PostgreSQL konflikt trigger-ləri.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js"></script>
+</head>
+<body id="top">
+<div id="progress"></div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="index.html">
+    <span class="logo">ME</span>
+    <span><b>Məktəb ERP</b><span>Dərs 04 · Dərs cədvəli</span></span>
+  </a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris"><span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar"><span class="n">Q</span> Qaydalar və yeni sözlər</a>
+    <a href="#m0"><span class="n">01</span> Mərhələ 0 — Hazırlıq</a>
+    <a href="#m1"><span class="n">02</span> Mərhələ 1 — Şagird CRUD-u</a>
+    <a href="#m2"><span class="n">03</span> Mərhələ 2 — Müəllimlər və siniflər</a>
+    <a href="#m3"><span class="n">04</span> Mərhələ 3 — Blueprint bağlantıları</a>
+    <a href="#m4"><span class="n">05</span> Mərhələ 4 — Cədvəl məntiqi</a>
+    <a href="#m5"><span class="n">06</span> Mərhələ 5 — HTMX şablonları</a>
+    <a href="#m6"><span class="n">07</span> Mərhələ 6 — Dərs əlavə, redaktə, sil</a>
+    <a href="#m7"><span class="n">08</span> Mərhələ 7 — Konflikt və icazə</a>
+    <a href="#m8"><span class="n">09</span> Mərhələ 8 — Validator və tam skript</a>
+    <a href="#m9"><span class="n">10</span> Mərhələ 9 — Canlı test və commit</a>
+    <a href="#yekun"><span class="n">11</span> Yekun suallar</a>
+    <a href="#sozluk"><span class="n">12</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+    <b>Qayda:</b> nə edirik → dəqiq kod → nə görməliyik. Uğursuz olsa,
+    addımın altındakı <b>“Nəticə belə deyilsə”</b> bölməsini açın.
+  </div>
+  <div class="diger">
+    <div class="sinif">Kurs</div>
+    <nav>
+      <a href="index.html"><span class="n">⌂</span> Dərslər cədvəli</a>
+      <a href="ders_03.html"><span class="n">03</span> Flask tətbiqinin əsası</a>
+      <a href="ders_04.html"><span class="n">●</span> Dərs 04 — Cədvəl modulu</a>
+    </nav>
+  </div>
+</aside>
+
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb"><a href="index.html">Dərslər</a> / Dərs 04 / <b>Dərs cədvəli</b></div>
+  <div class="badge">Dərs 04 · Tam tətbiq · HTMX · Mac-first</div>
+  <h1>Dərs cədvəli: <em>həftəni bir baxışda gör</em></h1>
+  <p class="lead">
+    Dərs 03-də yarım qalan hissəni tamamlayırıq: şagird CRUD-u, müəllimlər
+    və siniflər. Sonra tətbiqin tacı — <b>5 gün × 8 saat</b> həftəlik dərs
+    cədvəli: sinif və müəllim filtri, HTMX ilə səhifə yeniləmədən yenilənmə,
+    dərs əlavə etmə, redaktə, silmə və PostgreSQL konflikt trigger-ləri.
+    Sonda validator <b>76 PASS, 0 FAIL</b> verməlidir.
+  </p>
+  <div class="meta">
+    <span><b>10</b> mərhələ</span>
+    <span><b>50</b> sual</span>
+    <span><b>19</b> route</span>
+    <span><b>5×8</b> cədvəl</span>
+    <span><b>76</b> PASS</span>
+    <span><b>0</b> FAIL</span>
+  </div>
+</header>
+
+<section class="section" id="giris">
+  <h2><span class="reqem">00</span> Bu dərs nədir?</h2>
+  <p class="lead-sm">
+    Dərs 03-də tətbiqin əsasını qurduq: login, dashboard, şagird siyahısı.
+    Amma həmin dərsin sonunda qeyd etdiyimiz kimi, bir çox modul təxirə
+    salınmışdı. Bu dərsi iki hissədən ibarətdir: <b>əvvəl həmin borcu
+    qaytarırıq</b>, sonra məktəbin ürəyi sayılan dərs cədvəlini əlavə edirik.
+  </p>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+      <span class="pill">Birinci hissə — tamamlama</span>
+      <h3>Şagird CRUD-u, müəllim, sinif</h3>
+      <p>
+        Şagirdin detalları, yeni şagird, redaktə və deaktiv; müəllim və
+        sinif səhifələri. Bu modullar təxirə salınmış hissəni bağlayır.
+      </p>
+    </div>
+    <div class="card amber">
+      <span class="pill">İkinci hissə — cədvəl</span>
+      <h3>HTMX ilə 5×8 həftəlik şəbəkə</h3>
+      <p>
+        Sinif və müəllim üzrə filtr, gün filtri, boş xanaya dərs əlavə etmə,
+        dərsin gününü/saatını dəyişmə, silmə, konflikt yoxlaması və icazələr.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill">Nəticə</span>
+      <h3>76 PASS</h3>
+      <p>
+        19 route, 9 Python modulu, tam modul şablonları. Validator real
+        əlavə→redaktə→konflikt→silmə ssenarisini işlədib məlumatı təmiz qaytarır.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <span class="label">Dərsin yeri və əlaqəsi</span>
+    <ol>
+      <li><b>Dərs 01:</b> Mac mühiti, <code>.venv</code>, <code>.env</code>, Git.</li>
+      <li><b>Dərs 02:</b> VM-dən gələn <code>mekteb_erp</code> bazası Mac-da.</li>
+      <li><b>Dərs 03:</b> Flask tətbiqinin əsası (80 PASS).</li>
+      <li><b>Dərs 04 (bu dərs):</b> təxirə salınmış modullar + dərs cədvəli.</li>
+      <li><b>Dərs 05:</b> Git/GitHub; <b>Dərs 06:</b> Mac-də production sınağı; <b>Dərs 07:</b> VM-ə deploy.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Bu dərsdə çox mühüm bir qayda</span>
+    <p>
+      Dərs 03-də “gələcəkdə yoxdur” deyilən modullar bu dərsdə artıq
+      <b>VAR</b>. Buna görə Dərs 03 validatorundakı iki neqativ yoxlama da
+      yeniləndi: müəllim/sinif linki və “Yeni şagird” düyməsi indi
+      müvafiq endpoint varsa gözlənilir. Dərs 03 validatoru yenə 80 PASS verir.
+    </p>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Niyə cədvəl modulu belə vacibdir?</span>
+    <p>
+      Məktəbin 40 sinfi, 64 müəllimi və 1131 dərs yazısı var. Cədvəl modulu
+      bütün bunları 5 günlük həftə və 8 dərs saatı şəklində göstərir. Eyni
+      sinif, müəllim və ya otaq həmin gün-saatda iki yerdə ola bilməz —
+      bu qaydaları brauzer deyil, PostgreSQL trigger-ləri qoruyur.
+    </p>
+  </div>
+
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>№</th><th>Mərhələ</th><th>Nəticə</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Hazırlıq</td><td>Dərs 03-dən vəziyyət yoxlanıldı, boşluqlar siyahıya alındı</td></tr>
+        <tr><td>1</td><td>Şagird CRUD-u</td><td>detal, yeni, redaktə, deaktiv işləyir</td></tr>
+        <tr><td>2</td><td>Müəllimlər və siniflər</td><td>iki modul və onların 4 şablonu</td></tr>
+        <tr><td>3</td><td>Blueprint bağlantıları</td><td>19 route, navbar və dashboard tamam</td></tr>
+        <tr><td>4</td><td>Cədvəl məntiqi</td><td>filtr, akademik il, 5×8 grid məntiqi</td></tr>
+        <tr><td>5</td><td>HTMX şablonları</td><td>səhifə yenilənmədən yenilənən #schedule</td></tr>
+        <tr><td>6</td><td>Dərs CRUD-u</td><td>əlavə, redaktə, silmə formaları</td></tr>
+        <tr><td>7</td><td>Konflikt və icazə</td><td>trigger xətası; müəllim görür, redaktə etmir</td></tr>
+        <tr><td>8</td><td>Validator, tam skript</td><td>76 PASS; təkrar yoxlama</td></tr>
+        <tr><td>9</td><td>Canlı test və commit</td><td>serverdə yoxlama, təmiz Git</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2><span class="reqem">Q</span> Qaydalar və yeni anlayışlar</h2>
+  <p class="lead-sm">
+    Bu dərsdə həm CRUD formaları, həm də HTMX ilə qismən HTML yeniləmə
+    görəcəksiniz. Aşağıdakı səkkiz sözü indi bir dəfə oxuyun; dərin izahları
+    hər sözün ilk işləndiyi yerdə veriləcək.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Anlayış</th><th>Bir cümlə ilə</th></tr></thead>
+      <tbody>
+        <tr><td><b>CRUD</b></td><td>Create, Read, Update, Delete — yaratma, oxuma, yeniləmə, silmə.</td></tr>
+        <tr><td><b>PRG</b></td><td>Post-Redirect-Get: POST-dan sonra GET-ə yönləndirmə; formanı yeniləmək təkrar yazmanın qarşısını alır.</td></tr>
+        <tr><td><b>HTMX</b></td><td>HTML atributları ilə serverdən kiçik HTML parçası alıb səhifənin bir hissəsini yeniləyən kitabxana.</td></tr>
+        <tr><td><b>hx-get / hx-target</b></td><td>“Bu URL-dən GET et, nəticəni həmin elementin içinə qoy”.</td></tr>
+        <tr><td><b>hx-swap</b></td><td>Nəticəni necə yerləşdirmək: <code>outerHTML</code> əvəzləyir, <code>innerHTML</code> içini doldurur.</td></tr>
+        <tr><td><b>hx-trigger</b></td><td>HTMX sorğusunu nə vaxt göndərsin: <code>change</code> (seçim dəyişəndə) və ya <code>submit</code>.</td></tr>
+        <tr><td><b>hx-indicator</b></td><td>Sorğu gedən vaxt göstərilən “Yüklənir…” göstəricisi.</td></tr>
+        <tr><td><b>partial HTML</b></td><td>Tam səhifə deyil, yalnız bir elementin (<code>#schedule</code>) HTML qismi.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warn">
+    <span class="label">İş qaydaları</span>
+    <ul>
+      <li>Hər addımda əvvəl sintaksisi, sonra davranışı yoxlayın.</li>
+      <li>Validator müvəqqəti bir dərs yaradıb silir; sonda cədvəl yenə <b>1131</b> olmalıdır.</li>
+      <li>Admin test hesabı: <code>admin / DemoPass123!</code>. Müəllim test hesabı: <code>muellim01 / DemoPass123!</code>.</li>
+      <li>Dərs cədvəlini <b>admin</b> ilə dəyişin; müəllim yalnız görə bilər.</li>
+      <li><code>.env</code>, <code>.venv</code> və <code>backups/</code> Git-ə girmir.</li>
+      <li>Bu dərsdə də istənilən vaxt <code>git status -sb</code> ilə vəziyyəti yoxlaya bilərsiniz.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="m0">
+  <h2><span class="reqem">01</span> Mərhələ 0 — Hazırlıq: nə var, nə yoxdur?</h2>
+  <p class="lead-sm">
+    Əvvəl Dərs 03-ün nəticəsini yoxlayırıq. Sonra “təxirə salınmış
+    modullar” siyahısını yazırıq: hansı faylları dəyişəcəyik, hansıları
+    əlavə edəcəyik. Bu, qarışıqlığın qarşısını alır.
+  </p>
+  <div class="callout note"><span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+  <p>Bu mərhələ yalnız oxuyur. Yeni kitabxana qurulmur: HTMX artıq Dərs 03-də <code>app/static/vendor/</code>-də var.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.1</span><h3>Dərs 03-ün 80 PASS nəticəsini yoxla</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bu əmr Dərs 03 validatorunu işlədir.
+  Görünən nəticə <code>80 PASS, 0 FAIL</code> olmalıdır. Validator bu dərsdə
+  dəyişdirildi: əvvəl “link olmasın” deyən iki yoxlama indi “endpoint varsa
+  link görünməlidir” şəklindədir. Beləliklə, Dərs 03 qüvvədə qalir, Dərs 04
+  isə yeni funksiyaları əlavə edə bilir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 03 yoxlaması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_03.py | tail -4
+.venv/bin/python scripts/yoxlama_02.py | tail -4</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Birinci nəticə <b>80 PASS</b>, ikinci <b>78 PASS</b> olmalıdır. İkisi də 0 FAIL ilə bitməlidir. Əgər deyilsə, əvvəlki dərsin həmin mərhələsinə qayıdın.</div>
+</div>
+<details class="danger failhelp"><summary>Nəticə belə deyilsə — nə etməli?</summary><ul>
+  <li><code>No such file</code> olsa: <code>cd ~/mekteb-erp</code> qovluğunda olduğunuzu yoxlayın.</li>
+  <li>Dərs 03-də <code>[FAIL]</code> olsa: Dərs 04-ə başlamazdan əvvəl Dərs 03-ü düzəldin.</li>
+  <li><code>uv pip check</code> üçün “Operation not permitted” olsa: terminal normal işlədilibsə bu xəta olmamalıdır; sandbox problemi skriptin özündə deyil.</li>
+</ul></details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.2</span><h3>Gözlənilən nəticə: 6 route-dan 19 route-a</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Dərs 03-ün sonunda tətbiqin 6 route-u var idi:
+  <code>/login</code>, <code>/logout</code>, <code>/</code>, <code>/health</code>,
+  <code>/students/</code> və statik fayllar. Bu dərsdə əlavə olunan modullarla
+  say <b>19</b>-a çatacaq. Aşağıdakı xəritə hansı yeni route-ların
+  gələcəyini göstərir. Bu addımda heç nəyi dəyişmirik; yalnız okuyuruq.</p>
+  <div class="codeblock">
+    <div class="codehead"><span class="label">Dərs 04-də əlavə olunan route-lar — xəritə</span></div>
+<pre><code>/students/new                  Yeni şagird forması
+/students/&lt;id&gt;                 Şagird detalı
+/students/&lt;id&gt;/edit            Şagird redaktəsi
+/students/&lt;id&gt;/deactivate       Şagirdi deaktiv et
+/teachers/                    Müəllimlər
+/teachers/&lt;id&gt;                Müəllim detalı
+/classes/                     Siniflər
+/classes/&lt;id&gt;                 Sinif detalı
+/timetable/                   Həftəlik dərs cədvəli
+/timetable/grid               HTMX üçün cədvəl qismi
+/timetable/new                Yeni dərs forması
+/timetable/&lt;id&gt;/edit           Dərsi redaktə et
+/timetable/&lt;id&gt;/delete         Dərsi sil (POST)
+</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Bu siyahıda 13 yeni route var. 6 + 13 = <b>19</b>. Mərhələ 3-də <code>len(list(app.url_map.iter_rules()))</code> ilə bunu təsdiqləyəcəyik. Hələ bu addımda heç bir fayl dəyişdirilmir.</div>
+</div>
+<details class="danger failhelp"><summary>Nəticə belə deyilsə — nə etməli?</summary><ul>
+  <li>Bəzi route-ların adını anlamırsınızsa narahat olmayın: hər biri öz mərhələsində izah olunacaq.</li>
+  <li>Dərs 03-də yaratdığınız 6 route-u xatırlamırsınızsa: <code>.venv/bin/python -m flask --app app routes</code> ilə cari siyahıya baxın.</li>
+</ul></details>
+
+<div class="tests">
+  <h3>Mərhələ 0 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li>Dərs 03-də təxirə salınan hansı iki əsas modulu bu dərsdə tamamlayırıq?</li>
+    <li>Dərs 04-dən sonra route sayı neçə olmalıdır?</li>
+    <li>Bu dərsdə admin niyə əsas test roludur?</li>
+    <li>“Dərs 03 validatoru yeniləndi” nə deməkdir?</li>
+    <li>HTMX faylı hələ də haradadır?</li>
+  </ol>
+  <details><summary>Cavabları göstər</summary><ol>
+    <li>Şagird CRUD-u (detal, yaratma, redaktə, deaktiv), müəllim və sinif modulları.</li>
+    <li>19.</li>
+    <li>Çünki bütün dəyişiklik icazələri (<code>timetable.edit</code>, <code>students.edit</code>) yalnız admin rolundadır.</li>
+    <li>İki köhnə “bu link hələ yoxdur” yoxlaması indi endpoint varsa link gözlənilməsi şəklindədir; nəticə yenə 80 PASS-dır.</li>
+    <li><code>app/static/vendor/htmx.min.js</code>-də; Dərs 03-də köçürülüb.</li>
+  </ol></details>
+</div>
+</section>
+
+
+<section class="section" id="m1">
+  <h2><span class="reqem">02</span> Mərhələ 1 — Şagird CRUD-u: yarat, oxu, dəyiş, deaktiv et</h2>
+  <p class="lead-sm">
+    Dərs 03-də şagird siyahısı var idi, amma “Yeni şagird” və “Bax” düymələri
+    yox idi. İndi <code>app/students.py</code>-ni tamamlayırıq: şagird detalı,
+    yeni şagird forması, redaktə və deaktiv etmə. Siyahı şablonu da həmin
+    düymələrlə yenilənir.
+  </p>
+  <div class="callout tip"><span class="label">Yeni anlayış: CRUD və PRG</span>
+  <p><b>CRUD</b> — Create, Read, Update, Delete. Bizdə silmə əvəzinə “deaktiv”
+  var: şagird sətri qalır, <code>status = inactive</code> olur. <b>PRG</b>
+  (Post-Redirect-Get) isə form POST edildikdən sonra dərhal GET-ə yönləndirmədir:
+  <code>redirect(url_for(...))</code>. Bu, brauzerdə F5 basanda formanın təkrar
+  göndərilməsinin qarşısını alır. Uğursuz doğrulamada isə forma yenidən göstərilir.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.1</span><h3>students.py faylını tam CRUD versiyası ilə əvəz et</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Köhnə 70 sətirlik siyahı faylının yerinə <b>256 sətirlik</b> tam versiya gedir. Yeni hissələr: <code>_form_data()</code> form sahələrini yığır, <code>_validate()</code> boş ad/soyad/ata adı, cinsiyyət və statusu yoxlayır. <code>student_new()</code> GET-də boş formu, POST-da INSERT göstərir; <code>student_detail()</code> şagirdin qoruyucusu, davamiyyəti və qiymətlərini gətirir. <code>student_edit()</code> mövcud sətri UPDATE edir, <code>student_deactivate()</code> isə onu silmədən <code>inactive</code> edir. Təkrar <code>national_id</code> olduqda <code>UniqueViolation</code> tutulur və istifadəçiyə səhifədə mesaj göstərilir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/students.py
+nano app/students.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/students.py</code> — tam CRUD kodu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Şagirdlər: siyahı, axtarış, filtr, detallar və CRUD.&quot;&quot;&quot;
+import psycopg
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+
+from .db import query
+from .decorators import permission_required
+
+students_bp = Blueprint(&quot;students&quot;, __name__, url_prefix=&quot;/students&quot;)
+
+PAGE_SIZE = 25
+ALLOWED_STATUSES = (&quot;active&quot;, &quot;inactive&quot;, &quot;graduated&quot;, &quot;transferred&quot;, &quot;expelled&quot;)
+
+
+def _classes():
+    return query(&quot;SELECT id, name FROM mekteb.classes WHERE is_active ORDER BY name&quot;)
+
+
+def _form_data():
+    keys = [&quot;first_name&quot;, &quot;last_name&quot;, &quot;father_name&quot;, &quot;gender&quot;, &quot;birth_date&quot;,
+            &quot;national_id&quot;, &quot;class_id&quot;, &quot;status&quot;, &quot;address&quot;, &quot;phone&quot;, &quot;email&quot;]
+    return {key: request.form.get(key, &quot;&quot;).strip() for key in keys}
+
+
+def _validate(data):
+    errors = []
+    if not data[&quot;first_name&quot;]:
+        errors.append(&quot;Ad boş ola bilməz.&quot;)
+    if not data[&quot;last_name&quot;]:
+        errors.append(&quot;Soyad boş ola bilməz.&quot;)
+    if not data[&quot;father_name&quot;]:
+        errors.append(&quot;Ata adı boş ola bilməz.&quot;)
+    if data[&quot;gender&quot;] not in (&quot;M&quot;, &quot;F&quot;):
+        errors.append(&quot;Cinsiyyət M və ya F olmalıdır.&quot;)
+    if data[&quot;status&quot;] and data[&quot;status&quot;] not in ALLOWED_STATUSES:
+        errors.append(&quot;Status düzgün deyil.&quot;)
+    if data[&quot;class_id&quot;] and not data[&quot;class_id&quot;].isdigit():
+        errors.append(&quot;Sinif seçimi düzgün deyil.&quot;)
+    return errors
+
+
+@students_bp.route(&quot;/&quot;)
+@permission_required(&quot;students.view&quot;)
+def list_students():
+    q = request.args.get(&quot;q&quot;, &quot;&quot;).strip()
+    class_id = request.args.get(&quot;class_id&quot;, &quot;&quot;).strip()
+    status = request.args.get(&quot;status&quot;, &quot;&quot;).strip()
+    try:
+        page = max(1, int(request.args.get(&quot;page&quot;, &quot;1&quot;)))
+    except ValueError:
+        page = 1
+
+    class_filter = int(class_id) if class_id.isdigit() else 0
+    like = f&quot;%{q}%&quot;
+    where = [
+        &quot;(%s = &#x27;&#x27; OR s.last_name ILIKE %s OR s.first_name ILIKE %s OR s.national_id ILIKE %s)&quot;,
+        &quot;(%s = 0 OR s.class_id = %s)&quot;,
+        &quot;(%s = &#x27;&#x27; OR s.status = %s)&quot;,
+    ]
+    params = [q, like, like, like, class_filter, class_filter, status, status]
+
+    total = query(
+        &quot;SELECT count(*) AS n FROM mekteb.students s WHERE &quot; + &quot; AND &quot;.join(where),
+        params,
+        one=True,
+    )[&quot;n&quot;]
+
+    students = query(
+        &quot;&quot;&quot;
+        SELECT
+          s.id, s.first_name, s.last_name, s.father_name,
+          s.national_id, s.status,
+          c.name AS class_name, gl.name AS grade_name
+        FROM mekteb.students s
+        LEFT JOIN mekteb.classes c ON c.id = s.class_id
+        LEFT JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        WHERE &quot;&quot;&quot; + &quot; AND &quot;.join(where) + &quot;&quot;&quot;
+        ORDER BY s.last_name, s.first_name
+        LIMIT %s OFFSET %s
+        &quot;&quot;&quot;,
+        params + [PAGE_SIZE, (page - 1) * PAGE_SIZE],
+    )
+
+    pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    return render_template(
+        &quot;students/list.html&quot;,
+        students=students,
+        classes=_classes(),
+        q=q,
+        class_id=class_id,
+        status=status,
+        page=page,
+        pages=pages,
+        total=total,
+    )
+
+
+@students_bp.route(&quot;/new&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+@permission_required(&quot;students.edit&quot;)
+def student_new():
+    classes = _classes()
+
+    if request.method == &quot;POST&quot;:
+        data = _form_data()
+        errors = _validate(data)
+        if errors:
+            for error in errors:
+                flash(error, &quot;danger&quot;)
+            return render_template(&quot;students/form.html&quot;, student=data, classes=classes, mode=&quot;new&quot;)
+
+        class_id = int(data[&quot;class_id&quot;]) if data[&quot;class_id&quot;].isdigit() else None
+        try:
+            row = query(
+                &quot;&quot;&quot;
+                INSERT INTO mekteb.students
+                  (first_name, last_name, father_name, gender, birth_date,
+                   national_id, class_id, admission_date, status,
+                   address, phone, email)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, CURRENT_DATE, %s, %s, %s, %s)
+                RETURNING id
+                &quot;&quot;&quot;,
+                (
+                    data[&quot;first_name&quot;], data[&quot;last_name&quot;], data[&quot;father_name&quot;],
+                    data[&quot;gender&quot;], data[&quot;birth_date&quot;] or None,
+                    data[&quot;national_id&quot;] or None, class_id,
+                    data[&quot;status&quot;] or &quot;active&quot;,
+                    data[&quot;address&quot;] or None, data[&quot;phone&quot;] or None, data[&quot;email&quot;] or None,
+                ),
+                one=True,
+            )
+        except psycopg.errors.UniqueViolation:
+            flash(&quot;Bu şəxsiyyət nömrəsi (national_id) artıq mövcuddur.&quot;, &quot;danger&quot;)
+            return render_template(&quot;students/form.html&quot;, student=data, classes=classes, mode=&quot;new&quot;)
+
+        flash(&quot;Şagird uğurla yaradıldı.&quot;, &quot;success&quot;)
+        return redirect(url_for(&quot;students.student_detail&quot;, student_id=row[&quot;id&quot;]))
+
+    return render_template(&quot;students/form.html&quot;, student={}, classes=classes, mode=&quot;new&quot;)
+
+
+@students_bp.route(&quot;/&lt;int:student_id&gt;&quot;)
+@permission_required(&quot;students.view&quot;)
+def student_detail(student_id):
+    student = query(
+        &quot;&quot;&quot;
+        SELECT s.*, c.name AS class_name, gl.name AS grade_name
+        FROM mekteb.students s
+        LEFT JOIN mekteb.classes c ON c.id = s.class_id
+        LEFT JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        WHERE s.id = %s
+        &quot;&quot;&quot;,
+        (student_id,),
+        one=True,
+    )
+    if not student:
+        abort(404)
+
+    guardians = query(
+        &quot;&quot;&quot;
+        SELECT g.*, sg.relation, sg.is_primary, sg.can_pickup
+        FROM mekteb.student_guardians sg
+        JOIN mekteb.guardians g ON g.id = sg.guardian_id
+        WHERE sg.student_id = %s
+        ORDER BY sg.is_primary DESC, g.last_name, g.first_name
+        &quot;&quot;&quot;,
+        (student_id,),
+    )
+    attendance = query(
+        &quot;SELECT * FROM mekteb.v_student_attendance_summary WHERE student_id = %s&quot;,
+        (student_id,),
+        one=True,
+    )
+    grades = query(
+        &quot;&quot;&quot;
+        SELECT t.name AS term_name, count(g.id) AS grade_count,
+               round(avg(g.score), 2) AS average_score
+        FROM mekteb.grades g
+        JOIN mekteb.terms t ON t.id = g.term_id
+        WHERE g.student_id = %s
+        GROUP BY t.id, t.name, t.start_date
+        ORDER BY t.start_date
+        &quot;&quot;&quot;,
+        (student_id,),
+    )
+    return render_template(
+        &quot;students/detail.html&quot;,
+        student=student,
+        guardians=guardians,
+        attendance=attendance,
+        grades=grades,
+    )
+
+
+@students_bp.route(&quot;/&lt;int:student_id&gt;/edit&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+@permission_required(&quot;students.edit&quot;)
+def student_edit(student_id):
+    student = query(&quot;SELECT * FROM mekteb.students WHERE id = %s&quot;, (student_id,), one=True)
+    if not student:
+        abort(404)
+
+    classes = _classes()
+
+    if request.method == &quot;POST&quot;:
+        data = _form_data()
+        errors = _validate(data)
+        if errors:
+            for error in errors:
+                flash(error, &quot;danger&quot;)
+            data[&quot;id&quot;] = student_id
+            return render_template(&quot;students/form.html&quot;, student=data, classes=classes, mode=&quot;edit&quot;)
+
+        class_id = int(data[&quot;class_id&quot;]) if data[&quot;class_id&quot;].isdigit() else None
+        try:
+            query(
+                &quot;&quot;&quot;
+                UPDATE mekteb.students
+                SET first_name = %s, last_name = %s, father_name = %s,
+                    gender = %s, birth_date = %s, national_id = %s,
+                    class_id = %s, status = %s, address = %s, phone = %s, email = %s
+                WHERE id = %s
+                RETURNING id
+                &quot;&quot;&quot;,
+                (
+                    data[&quot;first_name&quot;], data[&quot;last_name&quot;], data[&quot;father_name&quot;],
+                    data[&quot;gender&quot;], data[&quot;birth_date&quot;] or None,
+                    data[&quot;national_id&quot;] or None, class_id,
+                    data[&quot;status&quot;] or student[&quot;status&quot;],
+                    data[&quot;address&quot;] or None, data[&quot;phone&quot;] or None, data[&quot;email&quot;] or None,
+                    student_id,
+                ),
+                one=True,
+            )
+        except psycopg.errors.UniqueViolation:
+            flash(&quot;Bu şəxsiyyət nömrəsi (national_id) artıq mövcuddur.&quot;, &quot;danger&quot;)
+            data[&quot;id&quot;] = student_id
+            return render_template(&quot;students/form.html&quot;, student=data, classes=classes, mode=&quot;edit&quot;)
+
+        flash(&quot;Şagird məlumatı yeniləndi.&quot;, &quot;success&quot;)
+        return redirect(url_for(&quot;students.student_detail&quot;, student_id=student_id))
+
+    return render_template(&quot;students/form.html&quot;, student=student, classes=classes, mode=&quot;edit&quot;)
+
+
+@students_bp.post(&quot;/&lt;int:student_id&gt;/deactivate&quot;)
+@permission_required(&quot;students.edit&quot;)
+def student_deactivate(student_id):
+    student = query(&quot;SELECT id FROM mekteb.students WHERE id = %s&quot;, (student_id,), one=True)
+    if not student:
+        abort(404)
+
+    query(
+        &quot;UPDATE mekteb.students SET status = &#x27;inactive&#x27; WHERE id = %s RETURNING id&quot;,
+        (student_id,),
+        one=True,
+    )
+    flash(&quot;Şagird deaktiv edildi. Məlumatları silinmədi.&quot;, &quot;warning&quot;)
+    return redirect(url_for(&quot;students.student_detail&quot;, student_id=student_id))</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/students.py
+wc -l app/students.py</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/students.py</code> <b>256</b> olmalıdır. Yeni funksiyalar: <code>student_new</code>, <code>student_detail</code>, <code>student_edit</code>, <code>student_deactivate</code>. <code>py_compile</code> xəta verməməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>ImportError</code> olsa: köhnə faylın səhifənin digər hissələrinə uyğun olmadığını yoxlayın; tam kodu kopyaladığınıza əmin olun.</li>
+    <li><code>SyntaxError</code> olsa: fayl tam kopyalanmayıb; yenidən yazın.</li>
+    <li>Bir funksiya tapa bilmirsinizsə: <code>grep -n "def student_" app/students.py</code> ilə siyahıya baxın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.2</span><h3>Şagird şablonlarını yenilə: list, detail, form</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Üç şablon dəyişir. <code>students/list.html</code> siyahıya “Yeni şagird” düyməsini və hər sətirdə “Bax” linkini qaytarır. <code>students/detail.html</code> şagirdin məlumatını, valideynlərini, davamiyyətini və qiymət ortalamasını göstərir. <code>students/form.html</code> həm yeni, həm redaktə üçün istifadə olunur: <code>mode == "new"</code> və <code>mode == "edit"</code> müvafiq URL-i və başlığı seçir. Hər formada gizli <code>csrf_token</code> var; postsuz CSRF yoxdur.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · şablonlar</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/students/list.html
+nano app/templates/students/list.html
+: &gt; app/templates/students/detail.html
+nano app/templates/students/detail.html
+: &gt; app/templates/students/form.html
+nano app/templates/students/form.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/students/list.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Şagirdlər — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Şagirdlər&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;Cəmi {{ total }} nəticə&lt;/p&gt;
+  &lt;/div&gt;
+  {% if &#x27;students.edit&#x27; in current_user.permissions %}
+  &lt;a class=&quot;btn btn-primary&quot; href=&quot;{{ url_for(&#x27;students.student_new&#x27;) }}&quot;&gt;+ Yeni şagird&lt;/a&gt;
+  {% endif %}
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-body&quot;&gt;
+    &lt;form class=&quot;row g-2 align-items-end&quot; method=&quot;get&quot;&gt;
+      &lt;div class=&quot;col-md-5&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;q&quot;&gt;Axtarış&lt;/label&gt;
+        &lt;input class=&quot;form-control&quot; id=&quot;q&quot; name=&quot;q&quot; value=&quot;{{ q }}&quot; placeholder=&quot;Ad, soyad və ya şəxsiyyət nömrəsi&quot;&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-3&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;class_id&quot;&gt;Sinif&lt;/label&gt;
+        &lt;select class=&quot;form-select&quot; id=&quot;class_id&quot; name=&quot;class_id&quot;&gt;
+          &lt;option value=&quot;&quot;&gt;Bütün siniflər&lt;/option&gt;
+          {% for c in classes %}
+          &lt;option value=&quot;{{ c.id }}&quot; {{ &#x27;selected&#x27; if class_id == (c.id|string) else &#x27;&#x27; }}&gt;{{ c.name }}&lt;/option&gt;
+          {% endfor %}
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-2&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;status&quot;&gt;Status&lt;/label&gt;
+        &lt;select class=&quot;form-select&quot; id=&quot;status&quot; name=&quot;status&quot;&gt;
+          &lt;option value=&quot;&quot;&gt;Hamısı&lt;/option&gt;
+          &lt;option value=&quot;active&quot; {{ &#x27;selected&#x27; if status == &#x27;active&#x27; else &#x27;&#x27; }}&gt;Aktiv&lt;/option&gt;
+          &lt;option value=&quot;inactive&quot; {{ &#x27;selected&#x27; if status == &#x27;inactive&#x27; else &#x27;&#x27; }}&gt;Deaktiv&lt;/option&gt;
+          &lt;option value=&quot;graduated&quot; {{ &#x27;selected&#x27; if status == &#x27;graduated&#x27; else &#x27;&#x27; }}&gt;Məzun&lt;/option&gt;
+          &lt;option value=&quot;transferred&quot; {{ &#x27;selected&#x27; if status == &#x27;transferred&#x27; else &#x27;&#x27; }}&gt;Transfer&lt;/option&gt;
+          &lt;option value=&quot;expelled&quot; {{ &#x27;selected&#x27; if status == &#x27;expelled&#x27; else &#x27;&#x27; }}&gt;Xaric&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-2 d-grid&quot;&gt;
+        &lt;button class=&quot;btn btn-outline-primary&quot; type=&quot;submit&quot;&gt;Filtrlə&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;
+          &lt;th&gt;Ad&lt;/th&gt;&lt;th&gt;Soyad&lt;/th&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Şəxsiyyət nömrəsi&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for s in students %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ s.first_name }}&lt;/td&gt;
+          &lt;td&gt;{{ s.last_name }}&lt;/td&gt;
+          &lt;td&gt;{{ s.class_name or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ s.national_id or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;
+            &lt;span class=&quot;badge {{ &#x27;bg-success&#x27; if s.status == &#x27;active&#x27; else &#x27;bg-secondary&#x27; }}&quot;&gt;{{ s.status }}&lt;/span&gt;
+          &lt;/td&gt;
+          &lt;td class=&quot;text-end&quot;&gt;
+            &lt;a class=&quot;btn btn-sm btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;students.student_detail&#x27;, student_id=s.id) }}&quot;&gt;Bax&lt;/a&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;text-muted&quot;&gt;Uyğun şagird tapılmadı.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+{% if pages &gt; 1 %}
+&lt;nav class=&quot;mt-3&quot; aria-label=&quot;Səhifələr&quot;&gt;
+  &lt;ul class=&quot;pagination justify-content-center&quot;&gt;
+    &lt;li class=&quot;page-item {{ &#x27;disabled&#x27; if page &lt;= 1 else &#x27;&#x27; }}&quot;&gt;
+      &lt;a class=&quot;page-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;, q=q, class_id=class_id, status=status, page=page-1) }}&quot;&gt;Əvvəlki&lt;/a&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;page-item disabled&quot;&gt;&lt;span class=&quot;page-link&quot;&gt;{{ page }} / {{ pages }}&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;page-item {{ &#x27;disabled&#x27; if page &gt;= pages else &#x27;&#x27; }}&quot;&gt;
+      &lt;a class=&quot;page-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;, q=q, class_id=class_id, status=status, page=page+1) }}&quot;&gt;Sonrakı&lt;/a&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+{% endif %}
+{% endblock %}</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/students/detail.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}{{ student.first_name }} {{ student.last_name }} — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;{{ student.last_name }} {{ student.first_name }} {{ student.father_name }}&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;
+      {{ student.class_name or &#x27;Sinif təyin edilməyib&#x27; }}
+      &lt;span class=&quot;badge {{ &#x27;bg-success&#x27; if student.status == &#x27;active&#x27; else &#x27;bg-secondary&#x27; }}&quot;&gt;{{ student.status }}&lt;/span&gt;
+    &lt;/p&gt;
+  &lt;/div&gt;
+  {% if &#x27;students.edit&#x27; in current_user.permissions %}
+  &lt;div class=&quot;d-flex gap-2&quot;&gt;
+    &lt;a class=&quot;btn btn-outline-primary&quot; href=&quot;{{ url_for(&#x27;students.student_edit&#x27;, student_id=student.id) }}&quot;&gt;Redaktə&lt;/a&gt;
+    {% if student.status == &#x27;active&#x27; %}
+    &lt;form method=&quot;post&quot; action=&quot;{{ url_for(&#x27;students.student_deactivate&#x27;, student_id=student.id) }}&quot;&gt;
+      &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+      &lt;button class=&quot;btn btn-outline-warning&quot; type=&quot;submit&quot;&gt;Deaktiv et&lt;/button&gt;
+    &lt;/form&gt;
+    {% endif %}
+  &lt;/div&gt;
+  {% endif %}
+&lt;/div&gt;
+
+&lt;div class=&quot;row g-3&quot;&gt;
+  &lt;div class=&quot;col-lg-7&quot;&gt;
+    &lt;div class=&quot;card shadow-sm h-100&quot;&gt;
+      &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Şagird məlumatı&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;dl class=&quot;row mb-0&quot;&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;Şəxsiyyət nömrəsi&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ student.national_id or &#x27;—&#x27; }}&lt;/dd&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;Doğum tarixi&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ student.birth_date or &#x27;—&#x27; }}&lt;/dd&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;Cinsiyyət&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ &#x27;Qadın&#x27; if student.gender == &#x27;F&#x27; else &#x27;Kişi&#x27; }}&lt;/dd&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;Telefon&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ student.phone or &#x27;—&#x27; }}&lt;/dd&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;E-poçt&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ student.email or &#x27;—&#x27; }}&lt;/dd&gt;
+          &lt;dt class=&quot;col-sm-4&quot;&gt;Ünvan&lt;/dt&gt;&lt;dd class=&quot;col-sm-8&quot;&gt;{{ student.address or &#x27;—&#x27; }}&lt;/dd&gt;
+        &lt;/dl&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-lg-5&quot;&gt;
+    &lt;div class=&quot;card shadow-sm h-100&quot;&gt;
+      &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Davamiyyət&lt;/div&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        {% if attendance %}
+        &lt;div class=&quot;row text-center g-3&quot;&gt;
+          &lt;div class=&quot;col-4&quot;&gt;&lt;div class=&quot;display-6&quot;&gt;{{ attendance.total_lessons }}&lt;/div&gt;&lt;div class=&quot;small text-muted&quot;&gt;Cəmi&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;col-4&quot;&gt;&lt;div class=&quot;display-6&quot;&gt;{{ attendance.present_lessons }}&lt;/div&gt;&lt;div class=&quot;small text-muted&quot;&gt;İştirak&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;col-4&quot;&gt;&lt;div class=&quot;display-6&quot;&gt;{{ attendance.attendance_rate or &#x27;—&#x27; }}%&lt;/div&gt;&lt;div class=&quot;small text-muted&quot;&gt;Faiz&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        {% else %}
+        &lt;p class=&quot;text-muted mb-0&quot;&gt;Davamiyyət məlumatı yoxdur.&lt;/p&gt;
+        {% endif %}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mt-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Valideynlər / qəyyumlar&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Ad&lt;/th&gt;&lt;th&gt;Soyad&lt;/th&gt;&lt;th&gt;Əlaqə&lt;/th&gt;&lt;th&gt;Telefon&lt;/th&gt;&lt;th&gt;Əsas&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for g in guardians %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ g.first_name }}&lt;/td&gt;
+          &lt;td&gt;{{ g.last_name }}&lt;/td&gt;
+          &lt;td&gt;{{ g.relation }}&lt;/td&gt;
+          &lt;td&gt;{{ g.phone }}&lt;/td&gt;
+          &lt;td&gt;{{ &#x27;Bəli&#x27; if g.is_primary else &#x27;Xeyr&#x27; }}&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;text-muted&quot;&gt;Valideyn təyin edilməyib.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mt-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Qiymət xülasəsi&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Yarımillik&lt;/th&gt;&lt;th&gt;Qiymət sayı&lt;/th&gt;&lt;th&gt;Orta bal&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for g in grades %}
+        &lt;tr&gt;&lt;td&gt;{{ g.term_name }}&lt;/td&gt;&lt;td&gt;{{ g.grade_count }}&lt;/td&gt;&lt;td&gt;{{ g.average_score }}&lt;/td&gt;&lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;3&quot; class=&quot;text-muted&quot;&gt;Qiymət yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;mt-3&quot;&gt;
+  &lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;← Siyahıya qayıt&lt;/a&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/students/form.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}{{ &#x27;Yeni şagird&#x27; if mode == &#x27;new&#x27; else &#x27;Şagirdi redaktə et&#x27; }} — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;row justify-content-center&quot;&gt;
+  &lt;div class=&quot;col-lg-9&quot;&gt;
+    &lt;h1 class=&quot;h3 mb-3&quot;&gt;{{ &#x27;Yeni şagird&#x27; if mode == &#x27;new&#x27; else &#x27;Şagirdi redaktə et&#x27; }}&lt;/h1&gt;
+
+    &lt;div class=&quot;card shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form method=&quot;post&quot;
+              action=&quot;{{ url_for(&#x27;students.student_new&#x27;) if mode == &#x27;new&#x27; else url_for(&#x27;students.student_edit&#x27;, student_id=student.get(&#x27;id&#x27;)) }}&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+
+          &lt;div class=&quot;row g-3&quot;&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;first_name&quot;&gt;Ad&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;first_name&quot; name=&quot;first_name&quot;
+                     value=&quot;{{ student.get(&#x27;first_name&#x27;, &#x27;&#x27;) }}&quot; required&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;last_name&quot;&gt;Soyad&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;last_name&quot; name=&quot;last_name&quot;
+                     value=&quot;{{ student.get(&#x27;last_name&#x27;, &#x27;&#x27;) }}&quot; required&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;father_name&quot;&gt;Ata adı&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;father_name&quot; name=&quot;father_name&quot;
+                     value=&quot;{{ student.get(&#x27;father_name&#x27;, &#x27;&#x27;) }}&quot; required&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;gender&quot;&gt;Cinsiyyət&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;gender&quot; name=&quot;gender&quot; required&gt;
+                &lt;option value=&quot;&quot; {{ &#x27;selected&#x27; if not student.get(&#x27;gender&#x27;) else &#x27;&#x27; }}&gt;Seçin&lt;/option&gt;
+                &lt;option value=&quot;M&quot; {{ &#x27;selected&#x27; if student.get(&#x27;gender&#x27;) == &#x27;M&#x27; else &#x27;&#x27; }}&gt;Kişi&lt;/option&gt;
+                &lt;option value=&quot;F&quot; {{ &#x27;selected&#x27; if student.get(&#x27;gender&#x27;) == &#x27;F&#x27; else &#x27;&#x27; }}&gt;Qadın&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;birth_date&quot;&gt;Doğum tarixi&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;birth_date&quot; name=&quot;birth_date&quot; type=&quot;date&quot;
+                     value=&quot;{{ student.get(&#x27;birth_date&#x27;, &#x27;&#x27;) }}&quot;&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;national_id&quot;&gt;Şəxsiyyət nömrəsi&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;national_id&quot; name=&quot;national_id&quot;
+                     value=&quot;{{ student.get(&#x27;national_id&#x27;, &#x27;&#x27;) }}&quot;&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;class_id&quot;&gt;Sinif&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;class_id&quot; name=&quot;class_id&quot;&gt;
+                &lt;option value=&quot;&quot;&gt;Sinif yoxdur&lt;/option&gt;
+                {% for c in classes %}
+                &lt;option value=&quot;{{ c.id }}&quot; {{ &#x27;selected&#x27; if (student.get(&#x27;class_id&#x27;)|string) == (c.id|string) else &#x27;&#x27; }}&gt;{{ c.name }}&lt;/option&gt;
+                {% endfor %}
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;status&quot;&gt;Status&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;status&quot; name=&quot;status&quot;&gt;
+                {% for value, label in [(&#x27;active&#x27;,&#x27;Aktiv&#x27;), (&#x27;inactive&#x27;,&#x27;Deaktiv&#x27;), (&#x27;graduated&#x27;,&#x27;Məzun&#x27;), (&#x27;transferred&#x27;,&#x27;Transfer&#x27;), (&#x27;expelled&#x27;,&#x27;Xaric&#x27;)] %}
+                &lt;option value=&quot;{{ value }}&quot; {{ &#x27;selected&#x27; if student.get(&#x27;status&#x27;, &#x27;active&#x27;) == value else &#x27;&#x27; }}&gt;{{ label }}&lt;/option&gt;
+                {% endfor %}
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;phone&quot;&gt;Telefon&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;phone&quot; name=&quot;phone&quot;
+                     value=&quot;{{ student.get(&#x27;phone&#x27;, &#x27;&#x27;) }}&quot;&gt;
+            &lt;/div&gt;
+
+            &lt;div class=&quot;col-md-6&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;email&quot;&gt;E-poçt&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot;
+                     value=&quot;{{ student.get(&#x27;email&#x27;, &#x27;&#x27;) }}&quot;&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-6&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;address&quot;&gt;Ünvan&lt;/label&gt;
+              &lt;input class=&quot;form-control&quot; id=&quot;address&quot; name=&quot;address&quot;
+                     value=&quot;{{ student.get(&#x27;address&#x27;, &#x27;&#x27;) }}&quot;&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;d-flex gap-2 mt-4&quot;&gt;
+            &lt;button class=&quot;btn btn-primary&quot; type=&quot;submit&quot;&gt;Yadda saxla&lt;/button&gt;
+            &lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;Ləğv et&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Sətir sayları uyğun olmalıdır: <code>list.html</code> <b>91</b>, <code>detail.html</code> <b>100</b>, <code>form.html</code> <b>94</b>. List şablonda “Yeni şagird” və “Bax” sözləri görünməlidir. Formada <code>csrf_token</code>, <code>first_name</code>, <code>last_name</code>, <code>father_name</code>, <code>gender</code>, <code>national_id</code>, <code>class_id</code>, <code>status</code> sahələri var.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>TemplateSyntaxError</code> olsa: fayl tam kopyalanmayıb.</li>
+    <li><code>BuildError: students.student_new</code> olsa: <code>students.py</code>-də <code>student_new</code> funksiyası vardır?</li>
+    <li>Şablonda <code>csrf_token</code> yoxdursa: POST 400 verəcək; gizli sətri əlavə edin.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note"><span class="label">Bu yeni anlayışlar</span>
+    <div class="table-wrap"><table><thead><tr><th>Ad</th><th>İzah</th></tr></thead><tbody>
+      <tr><td><code>&lt;int:student_id&gt;</code></td><td>URL-də yalnız rəqəm qəbul edən route parametri; <code>/students/1</code> kimi.</td></tr>
+      <tr><td><code>request.method</code></td><td>GET forma göstərir, POST məlumatı qəbul edir; eyni funksiya iki rolu oynayır.</td></tr>
+      <tr><td><code>UniqueViolation</code></td><td>PostgreSQL-in “bu dəyər artıq var” xətası; təkrar <code>national_id</code> burada tutulur.</td></tr>
+      <tr><td><code>RETURNING id</code></td><td>INSERT-in yaratdığı sətrin ID-sini həmin sorğuda qaytarır.</td></tr>
+      <tr><td><code>redirect(url_for(...))</code></td><td>PRG: POST-dan sonra başqa səhifəyə GET yönləndirməsi.</td></tr>
+      <tr><td>deaktiv etmə</td><td>Şagirdi silmək yox, <code>status = 'inactive'</code> etmək; tarixçə itmir.</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="callout warn"><span class="label">Diqqət: “deaktiv” = “sil” deyil</span>
+  <p>Şagird məktəbi tərk etdikdə onun sətri bazadan silinmir: tarixçə, qiymətlər və davamiyyət bağlıdır. Ona görə biz <code>student_deactivate</code> route-unda yalnız statusu dəyişirik. Razılaşma: eyni <code>national_id</code> ilə ikinci şagird yaradıla bilməz.</p></div>
+
+<div class="tests">
+  <h3>Mərhələ 1 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>student_new</code> GET və POST-da nə edir?</li>
+      <li>Şagird niyə tam silinmir, deaktiv edilir?</li>
+      <li>PRG nədir və nəyi önləyir?</li>
+      <li>Təkrar <code>national_id</code> göndəriləndə nə baş verir?</li>
+      <li>Şagird detalı hansı əlaqəli məlumatları gətirir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>GET formu göstərir, POST məlumatı yoxlayıb INSERT edir və detala yönləndirir.</li>
+        <li>Tarixçə, qiymət və davamiyyət bağlı olduğu üçün sətir qalır, yalnız status <code>inactive</code> olur.</li>
+        <li>Post-Redirect-Get: formanı göndərdikdən sonra GET-ə yönləndirmə; F5 ilə təkrar POST-un qarşısını alır.</li>
+        <li><code>UniqueViolation</code> tutulur, istifadəçiyə “artıq mövcuddur” mesajı göstərilir.</li>
+        <li>Valideynlər, davamiyyət xülasəsi və qiymət ortalamalarını.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m2">
+  <h2><span class="reqem">03</span> Mərhələ 2 — Müəllimlər və siniflər</h2>
+  <p class="lead-sm">
+    Cədvəl modulu müəllim və sinif siyahılarına ehtiyac duyur. Bu mərhələdə
+    iki oxuyucu modul əlavə edirik: <code>teachers.py</code> — müəllim siyahısı
+    və detalı; <code>classes.py</code> — sinif siyahısı, sinifin şagirdləri və
+    fənn təyinatları. Onların CRUD-u yoxdur, çünki məktəb siyahıları nadir
+    dəyişir; əsas iş cədvəldədir.
+  </p>
+  <div class="callout tip"><span class="label">Yeni anlayış: JOIN, GROUP BY, FILTER, COALESCE</span>
+  <p><b>JOIN</b> iki cədvəli ortaq sütunla birləşdirir: müəllim + şöbə.
+  <b>GROUP BY</b> hər müəllim üçün ayrıca sətir qruplaşdırır; <code>count(cs.id)</code>
+  həmin müəllimin neçə təyinatı olduğunu hesablayır. <code>count(...) FILTER (WHERE ...)</code>
+  yalnız şərti ödəyən cədvəlləri sayır; <code>COALESCE</code> isə NULL əvəzinə
+  göstərilən dəyəri qoyur. <b>LEFT JOIN</b> o deməkdir: solda olan bütün
+  müəllimlər çıxsın, sağda uyğun sətir olmasa belə.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.1</span><h3>teachers.py və müəllim şablonları</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda <code>teachers_bp</code> adlı Blueprint var. <code>/teachers/</code> siyahısı ad və soyad üzrə axtarış aparır; hər müəllimin şöbəsini, təyinat sayını və həftəlik saat cəmini göstərir. <code>/teachers/&lt;id&gt;</code> detalı müəllimin fənlərini və <code>v_teacher_timetable</code> view-undan həftəlik cədvəlini gətirir. Siyahı və detal <code>login_required</code> ilə qorunur — istənilən girişli istifadəçi görə bilər.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · fayllar</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/teachers.py
+nano app/teachers.py
+mkdir -p app/templates/teachers
+: &gt; app/templates/teachers/list.html
+nano app/templates/teachers/list.html
+: &gt; app/templates/teachers/detail.html
+nano app/templates/teachers/detail.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/teachers.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Müəllimlər: siyahı, axtarış və detallar.&quot;&quot;&quot;
+from flask import Blueprint, abort, render_template, request
+
+from .db import query
+from .decorators import login_required
+
+teachers_bp = Blueprint(&quot;teachers&quot;, __name__, url_prefix=&quot;/teachers&quot;)
+
+
+@teachers_bp.route(&quot;/&quot;)
+@login_required
+def list_teachers():
+    q = request.args.get(&quot;q&quot;, &quot;&quot;).strip()
+    like = f&quot;%{q}%&quot;
+    teachers = query(
+        &quot;&quot;&quot;
+        SELECT
+          t.id, t.first_name, t.last_name, t.position,
+          d.name AS department_name,
+          count(cs.id) AS class_subject_count,
+          COALESCE(sum(cs.weekly_hours), 0) AS weekly_hours
+        FROM mekteb.teachers t
+        LEFT JOIN mekteb.departments d ON d.id = t.department_id
+        LEFT JOIN mekteb.class_subjects cs ON cs.teacher_id = t.id AND cs.is_active
+        WHERE (%s = &#x27;&#x27; OR t.last_name ILIKE %s OR t.first_name ILIKE %s)
+        GROUP BY t.id, t.first_name, t.last_name, t.position, d.name
+        ORDER BY t.last_name, t.first_name
+        LIMIT 100
+        &quot;&quot;&quot;,
+        (q, like, like),
+    )
+    return render_template(&quot;teachers/list.html&quot;, teachers=teachers, q=q)
+
+
+@teachers_bp.route(&quot;/&lt;int:teacher_id&gt;&quot;)
+@login_required
+def teacher_detail(teacher_id):
+    teacher = query(
+        &quot;&quot;&quot;
+        SELECT t.*, d.name AS department_name
+        FROM mekteb.teachers t
+        LEFT JOIN mekteb.departments d ON d.id = t.department_id
+        WHERE t.id = %s
+        &quot;&quot;&quot;,
+        (teacher_id,),
+        one=True,
+    )
+    if not teacher:
+        abort(404)
+
+    subjects = query(
+        &quot;&quot;&quot;
+        SELECT c.name AS class_name, s.name AS subject_name, cs.weekly_hours
+        FROM mekteb.class_subjects cs
+        JOIN mekteb.classes c ON c.id = cs.class_id
+        JOIN mekteb.subjects s ON s.id = cs.subject_id
+        WHERE cs.teacher_id = %s AND cs.is_active
+        ORDER BY c.name, s.name
+        &quot;&quot;&quot;,
+        (teacher_id,),
+    )
+    timetable = query(
+        &quot;&quot;&quot;
+        SELECT day_of_week, period_no, class_name, subject_name, room_name
+        FROM mekteb.v_teacher_timetable
+        WHERE teacher_id = %s
+        ORDER BY day_of_week, period_no
+        &quot;&quot;&quot;,
+        (teacher_id,),
+    )
+    return render_template(
+        &quot;teachers/detail.html&quot;,
+        teacher=teacher,
+        subjects=subjects,
+        timetable=timetable,
+    )</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/teachers/list.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Müəllimlər — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Müəllimlər&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;Ad, soyad və ya şöbə üzrə axtarış&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-body&quot;&gt;
+    &lt;form class=&quot;row g-2 align-items-end&quot; method=&quot;get&quot;&gt;
+      &lt;div class=&quot;col-md-9&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;q&quot;&gt;Axtarış&lt;/label&gt;
+        &lt;input class=&quot;form-control&quot; id=&quot;q&quot; name=&quot;q&quot; value=&quot;{{ q }}&quot; placeholder=&quot;Ad və ya soyad&quot;&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-3 d-grid&quot;&gt;
+        &lt;button class=&quot;btn btn-outline-primary&quot; type=&quot;submit&quot;&gt;Axtar&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;&lt;th&gt;Ad&lt;/th&gt;&lt;th&gt;Soyad&lt;/th&gt;&lt;th&gt;Şöbə&lt;/th&gt;&lt;th&gt;Vəzifə&lt;/th&gt;&lt;th&gt;Fənn təyinatı&lt;/th&gt;&lt;th&gt;Həftəlik saat&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for t in teachers %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ t.first_name }}&lt;/td&gt;
+          &lt;td&gt;{{ t.last_name }}&lt;/td&gt;
+          &lt;td&gt;{{ t.department_name or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ t.position or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ t.class_subject_count }}&lt;/td&gt;
+          &lt;td&gt;{{ t.weekly_hours }}&lt;/td&gt;
+          &lt;td class=&quot;text-end&quot;&gt;
+            &lt;a class=&quot;btn btn-sm btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;teachers.teacher_detail&#x27;, teacher_id=t.id) }}&quot;&gt;Bax&lt;/a&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;7&quot; class=&quot;text-muted&quot;&gt;Müəllim tapılmadı.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/teachers/detail.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}{{ teacher.first_name }} {{ teacher.last_name }} — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;{{ teacher.last_name }} {{ teacher.first_name }} {{ teacher.father_name }}&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;{{ teacher.position or &#x27;Müəllim&#x27; }} · {{ teacher.department_name or &#x27;Şöbə təyin edilməyib&#x27; }}&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;a class=&quot;btn btn-outline-primary&quot; href=&quot;{{ url_for(&#x27;timetable.index&#x27;, view=&#x27;teacher&#x27;, teacher_id=teacher.id) }}&quot;&gt;Həftəlik cədvəli aç&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Müəllim məlumatı&lt;/div&gt;
+  &lt;div class=&quot;card-body&quot;&gt;
+    &lt;dl class=&quot;row mb-0&quot;&gt;
+      &lt;dt class=&quot;col-sm-3&quot;&gt;Telefon&lt;/dt&gt;&lt;dd class=&quot;col-sm-9&quot;&gt;{{ teacher.phone or &#x27;—&#x27; }}&lt;/dd&gt;
+      &lt;dt class=&quot;col-sm-3&quot;&gt;E-poçt&lt;/dt&gt;&lt;dd class=&quot;col-sm-9&quot;&gt;{{ teacher.email or &#x27;—&#x27; }}&lt;/dd&gt;
+      &lt;dt class=&quot;col-sm-3&quot;&gt;İşə qəbul&lt;/dt&gt;&lt;dd class=&quot;col-sm-9&quot;&gt;{{ teacher.hire_date or &#x27;—&#x27; }}&lt;/dd&gt;
+    &lt;/dl&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Fənn təyinatları&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Fənn&lt;/th&gt;&lt;th&gt;Həftəlik saat&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for s in subjects %}
+        &lt;tr&gt;&lt;td&gt;{{ s.class_name }}&lt;/td&gt;&lt;td&gt;{{ s.subject_name }}&lt;/td&gt;&lt;td&gt;{{ s.weekly_hours }}&lt;/td&gt;&lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;3&quot; class=&quot;text-muted&quot;&gt;Fənn təyinatı yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Dərs cədvəli&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Gün&lt;/th&gt;&lt;th&gt;Saat&lt;/th&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Fənn&lt;/th&gt;&lt;th&gt;Otaq&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for row in timetable %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ [&#x27;&#x27;, &#x27;B.e.&#x27;, &#x27;Ç.a.&#x27;, &#x27;Ç.&#x27;, &#x27;C.a.&#x27;, &#x27;C.&#x27;][row.day_of_week] }}&lt;/td&gt;
+          &lt;td&gt;{{ row.period_no }}&lt;/td&gt;
+          &lt;td&gt;{{ row.class_name }}&lt;/td&gt;
+          &lt;td&gt;{{ row.subject_name }}&lt;/td&gt;
+          &lt;td&gt;{{ row.room_name or &#x27;—&#x27; }}&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;text-muted&quot;&gt;Dərs cədvəli yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;teachers.list_teachers&#x27;) }}&quot;&gt;← Siyahıya qayıt&lt;/a&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>teachers.py</code> <b>76</b> sətir, <code>teachers/list.html</code> <b>51</b>, <code>teachers/detail.html</code> <b>62</b> sətir olmalıdır. <code>/teachers/</code> səhifəsi 64 müəllimi göstərməli, axtarış qutusu olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>relation "v_teacher_timetable" does not exist</code> olsa: Dərs 02 bərpası natamamdır — validatoru yoxlayın.</li>
+    <li><code>BuildError: timetable.index</code> olsa: bu, növbəti mərhələdə əlavə olunacaq blueprintdir; müvəqqəti olaraq şablondakı linki saxlaya bilərsiniz, amma cədvəl modulu tezliklə gəlir.</li>
+    <li>Müəllim siyahısı boş gəlirsə: <code>SELECT count(*) FROM mekteb.teachers;</code> → 64 olmalıdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.2</span><h3>classes.py və sinif şablonları</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda <code>classes_bp</code> Blueprint-i var. <code>/classes/</code> siyahısı 40 aktiv sinfi, onların səviyyəsini, tutumunu, aktiv şagird sayını və sinif rəhbərini göstərir. <code>/classes/&lt;id&gt;</code> detalı həmin sinfin şagirdlərini, fənn təyinatlarını və hər fənnin müəllimini göstərir. Səhifədən <code>timetable.index</code> və <code>students.student_detail</code> ünvanlarına keçid var — bu linklər növbəti mərhələdə tam işlək olur.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · fayllar</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/classes.py
+nano app/classes.py
+mkdir -p app/templates/classes
+: &gt; app/templates/classes/list.html
+nano app/templates/classes/list.html
+: &gt; app/templates/classes/detail.html
+nano app/templates/classes/detail.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/classes.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Siniflər: siyahı, şagird siyahısı və fənn təyinatı.&quot;&quot;&quot;
+from flask import Blueprint, abort, render_template
+
+from .db import query
+from .decorators import login_required
+
+classes_bp = Blueprint(&quot;classes&quot;, __name__, url_prefix=&quot;/classes&quot;)
+
+
+@classes_bp.route(&quot;/&quot;)
+@login_required
+def list_classes():
+    classes = query(
+        &quot;&quot;&quot;
+        SELECT
+          c.id, c.name, gl.level_no, gl.name AS grade_name, c.capacity,
+          count(s.id) FILTER (WHERE s.status = &#x27;active&#x27;) AS student_count,
+          t.first_name || &#x27; &#x27; || t.last_name AS homeroom_teacher
+        FROM mekteb.classes c
+        JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        LEFT JOIN mekteb.teachers t ON t.id = c.homeroom_teacher_id
+        LEFT JOIN mekteb.students s ON s.class_id = c.id
+        WHERE c.is_active
+        GROUP BY c.id, c.name, gl.level_no, gl.name, c.capacity, t.first_name, t.last_name
+        ORDER BY gl.level_no, c.name
+        &quot;&quot;&quot;
+    )
+    return render_template(&quot;classes/list.html&quot;, classes=classes)
+
+
+@classes_bp.route(&quot;/&lt;int:class_id&gt;&quot;)
+@login_required
+def class_detail(class_id):
+    cls = query(
+        &quot;&quot;&quot;
+        SELECT
+          c.id, c.name, gl.name AS grade_name, c.capacity,
+          t.first_name || &#x27; &#x27; || t.last_name AS homeroom_teacher
+        FROM mekteb.classes c
+        JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        LEFT JOIN mekteb.teachers t ON t.id = c.homeroom_teacher_id
+        WHERE c.id = %s
+        &quot;&quot;&quot;,
+        (class_id,),
+        one=True,
+    )
+    if not cls:
+        abort(404)
+
+    students = query(
+        &quot;&quot;&quot;
+        SELECT id, first_name, last_name, status
+        FROM mekteb.students
+        WHERE class_id = %s
+        ORDER BY last_name, first_name
+        &quot;&quot;&quot;,
+        (class_id,),
+    )
+    subjects = query(
+        &quot;&quot;&quot;
+        SELECT s.name AS subject_name,
+               t.first_name || &#x27; &#x27; || t.last_name AS teacher_name,
+               cs.weekly_hours
+        FROM mekteb.class_subjects cs
+        JOIN mekteb.subjects s ON s.id = cs.subject_id
+        JOIN mekteb.teachers t ON t.id = cs.teacher_id
+        WHERE cs.class_id = %s AND cs.is_active
+        ORDER BY s.name
+        &quot;&quot;&quot;,
+        (class_id,),
+    )
+    return render_template(
+        &quot;classes/detail.html&quot;,
+        cls=cls,
+        students=students,
+        subjects=subjects,
+    )</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/classes/list.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Siniflər — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;mb-3&quot;&gt;
+  &lt;h1 class=&quot;h3 mb-1&quot;&gt;Siniflər&lt;/h1&gt;
+  &lt;p class=&quot;text-muted mb-0&quot;&gt;Aktiv siniflər və şagird sayı&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Səviyyə&lt;/th&gt;&lt;th&gt;Sinif müəllimi&lt;/th&gt;&lt;th&gt;Şagird&lt;/th&gt;&lt;th&gt;Tutum&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for c in classes %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ c.name }}&lt;/td&gt;
+          &lt;td&gt;{{ c.grade_name }}&lt;/td&gt;
+          &lt;td&gt;{{ c.homeroom_teacher or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ c.student_count }}&lt;/td&gt;
+          &lt;td&gt;{{ c.capacity }}&lt;/td&gt;
+          &lt;td class=&quot;text-end&quot;&gt;
+            &lt;a class=&quot;btn btn-sm btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;classes.class_detail&#x27;, class_id=c.id) }}&quot;&gt;Bax&lt;/a&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;text-muted&quot;&gt;Sinif yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/classes/detail.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}{{ cls.name }} — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;{{ cls.name }}&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;
+      {{ cls.grade_name }} · Sinif müəllimi: {{ cls.homeroom_teacher or &#x27;—&#x27; }} · Tutum: {{ cls.capacity }}
+    &lt;/p&gt;
+  &lt;/div&gt;
+  &lt;a class=&quot;btn btn-outline-primary&quot; href=&quot;{{ url_for(&#x27;timetable.index&#x27;, view=&#x27;class&#x27;, class_id=cls.id) }}&quot;&gt;Həftəlik cədvəli aç&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Şagirdlər&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Ad&lt;/th&gt;&lt;th&gt;Soyad&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for s in students %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ s.first_name }}&lt;/td&gt;
+          &lt;td&gt;{{ s.last_name }}&lt;/td&gt;
+          &lt;td&gt;
+            &lt;span class=&quot;badge {{ &#x27;bg-success&#x27; if s.status == &#x27;active&#x27; else &#x27;bg-secondary&#x27; }}&quot;&gt;{{ s.status }}&lt;/span&gt;
+          &lt;/td&gt;
+          &lt;td class=&quot;text-end&quot;&gt;
+            &lt;a class=&quot;btn btn-sm btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;students.student_detail&#x27;, student_id=s.id) }}&quot;&gt;Bax&lt;/a&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;4&quot; class=&quot;text-muted&quot;&gt;Bu sinifdə şagird yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Fənn təyinatları&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table mb-0 align-middle&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;&lt;tr&gt;&lt;th&gt;Fənn&lt;/th&gt;&lt;th&gt;Müəllim&lt;/th&gt;&lt;th&gt;Həftəlik saat&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for s in subjects %}
+        &lt;tr&gt;&lt;td&gt;{{ s.subject_name }}&lt;/td&gt;&lt;td&gt;{{ s.teacher_name }}&lt;/td&gt;&lt;td&gt;{{ s.weekly_hours }}&lt;/td&gt;&lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;3&quot; class=&quot;text-muted&quot;&gt;Fənn təyin edilməyib.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;classes.list_classes&#x27;) }}&quot;&gt;← Siyahıya qayıt&lt;/a&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>classes.py</code> <b>77</b>, <code>classes/list.html</code> <b>34</b>, <code>classes/detail.html</code> <b>56</b> sətir olmalıdır. <code>/classes/</code> 40 sinif göstərməlidir. 7D sinfi (id 16) detalında 26 dərs təyinatı olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>BuildError</code> olsa: təxirə salınmış linklərə görə; bu, cədvəl blueprint-i qoşulanda düzələcək.</li>
+    <li>Şagird sayı 0 görünürsə: sinif şagirdlərinin <code>status = active</code> olmasını yoxlayın.</li>
+    <li>Sinif tapılmırsa: <code>SELECT id,name FROM mekteb.classes WHERE name='7D';</code>.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 2 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Nə üçün teachers/classes modullarında CRUD yoxdur?</li>
+      <li><code>LEFT JOIN</code> nə edir?</li>
+      <li><code>count(...) FILTER (WHERE ...)</code> nə üçün istifadə olunur?</li>
+      <li>Sinif detalında hansı üç əsas məlumat bloku göstərilir?</li>
+      <li>Müəllim detalı həftəlik cədvəli haradan oxuyur?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Müəllim və siniflər əsasən oxuyucu məlumatlardır; bu dərsdə cədvəli işlətmək prioritetdir.</li>
+        <li>Soldakı cədvəlin bütün sətirlərini saxlayır, sağda uyğun sətir olmasa NULL qoyur.</li>
+        <li>Yalnız şərti ödəyən sətirləri saymaq üçün: məs. aktiv şagirdlərin sayı.</li>
+        <li>Şagirdlər, fənn təyinatları və sinfin əsas məlumatı (tutum, rəhbər).</li>
+        <li><code>mekteb.v_teacher_timetable</code> view-undan.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m3">
+  <h2><span class="reqem">04</span> Mərhələ 3 — Blueprint bağlantıları: tam tətbiq</h2>
+  <p class="lead-sm">
+    İndi yeni Blueprint-ləri app factory-yə qoşuruq: <code>teachers_bp</code>,
+    <code>classes_bp</code>, <code>timetable_bp</code>. Həmçinin
+    <code>base.html</code> menyusuna Müəllimlər, Siniflər və Dərs cədvəli
+    linklərini qaytarırıq, dashboard-da isə müəllim/sinif kartlarına linklər
+    veririk. Bu addımdan sonra 19 route tam işlək olacaq.
+  </p>
+  <div class="callout note"><span class="label">Yeni anlayış: blueprint qeydiyyatı</span>
+  <p><code>app.register_blueprint(...)</code> Blueprint-dəki bütün route-ları
+  bir əmrlə tətbiqə əlavə edir. Hər blueprint-in <code>url_prefix</code> dəyəri
+  varsa, route-ların qarşısına həmin prefix qoyulur: <code>teachers_bp</code>
+  üçün bütün URL-lər <code>/teachers/...</code> ilə başlayır.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.1</span><h3>app/__init__.py faylını bütün Blueprint-lərlə yenilə</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Köhnə factory-də yalnız <code>auth_bp</code>, <code>main_bp</code> və <code>students_bp</code> qeydiyyatdan keçirdi. Yeni versiyada üç sətir də əlavə olunur: <code>from .teachers import teachers_bp</code>, <code>from .classes import classes_bp</code>, <code>from .timetable import timetable_bp</code> və onların <code>register_blueprint</code> çağırışları. Qalan hissə — CSRF, <code>g.user</code>, context processor və xəta handler-ləri — dəyişməz qalır. Fayl 98-dən <b>104</b> sətrə çatır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · factory</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/__init__.py
+nano app/__init__.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/__init__.py</code> — tam final versiya</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Flask tətbiqinin fabriki.&quot;&quot;&quot;
+import os
+import secrets
+
+from dotenv import load_dotenv
+from flask import Flask, abort, g, render_template, request, session
+
+from . import db
+from .auth import auth_bp
+from .classes import classes_bp
+from .main import main_bp
+from .students import students_bp
+from .teachers import teachers_bp
+from .timetable import timetable_bp
+
+
+def get_csrf_token():
+    token = session.get(&quot;csrf_token&quot;)
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session[&quot;csrf_token&quot;] = token
+    return token
+
+
+def create_app(test_config=None):
+    load_dotenv()
+
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.getenv(&quot;SECRET_KEY&quot;, &quot;dev-secret-change-me&quot;),
+        DB_HOST=os.getenv(&quot;DB_HOST&quot;, &quot;127.0.0.1&quot;),
+        DB_PORT=os.getenv(&quot;DB_PORT&quot;, &quot;5432&quot;),
+        DB_NAME=os.getenv(&quot;DB_NAME&quot;, &quot;mekteb_erp&quot;),
+        DB_USER=os.getenv(&quot;DB_USER&quot;, &quot;mekteb_app&quot;),
+        DB_PASSWORD=os.getenv(&quot;DB_PASSWORD&quot;, &quot;&quot;),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE=&quot;Lax&quot;,
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    db.init_app(app)
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(main_bp)
+    app.register_blueprint(students_bp)
+    app.register_blueprint(teachers_bp)
+    app.register_blueprint(classes_bp)
+    app.register_blueprint(timetable_bp)
+
+    @app.before_request
+    def load_user():
+        g.user = None
+        user_id = session.get(&quot;user_id&quot;)
+        if user_id:
+            user = db.query(
+                &quot;&quot;&quot;
+                SELECT
+                  u.id, u.username, u.full_name,
+                  r.code AS role_code,
+                  COALESCE(array_agg(p.code) FILTER (WHERE p.code IS NOT NULL), &#x27;{}&#x27;) AS permissions
+                FROM mekteb.users u
+                JOIN mekteb.roles r ON r.id = u.role_id
+                LEFT JOIN mekteb.role_permissions rp ON rp.role_id = r.id
+                LEFT JOIN mekteb.permissions p ON p.id = rp.permission_id
+                WHERE u.id = %s AND u.is_active = true
+                GROUP BY u.id, u.username, u.full_name, r.code
+                &quot;&quot;&quot;,
+                (user_id,),
+                one=True,
+            )
+            if user:
+                g.user = user
+            else:
+                session.clear()
+
+    @app.before_request
+    def csrf_protect():
+        if request.method == &quot;POST&quot;:
+            token = request.form.get(&quot;csrf_token&quot;, &quot;&quot;)
+            if not token or token != session.get(&quot;csrf_token&quot;):
+                abort(400)
+
+    @app.context_processor
+    def inject_globals():
+        return {&quot;current_user&quot;: g.get(&quot;user&quot;), &quot;csrf_token&quot;: get_csrf_token}
+
+    @app.errorhandler(400)
+    def error_400(error):
+        return render_template(&quot;errors/400.html&quot;), 400
+
+    @app.errorhandler(403)
+    def error_403(error):
+        return render_template(&quot;errors/403.html&quot;), 403
+
+    @app.errorhandler(404)
+    def error_404(error):
+        return render_template(&quot;errors/404.html&quot;), 404
+
+    @app.errorhandler(500)
+    def error_500(error):
+        return render_template(&quot;errors/500.html&quot;), 500
+
+    return app</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yoxlama</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/__init__.py
+.venv/bin/python -c &quot;from app import create_app; a=create_app(); print(&#x27;ROUTE SAYI&#x27;, len(list(a.url_map.iter_rules())))&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticə <code>ROUTE SAYI 19</code> olmalıdır. 6 əvvəlki + 13 yeni route. Əgər 19 deyilsə, hansı blueprint-in qoşulmadığını yoxlayın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>ModuleNotFoundError: timetable</code> olsa: Mərhələ 4-də yaradılacaq, amma bu addımda hələ yaratmamış ola bilərsiniz; əvvəl onu yaradın.</li>
+    <li><code>ROUTE SAYI</code> 19 deyilsə: <code>app.url_map</code> çıxışına baxın; hansı blueprint-in <code>register_blueprint</code> sətri yoxdur?</li>
+    <li>Başqa xəta: ilk <code>Traceback</code> sətrini oxuyun; çox vaxt import adı səhvdir.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.2</span><h3>base.html və dashboard.html linklərini tamamla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> <code>base.html</code>-də əvvəl yalnız “Şagirdlər” linki var idi. İndi “Müəllimlər”, “Siniflər” və “Dərs cədvəli” linkləri də gəlir. <code>dashboard.html</code>-da müəllim və sinif kartlarındakı “Siyahıya bax” linkləri bərpa olunur. Bu dəyişikliklər Dərs 03-də qoyduğumuz müvəqqəti məhdudiyyəti ləğv edir. Səhifə yeni modullara keçid verir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · şablonlar</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/base.html
+nano app/templates/base.html
+: &gt; app/templates/dashboard.html
+nano app/templates/dashboard.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/base.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;az&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;{% block title %}Məktəb ERP{% endblock %}&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/bootstrap.min.css&#x27;) }}&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;app.css&#x27;) }}&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-light&quot;&gt;
+  &lt;nav class=&quot;navbar navbar-expand-lg navbar-dark bg-primary&quot;&gt;
+    &lt;div class=&quot;container&quot;&gt;
+      &lt;a class=&quot;navbar-brand fw-bold&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) if current_user else url_for(&#x27;auth.login&#x27;) }}&quot;&gt;
+        Məktəb ERP
+      &lt;/a&gt;
+      {% if current_user %}
+      &lt;div class=&quot;navbar-nav me-auto&quot;&gt;
+        &lt;a class=&quot;nav-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;Şagirdlər&lt;/a&gt;
+        &lt;a class=&quot;nav-link&quot; href=&quot;{{ url_for(&#x27;teachers.list_teachers&#x27;) }}&quot;&gt;Müəllimlər&lt;/a&gt;
+        &lt;a class=&quot;nav-link&quot; href=&quot;{{ url_for(&#x27;classes.list_classes&#x27;) }}&quot;&gt;Siniflər&lt;/a&gt;
+        &lt;a class=&quot;nav-link&quot; href=&quot;{{ url_for(&#x27;timetable.index&#x27;) }}&quot;&gt;Dərs cədvəli&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;d-flex align-items-center gap-2 text-white&quot;&gt;
+        &lt;span class=&quot;small&quot;&gt;
+          {{ current_user.full_name }}
+          &lt;span class=&quot;badge bg-light text-dark&quot;&gt;{{ current_user.role_code }}&lt;/span&gt;
+        &lt;/span&gt;
+        &lt;form method=&quot;post&quot; action=&quot;{{ url_for(&#x27;auth.logout&#x27;) }}&quot; class=&quot;m-0&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+          &lt;button class=&quot;btn btn-sm btn-outline-light&quot; type=&quot;submit&quot;&gt;Çıxış&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+      {% endif %}
+    &lt;/div&gt;
+  &lt;/nav&gt;
+
+  &lt;div class=&quot;container py-4&quot;&gt;
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          &lt;div class=&quot;alert alert-{{ category }} alert-dismissible fade show&quot; role=&quot;alert&quot;&gt;
+            {{ message }}
+            &lt;button type=&quot;button&quot; class=&quot;btn-close&quot; data-bs-dismiss=&quot;alert&quot; aria-label=&quot;Bağla&quot;&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  &lt;/div&gt;
+
+  &lt;script src=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/htmx.min.js&#x27;) }}&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/bootstrap.bundle.min.js&#x27;) }}&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/dashboard.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Panel — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Panel&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;Məktəbin əsas göstəriciləri&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;row g-3 mb-4&quot;&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Aktiv şagirdlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.students }}&lt;/div&gt;
+        &lt;a class=&quot;small text-decoration-none&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;Siyahıya bax&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Müəllimlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.teachers }}&lt;/div&gt;
+        &lt;a class=&quot;small text-decoration-none&quot; href=&quot;{{ url_for(&#x27;teachers.list_teachers&#x27;) }}&quot;&gt;Siyahıya bax&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Siniflər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.classes }}&lt;/div&gt;
+        &lt;a class=&quot;small text-decoration-none&quot; href=&quot;{{ url_for(&#x27;classes.list_classes&#x27;) }}&quot;&gt;Siyahıya bax&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Valideynlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.guardians }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Həftəlik dərs&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.timetable }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Yaxınlaşan imtahanlar&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;&lt;th&gt;Tarix&lt;/th&gt;&lt;th&gt;Başlanğıc&lt;/th&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Fənn&lt;/th&gt;&lt;th&gt;Otaq&lt;/th&gt;&lt;th&gt;Qalan gün&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for exam in upcoming %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ exam.exam_date }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.start_time }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.class_name }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.subject_name }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.room_name or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.days_until }}&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;text-muted&quot;&gt;Yaxınlaşan imtahan yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>base.html</code> <b>55</b> sətir olmalıdır və <code>teachers.list_teachers</code>, <code>classes.list_classes</code>, <code>timetable.index</code> linkləri olmalıdır. <code>dashboard.html</code> <b>81</b> sətirdir və müəllim/sinif kartlarında “Siyahıya bax” linkləri var.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>BuildError</code> olsa: endpoint adlarını yoxlayın: <code>timetable.index</code>, <code>teachers.list_teachers</code>, <code>classes.list_classes</code>.</li>
+    <li>Şablonda link yoxdursa: tam faylı yenidən kopyalayın.</li>
+    <li>Route sayı 19-dursa, amma səhifə 500 verirsə: dərs cədvəli şablonunu hələ yaratmamış ola bilərsiniz.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 3 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Blueprint qeydiyyatı nə edir?</li>
+      <li>Nə üçün 19 route alınır?</li>
+      <li>Nə üçün base.html-dəki linklər əvvəl yox idi?</li>
+      <li>Hər iki şablon dəyişməsindən sonra hansı yeni səhifəyə keçid var?</li>
+      <li><code>app.register_blueprint</code> çağırışı harada yazılır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Blueprint-dəki bütün route-ları tətbiqə əlavə edir.</li>
+        <li>6 əvvəlki route + 13 yeni (CRUD, müəllim, sinif, cədvəl).</li>
+        <li>Onlar Dərs 03-də hələ mövcud deyildi; Dərs 04-də əlavə olundu.</li>
+        <li>Müəllimlər, siniflər və dərs cədvəli.</li>
+        <li>app/__init__.py faylındakı <code>create_app()</code> funksiyasında.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+
+<section class="section" id="m4">
+  <h2><span class="reqem">05</span> Mərhələ 4 — Dərs cədvəlinin məntiqi: filtr və 5×8 grid</h2>
+  <p class="lead-sm">
+    Cədvəl modulunun ürəyi <code>app/timetable.py</code>-dir. O, üç işi birlikdə
+    görür: (1) hansı sinif/müəllim/günün göstəriləcəyini müəyyən edir,
+    (2) cədvəl yazılarını bir sorğu ilə gətirir, (3) onları 5 gün × 8 saat
+    şəklində sözlük şəbəkəsinə düzür. Sonda statistika hesablayır: Plan,
+    Cədvəldə, Boş. Bu mərhələdə bütün faylı yaradırıq.
+  </p>
+  <div class="callout tip"><span class="label">Yeni anlayış: cədvəl məlumatı necə bağlanır?</span>
+    <p><code>mekteb.class_subjects</code> cədvəli sinif + fənn + müəllim + həftəlik saat
+    cütlüyünü saxlayır: “7D · Musiqi · Elçin Əliyeva · 2 saat”. <code>mekteb.timetable_entries</code>
+    isə bu təyinatın konkret həftə gününü, saatını və otağını saxlayır. Ona görə
+    cədvəl sətrində sinif, fənn, müəllim və otaq adı birbaşa deyil, əlaqəli
+    cədvəllərdən <code>JOIN</code> ilə gəlir.</p></div>
+  <div class="callout note"><span class="label">Filter parametrləri</span>
+    <p><code>view</code> = <code>class</code> və ya <code>teacher</code>; <code>class_id</code>,
+    <code>teacher_id</code>, <code>day</code> (1–5). Görünüşdən asılı olaraq cədvəl
+    ya sinfin, ya müəllimin dərslərini göstərir. <code>day</code> boş olsa, bütün
+    5 gün göstərilir. Dəyərlər URL-dən mətn kimi gəlir; <code>_as_int</code> onu
+    təhlükəsiz şəkildə ədədə çevirir.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.1</span><h3>app/timetable.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Faylın yuxarısında sabitlər var: <code>DAYS</code> — 1=Bazar ertəsi … 5=Cümə; <code>PERIODS</code> — 1–8. <code>_active_year()</code> cari tədris ilini tapır; <code>_classes()</code>, <code>_teachers()</code>, <code>_rooms()</code> ve <code>_class_subjects()</code> filtr siyahılarını qurur. <code>_schedule_context()</code> seçilmiş sinif/müəllimi yoxlayır, <code>timetable_entries</code>-dən uyğun sətirləri gətirir və <code>grid[gün][saat]</code> sözlüyünə düzür. Sonra <code>planned</code> (plan), <code>actual</code> (cədvəldə), <code>free_slots</code> (boş xana) hesablanır: boş = 40 − actual.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/timetable.py
+nano app/timetable.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/timetable.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Dərs cədvəli: həftəlik şəbəkə, HTMX filtri və təhlükəsiz CRUD.&quot;&quot;&quot;
+import psycopg
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+
+from .db import query
+from .decorators import permission_required
+
+timetable_bp = Blueprint(&quot;timetable&quot;, __name__, url_prefix=&quot;/timetable&quot;)
+
+DAYS = [
+    (1, &quot;Bazar ertəsi&quot;),
+    (2, &quot;Çərşənbə axşamı&quot;),
+    (3, &quot;Çərşənbə&quot;),
+    (4, &quot;Cümə axşamı&quot;),
+    (5, &quot;Cümə&quot;),
+]
+PERIODS = list(range(1, 9))
+PERIOD_COUNT = len(PERIODS)
+DAY_NAMES = dict(DAYS)
+
+
+def _as_int(value):
+    &quot;&quot;&quot;Mətn formasındakı ədədi int-ə çevir; alınmasa None qaytar.&quot;&quot;&quot;
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _active_year():
+    year = query(
+        &quot;&quot;&quot;
+        SELECT id, name
+        FROM mekteb.academic_years
+        WHERE is_active
+        ORDER BY id DESC
+        LIMIT 1
+        &quot;&quot;&quot;,
+        one=True,
+    )
+    if not year:
+        abort(500)
+    return year
+
+
+def _classes():
+    return query(
+        &quot;&quot;&quot;
+        SELECT c.id, c.name, gl.level_no
+        FROM mekteb.classes c
+        JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        WHERE c.is_active
+        ORDER BY gl.level_no, c.name
+        &quot;&quot;&quot;
+    )
+
+
+def _teachers():
+    return query(
+        &quot;&quot;&quot;
+        SELECT id, first_name, last_name,
+               first_name || &#x27; &#x27; || last_name AS full_name
+        FROM mekteb.teachers
+        WHERE is_active
+        ORDER BY last_name, first_name
+        &quot;&quot;&quot;
+    )
+
+
+def _rooms():
+    return query(
+        &quot;&quot;&quot;
+        SELECT id, name, building, floor
+        FROM mekteb.rooms
+        WHERE is_active
+        ORDER BY name
+        &quot;&quot;&quot;
+    )
+
+
+def _class_subjects():
+    return query(
+        &quot;&quot;&quot;
+        SELECT
+          cs.id, cs.weekly_hours, cs.class_id, cs.teacher_id,
+          c.name AS class_name,
+          s.name AS subject_name,
+          t.first_name || &#x27; &#x27; || t.last_name AS teacher_name
+        FROM mekteb.class_subjects cs
+        JOIN mekteb.classes c ON c.id = cs.class_id
+        JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        JOIN mekteb.subjects s ON s.id = cs.subject_id
+        JOIN mekteb.teachers t ON t.id = cs.teacher_id
+        WHERE cs.is_active AND c.is_active AND t.is_active
+        ORDER BY gl.level_no, c.name, s.name
+        &quot;&quot;&quot;
+    )
+
+
+def _read_filters():
+    &quot;&quot;&quot;URL-dən görünüş, sinif, müəllim və gün filtrini oxu.&quot;&quot;&quot;
+    view = request.args.get(&quot;view&quot;, &quot;class&quot;)
+    if view not in (&quot;class&quot;, &quot;teacher&quot;):
+        view = &quot;class&quot;
+    class_id = _as_int(request.args.get(&quot;class_id&quot;))
+    teacher_id = _as_int(request.args.get(&quot;teacher_id&quot;))
+    day = _as_int(request.args.get(&quot;day&quot;))
+    if day not in DAY_NAMES:
+        day = None
+    return view, class_id, teacher_id, day
+
+
+def _schedule_context():
+    &quot;&quot;&quot;Filtrlərə uyğun şəbəkə, başlıq və həftəlik yük saylarını hazırla.&quot;&quot;&quot;
+    year = _active_year()
+    classes = _classes()
+    teachers = _teachers()
+    view, class_id, teacher_id, day = _read_filters()
+
+    class_ids = {row[&quot;id&quot;] for row in classes}
+    teacher_ids = {row[&quot;id&quot;] for row in teachers}
+    if class_id not in class_ids:
+        class_id = classes[0][&quot;id&quot;] if classes else None
+    if teacher_id not in teacher_ids:
+        teacher_id = teachers[0][&quot;id&quot;] if teachers else None
+
+    selected_class = next((row for row in classes if row[&quot;id&quot;] == class_id), None)
+    selected_teacher = next((row for row in teachers if row[&quot;id&quot;] == teacher_id), None)
+    if view == &quot;class&quot; and selected_class is None:
+        abort(404)
+    if view == &quot;teacher&quot; and selected_teacher is None:
+        abort(404)
+
+    sql = &quot;&quot;&quot;
+        SELECT
+          te.id, te.day_of_week, te.period_no,
+          te.class_subject_id, te.room_id,
+          c.id AS class_id, c.name AS class_name,
+          s.name AS subject_name,
+          t.id AS teacher_id,
+          t.first_name || &#x27; &#x27; || t.last_name AS teacher_name,
+          r.name AS room_name
+        FROM mekteb.timetable_entries te
+        JOIN mekteb.classes c ON c.id = te.class_id
+        JOIN mekteb.class_subjects cs ON cs.id = te.class_subject_id
+        JOIN mekteb.subjects s ON s.id = cs.subject_id
+        JOIN mekteb.teachers t ON t.id = te.teacher_id
+        LEFT JOIN mekteb.rooms r ON r.id = te.room_id
+        WHERE te.academic_year_id = %s
+    &quot;&quot;&quot;
+    params = [year[&quot;id&quot;]]
+    if view == &quot;class&quot;:
+        sql += &quot; AND te.class_id = %s&quot;
+        params.append(class_id)
+    else:
+        sql += &quot; AND te.teacher_id = %s&quot;
+        params.append(teacher_id)
+    if day:
+        sql += &quot; AND te.day_of_week = %s&quot;
+        params.append(day)
+    sql += &quot; ORDER BY te.day_of_week, te.period_no&quot;
+    entries = query(sql, params)
+
+    shown_days = [d for d in DAYS if day is None or d[0] == day]
+    grid = {d: {p: None for p in PERIODS} for d, _ in shown_days}
+    for entry in entries:
+        if entry[&quot;day_of_week&quot;] in grid:
+            grid[entry[&quot;day_of_week&quot;]][entry[&quot;period_no&quot;]] = entry
+
+    if view == &quot;class&quot;:
+        planned = query(
+            &quot;&quot;&quot;
+            SELECT COALESCE(sum(weekly_hours), 0) AS n
+            FROM mekteb.class_subjects
+            WHERE class_id = %s AND is_active
+            &quot;&quot;&quot;,
+            (class_id,),
+            one=True,
+        )[&quot;n&quot;]
+        actual = query(
+            &quot;&quot;&quot;
+            SELECT count(*) AS n
+            FROM mekteb.timetable_entries
+            WHERE academic_year_id = %s AND class_id = %s
+            &quot;&quot;&quot;,
+            (year[&quot;id&quot;], class_id),
+            one=True,
+        )[&quot;n&quot;]
+        title = f&quot;{selected_class[&#x27;name&#x27;]} — həftəlik dərs cədvəli&quot;
+    else:
+        planned = query(
+            &quot;&quot;&quot;
+            SELECT COALESCE(sum(weekly_hours), 0) AS n
+            FROM mekteb.class_subjects
+            WHERE teacher_id = %s AND is_active
+            &quot;&quot;&quot;,
+            (teacher_id,),
+            one=True,
+        )[&quot;n&quot;]
+        actual = query(
+            &quot;&quot;&quot;
+            SELECT count(*) AS n
+            FROM mekteb.timetable_entries
+            WHERE academic_year_id = %s AND teacher_id = %s
+            &quot;&quot;&quot;,
+            (year[&quot;id&quot;], teacher_id),
+            one=True,
+        )[&quot;n&quot;]
+        title = f&quot;{selected_teacher[&#x27;full_name&#x27;]} — həftəlik dərs cədvəli&quot;
+
+    return {
+        &quot;year&quot;: year,
+        &quot;classes&quot;: classes,
+        &quot;teachers&quot;: teachers,
+        &quot;view&quot;: view,
+        &quot;class_id&quot;: class_id,
+        &quot;teacher_id&quot;: teacher_id,
+        &quot;day&quot;: day,
+        &quot;selected_class&quot;: selected_class,
+        &quot;selected_teacher&quot;: selected_teacher,
+        &quot;shown_days&quot;: shown_days,
+        &quot;grid&quot;: grid,
+        &quot;periods&quot;: PERIODS,
+        &quot;day_names&quot;: DAY_NAMES,
+        &quot;title&quot;: title,
+        &quot;planned&quot;: int(planned),
+        &quot;actual&quot;: int(actual),
+        &quot;free_slots&quot;: PERIOD_COUNT * len(DAYS) - int(actual),
+    }
+
+
+@timetable_bp.route(&quot;/&quot;)
+@permission_required(&quot;timetable.view&quot;)
+def index():
+    return render_template(&quot;timetable/list.html&quot;, **_schedule_context())
+
+
+@timetable_bp.route(&quot;/grid&quot;)
+@permission_required(&quot;timetable.view&quot;)
+def grid():
+    &quot;&quot;&quot;HTMX və ya fetch üçün yalnız cədvəl hissəsi.&quot;&quot;&quot;
+    return render_template(&quot;timetable/_grid.html&quot;, **_schedule_context())
+
+
+def _form_data():
+    keys = (&quot;class_subject_id&quot;, &quot;day_of_week&quot;, &quot;period_no&quot;, &quot;room_id&quot;)
+    return {key: request.form.get(key, &quot;&quot;).strip() for key in keys}
+
+
+def _validate(data):
+    &quot;&quot;&quot;Formanı yoxla. Xətalar siyahısı və class_subject sətri qaytar.&quot;&quot;&quot;
+    errors = []
+    day = _as_int(data[&quot;day_of_week&quot;])
+    period = _as_int(data[&quot;period_no&quot;])
+    room_id = _as_int(data[&quot;room_id&quot;]) if data[&quot;room_id&quot;] else None
+
+    if day not in DAY_NAMES:
+        errors.append(&quot;Həftə günü 1–5 aralığında olmalıdır.&quot;)
+    if period not in PERIODS:
+        errors.append(&quot;Dərs saatı 1–8 aralığında olmalıdır.&quot;)
+
+    if data[&quot;room_id&quot;] and room_id is None:
+        errors.append(&quot;Otaq seçimi düzgün deyil.&quot;)
+    elif room_id is not None:
+        room = query(
+            &quot;SELECT id FROM mekteb.rooms WHERE id = %s AND is_active&quot;,
+            (room_id,),
+            one=True,
+        )
+        if not room:
+            errors.append(&quot;Seçilmiş otaq aktiv deyil.&quot;)
+
+    cs_id = _as_int(data[&quot;class_subject_id&quot;])
+    class_subject = None
+    if cs_id is None:
+        errors.append(&quot;Fənn təyinatı seçilməlidir.&quot;)
+    else:
+        class_subject = query(
+            &quot;&quot;&quot;
+            SELECT cs.id, cs.class_id, cs.teacher_id
+            FROM mekteb.class_subjects cs
+            JOIN mekteb.classes c ON c.id = cs.class_id
+            JOIN mekteb.teachers t ON t.id = cs.teacher_id
+            WHERE cs.id = %s AND cs.is_active AND c.is_active AND t.is_active
+            &quot;&quot;&quot;,
+            (cs_id,),
+            one=True,
+        )
+        if not class_subject:
+            errors.append(&quot;Seçilmiş fənn təyinatı aktiv deyil.&quot;)
+
+    return errors, class_subject, day, period, room_id
+
+
+def _form_lookups():
+    return {
+        &quot;class_subjects&quot;: _class_subjects(),
+        &quot;rooms&quot;: _rooms(),
+        &quot;days&quot;: DAYS,
+        &quot;periods&quot;: PERIODS,
+    }
+
+
+def _conflict_message(exc):
+    &quot;&quot;&quot;Trigger-in Azərbaycanca mesajını təhlükəsiz şəkildə götür.&quot;&quot;&quot;
+    return exc.diag.message_primary or &quot;Bu saat üçün konflikt var.&quot;
+
+
+@timetable_bp.route(&quot;/new&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+@permission_required(&quot;timetable.edit&quot;)
+def entry_new():
+    if request.method == &quot;POST&quot;:
+        data = _form_data()
+        errors, class_subject, day, period, room_id = _validate(data)
+        if errors:
+            for error in errors:
+                flash(error, &quot;danger&quot;)
+            return render_template(
+                &quot;timetable/form.html&quot;,
+                mode=&quot;new&quot;, data=data, entry_id=None, **_form_lookups(),
+            )
+
+        year = _active_year()
+        try:
+            entry = query(
+                &quot;&quot;&quot;
+                INSERT INTO mekteb.timetable_entries
+                  (academic_year_id, class_id, class_subject_id, teacher_id,
+                   room_id, day_of_week, period_no)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                &quot;&quot;&quot;,
+                (
+                    year[&quot;id&quot;], class_subject[&quot;class_id&quot;],
+                    class_subject[&quot;id&quot;], class_subject[&quot;teacher_id&quot;],
+                    room_id, day, period,
+                ),
+                one=True,
+            )
+        except psycopg.errors.UniqueViolation as exc:
+            flash(_conflict_message(exc), &quot;danger&quot;)
+            return render_template(
+                &quot;timetable/form.html&quot;,
+                mode=&quot;new&quot;, data=data, entry_id=None, **_form_lookups(),
+            )
+
+        flash(f&quot;Dərs cədvələ əlavə edildi (№{entry[&#x27;id&#x27;]}).&quot;, &quot;success&quot;)
+        return redirect(url_for(
+            &quot;timetable.index&quot;, view=&quot;class&quot;,
+            class_id=class_subject[&quot;class_id&quot;], day=day,
+        ))
+
+    # Boş xanadan gələn link gün, saat və o sinfin otağını əvvəlcədən doldura bilər.
+    data = {
+        &quot;class_subject_id&quot;: &quot;&quot;,
+        &quot;day_of_week&quot;: str(_as_int(request.args.get(&quot;day&quot;)) if _as_int(request.args.get(&quot;day&quot;)) in DAY_NAMES else 1),
+        &quot;period_no&quot;: str(_as_int(request.args.get(&quot;period&quot;)) if _as_int(request.args.get(&quot;period&quot;)) in PERIODS else 1),
+        &quot;room_id&quot;: &quot;&quot;,
+    }
+    class_id = _as_int(request.args.get(&quot;class_id&quot;))
+    if class_id is not None:
+        cls = query(
+            &quot;SELECT room_id FROM mekteb.classes WHERE id = %s AND is_active&quot;,
+            (class_id,),
+            one=True,
+        )
+        if cls and cls[&quot;room_id&quot;]:
+            data[&quot;room_id&quot;] = str(cls[&quot;room_id&quot;])
+
+    return render_template(
+        &quot;timetable/form.html&quot;, mode=&quot;new&quot;, data=data, entry_id=None, **_form_lookups(),
+    )
+
+
+def _entry_or_404(entry_id):
+    entry = query(
+        &quot;&quot;&quot;
+        SELECT te.id, te.academic_year_id, te.class_subject_id,
+               te.day_of_week, te.period_no, te.room_id,
+               cs.class_id, cs.teacher_id
+        FROM mekteb.timetable_entries te
+        JOIN mekteb.class_subjects cs ON cs.id = te.class_subject_id
+        WHERE te.id = %s
+        &quot;&quot;&quot;,
+        (entry_id,),
+        one=True,
+    )
+    if not entry:
+        abort(404)
+    if entry[&quot;academic_year_id&quot;] != _active_year()[&quot;id&quot;]:
+        abort(404)
+    return entry
+
+
+@timetable_bp.route(&quot;/&lt;int:entry_id&gt;/edit&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+@permission_required(&quot;timetable.edit&quot;)
+def entry_edit(entry_id):
+    entry = _entry_or_404(entry_id)
+
+    if request.method == &quot;POST&quot;:
+        data = _form_data()
+        errors, class_subject, day, period, room_id = _validate(data)
+        if errors:
+            for error in errors:
+                flash(error, &quot;danger&quot;)
+            return render_template(
+                &quot;timetable/form.html&quot;,
+                mode=&quot;edit&quot;, data=data, entry_id=entry_id, **_form_lookups(),
+            )
+
+        try:
+            query(
+                &quot;&quot;&quot;
+                UPDATE mekteb.timetable_entries
+                SET class_subject_id = %s, class_id = %s, teacher_id = %s,
+                    room_id = %s, day_of_week = %s, period_no = %s
+                WHERE id = %s AND academic_year_id = %s
+                RETURNING id
+                &quot;&quot;&quot;,
+                (
+                    class_subject[&quot;id&quot;], class_subject[&quot;class_id&quot;],
+                    class_subject[&quot;teacher_id&quot;], room_id, day, period,
+                    entry_id, entry[&quot;academic_year_id&quot;],
+                ),
+                one=True,
+            )
+        except psycopg.errors.UniqueViolation as exc:
+            flash(_conflict_message(exc), &quot;danger&quot;)
+            return render_template(
+                &quot;timetable/form.html&quot;,
+                mode=&quot;edit&quot;, data=data, entry_id=entry_id, **_form_lookups(),
+            )
+
+        flash(&quot;Dərs cədvəli yeniləndi.&quot;, &quot;success&quot;)
+        return redirect(url_for(
+            &quot;timetable.index&quot;, view=&quot;class&quot;,
+            class_id=class_subject[&quot;class_id&quot;], day=day,
+        ))
+
+    return render_template(
+        &quot;timetable/form.html&quot;, mode=&quot;edit&quot;, data=entry, entry_id=entry_id,
+        **_form_lookups(),
+    )
+
+
+@timetable_bp.post(&quot;/&lt;int:entry_id&gt;/delete&quot;)
+@permission_required(&quot;timetable.edit&quot;)
+def entry_delete(entry_id):
+    entry = _entry_or_404(entry_id)
+    deleted = query(
+        &quot;DELETE FROM mekteb.timetable_entries WHERE id = %s RETURNING id&quot;,
+        (entry_id,),
+        one=True,
+    )
+    if not deleted:
+        abort(404)
+    flash(&quot;Dərs cədvəldən silindi.&quot;, &quot;warning&quot;)
+    return redirect(url_for(
+        &quot;timetable.index&quot;, view=&quot;class&quot;,
+        class_id=entry[&quot;class_id&quot;], day=entry[&quot;day_of_week&quot;],
+    ))</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/timetable.py
+wc -l app/timetable.py</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/timetable.py</code> <b>461</b> olmalıdır. Faylda <code>timetable_bp</code>, <code>_schedule_context</code>, <code>entry_new</code>, <code>entry_edit</code>, <code>entry_delete</code> funksiyaları olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>SyntaxError</code> olsa: faylı tam kopyalayın; digər modulun eyni adlı funksiyası ilə qarışdırmayın.</li>
+    <li><code>ImportError: query</code> olsa: <code>from .db import query</code> sətrinin olduğunu yoxlayın.</li>
+    <li><code>permission_required</code> tapılmırsa: <code>from .decorators import permission_required</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.2</span><h3>Filtr və grid nəticəsini SQL ilə qontrol et</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Kodun işlədiyini görmək üçün iki yoxlama aparırıq. Birincisi, aktiv tədris ilinin id-si 2, adı 2026–2027-dir. İkincisi, 7D sinfinin (id 16) cədvəldə 26 yazısı, plan isə 26 saatı olmalıdır. <code>class_subjects.weekly_hours</code> cəmi “Plan” göstəricisidir; <code>timetable_entries</code>-dəki say isə “Cədvəldə”dir. Onların fərqi boş xanaları göstərir: 40−26=14.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · mənbə sorğuları</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+SELECT id,name,is_active FROM mekteb.academic_years WHERE is_active;&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+SELECT
+ (SELECT sum(weekly_hours) FROM mekteb.class_subjects WHERE class_id=16 AND is_active) AS plan,
+ (SELECT count(*) FROM mekteb.timetable_entries WHERE class_id=16) AS actual;&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -F &#x27;|&#x27; -c &quot;
+SELECT day_of_week, period_no, count(*) FROM mekteb.timetable_entries
+WHERE class_id=16 GROUP BY 1,2 ORDER BY 1,2 LIMIT 8;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticə: <code>2|2026–2027|t</code>, sonra <code>26|26</code> görünməlidir. Üçüncü sorğu 7D-nin cədvəldəki gün-saat paylanmasını göstərir. 7D cümə 8-də <b>heç bir sətir olmamalıdır</b> — bu, növbəti test üçün boş xanadır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>İlk sorğu sətir qaytarmırsa: <code>academic_years</code> cədvəlində aktiv il yoxdur — Dərs 02 bərpasını yoxlayın.</li>
+    <li>Plan 26 və ya actual 26 deyilsə: 7D id-sini <code>SELECT id,name FROM mekteb.classes WHERE name='7D';</code> ilə təsdiqləyin.</li>
+    <li>Cümə 8-də sətir varsa: testdə başqa boş xana seçməliyik. Bu halda validatorun 7D/cümə/8 gözləntisi uyğun gəlməyəcək.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 4 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Cədvəl filtresində hansı dörd parametr var?</li>
+      <li><code>class_subjects</code> ilə <code>timetable_entries</code> fərqi nədir?</li>
+      <li>“Plan” necə hesablanır?</li>
+      <li>“Boş” niyə 40 − cədvəldəki dərs sayıdır?</li>
+      <li>Nə üçün <code>_as_int</code> istifadə edilir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>view</code>, <code>class_id</code>, <code>teacher_id</code>, <code>day</code>.</li>
+        <li>Birincisi “hansı sinifdə hansı fənn, hansı müəllim, həftədə neçə saat” deyir; ikincisi konkret gün-saat-otaq yazısıdır.</li>
+        <li>Seçilmiş sinif (və ya müəllim) üzrə <code>class_subjects.weekly_hours</code> cəmi.</li>
+        <li>Həftə 5 gün × 8 saat = 40 xanadır; dolu xanalar cədvəldəki yazılar sayıdır.</li>
+        <li>URL-dən gələn mətni təhlükəsiz int-ə çevirmək üçün; yanlış dəyər xəta vermir, null olur.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m5">
+  <h2><span class="reqem">06</span> Mərhələ 5 — HTMX şablonları: səhifə yenilənmədən filtr</h2>
+  <p class="lead-sm">
+    Adi filtr forması istifadəçi “Filtrlə” düyməsini basanda bütün səhifəni
+    yenidən yükləyir. HTMX ilə isə yalnız <code>#schedule</code> hissəsi
+    dəyişir: brauzer fon rejimində <code>/timetable/grid</code> ünvanından
+    HTML parçası alır və onu mövcud cədvəlin üzərinə qoyur. Səhifədə böyük
+    CSS/JS yenidən yüklənmir, filtr çox sürətli işləyir. JavaScript
+    söndürülübsə, forma yenə GET ilə tam səhifə açır — <code>noscript</code>
+    bölməsi bu barədə xəbərdarlıq edir.
+  </p>
+  <div class="callout tip"><span class="label">HTMX-in 6 atributu</span>
+    <div class="table-wrap"><table><thead><tr><th>Atribut</th><th>Mənası</th></tr></thead><tbody>
+      <tr><td><code>hx-get="/timetable/grid"</code></td><td>Düyməyə basanda bu ünvana GET sorğusu göndər.</td></tr>
+      <tr><td><code>hx-target="#schedule"</code></td><td>Gələn HTML-i <code>#schedule</code> elementinə tətbiq et.</td></tr>
+      <tr><td><code>hx-swap="outerHTML"</code></td><td>Elementin <b>özünü</b> gələn HTML ilə əvəzlə; <code>innerHTML</code> yalnız içini doldurardı.</td></tr>
+      <tr><td><code>hx-trigger="change, submit"</code></td><td>Seçim dəyişəndə və ya form göndəriləndə sorğu göndər.</td></tr>
+      <tr><td><code>hx-indicator="#grid-indicator"</code></td><td>Sorğu getdiyi vaxt “Yüklənir…” mətni görünür.</td></tr>
+      <tr><td><code>hx-sync="this:replace"</code></td><td>Ardıcıl sürətli dəyişikliklərdə əvvəlki sorğunu ləğv edib sonuncunu göndər.</td></tr>
+    </tbody></table></div>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.1</span><h3>app/templates/timetable/list.html — filtr forması</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>base.html</code>-i genişləndirir. Yuxarıda “Yeni dərs” düyməsi yalnız <code>timetable.edit</code> icazəsi olan istifadəçiyə görünür. Filtr forması <code>id="filters"</code> ilə dörd seçim (görünüş, sinif, müəllim, gün) göstərir; <code>hx-get</code> sorğusu <code>/timetable/grid</code>-ə gedir. <code>noscript</code> bölməsi JavaScript olmayanda “Filtrlə” düyməsinin sadə GET kimi işlədiyini izah edir. Səhifənin sonunda <code>_grid.html</code> include olunur — ilk yükləmədə cədvəl hazır gəlir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · list şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/timetable/list.html
+nano app/templates/timetable/list.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/timetable/list.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Dərs cədvəli — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Dərs cədvəli&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;{{ year.name }} tədris ili · həftəlik dərs şəbəkəsi&lt;/p&gt;
+  &lt;/div&gt;
+  {% if &#x27;timetable.edit&#x27; in current_user.permissions %}
+  &lt;a class=&quot;btn btn-primary&quot; href=&quot;{{ url_for(&#x27;timetable.entry_new&#x27;) }}&quot;&gt;+ Yeni dərs&lt;/a&gt;
+  {% endif %}
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-body&quot;&gt;
+    &lt;form id=&quot;filters&quot; method=&quot;get&quot; action=&quot;{{ url_for(&#x27;timetable.index&#x27;) }}&quot;
+          hx-get=&quot;{{ url_for(&#x27;timetable.grid&#x27;) }}&quot;
+          hx-target=&quot;#schedule&quot; hx-swap=&quot;outerHTML&quot;
+          hx-trigger=&quot;change, submit&quot; hx-indicator=&quot;#grid-indicator&quot;
+          hx-sync=&quot;this:replace&quot;&gt;
+      &lt;div class=&quot;row g-2 align-items-end&quot;&gt;
+        &lt;div class=&quot;col-6 col-md-2&quot;&gt;
+          &lt;label class=&quot;form-label small&quot; for=&quot;view&quot;&gt;Görünüş&lt;/label&gt;
+          &lt;select class=&quot;form-select&quot; id=&quot;view&quot; name=&quot;view&quot;&gt;
+            &lt;option value=&quot;class&quot; {{ &#x27;selected&#x27; if view == &#x27;class&#x27; else &#x27;&#x27; }}&gt;Sinif üzrə&lt;/option&gt;
+            &lt;option value=&quot;teacher&quot; {{ &#x27;selected&#x27; if view == &#x27;teacher&#x27; else &#x27;&#x27; }}&gt;Müəllim üzrə&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-6 col-md-3&quot;&gt;
+          &lt;label class=&quot;form-label small&quot; for=&quot;class_id&quot;&gt;Sinif&lt;/label&gt;
+          &lt;select class=&quot;form-select&quot; id=&quot;class_id&quot; name=&quot;class_id&quot;&gt;
+            {% for c in classes %}
+            &lt;option value=&quot;{{ c.id }}&quot; {{ &#x27;selected&#x27; if class_id == c.id else &#x27;&#x27; }}&gt;{{ c.name }}&lt;/option&gt;
+            {% endfor %}
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-6 col-md-4&quot;&gt;
+          &lt;label class=&quot;form-label small&quot; for=&quot;teacher_id&quot;&gt;Müəllim&lt;/label&gt;
+          &lt;select class=&quot;form-select&quot; id=&quot;teacher_id&quot; name=&quot;teacher_id&quot;&gt;
+            {% for t in teachers %}
+            &lt;option value=&quot;{{ t.id }}&quot; {{ &#x27;selected&#x27; if teacher_id == t.id else &#x27;&#x27; }}&gt;{{ t.full_name }}&lt;/option&gt;
+            {% endfor %}
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-6 col-md-2&quot;&gt;
+          &lt;label class=&quot;form-label small&quot; for=&quot;day&quot;&gt;Gün&lt;/label&gt;
+          &lt;select class=&quot;form-select&quot; id=&quot;day&quot; name=&quot;day&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Bütün günlər&lt;/option&gt;
+            {% for d, name in days %}
+            &lt;option value=&quot;{{ d }}&quot; {{ &#x27;selected&#x27; if day == d else &#x27;&#x27; }}&gt;{{ name }}&lt;/option&gt;
+            {% endfor %}
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-12 col-md-1 d-grid&quot;&gt;
+          &lt;button class=&quot;btn btn-outline-primary&quot; type=&quot;submit&quot;&gt;Filtrlə&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;d-flex justify-content-end mt-2&quot;&gt;
+        &lt;span id=&quot;grid-indicator&quot; class=&quot;htmx-indicator small text-muted&quot;&gt;Yüklənir…&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+    &lt;noscript&gt;
+      &lt;p class=&quot;small text-muted mb-0&quot;&gt;JavaScript yoxdursa, “Filtrlə” düyməsi səhifəni yeniləyir.&lt;/p&gt;
+    &lt;/noscript&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+{% include &quot;timetable/_grid.html&quot; %}
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/timetable/list.html</code> <b>69</b> olmalıdır. Şablonda <code>hx-get</code>, <code>hx-target="#schedule"</code>, <code>hx-trigger</code>, <code>hx-indicator</code>, <code>hx-sync</code> atributları və <code>include "timetable/_grid.html"</code> olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>TemplateNotFound: timetable/_grid.html</code> olsa: növbəti addımı hələ etməmisiniz — 5.2-ni icra edin.</li>
+    <li><code>BuildError: timetable.grid</code> olsa: <code>app/timetable.py</code>-də <code>grid</code> route-u olduğunu yoxlayın.</li>
+    <li>HTMX atributları görünmürsə: fayl tam kopyalanmayıb.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.2</span><h3>app/templates/timetable/_grid.html — 5×8 şəbəkə</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu qismən (partial) şablondur: <code>&lt;html&gt;</code> teqi yoxdur, yalnız <code>&lt;div id="schedule"&gt;</code> ilə başlayır. HTMX həmin div-i <code>outerHTML</code> ilə əvəz edir. Başlıqda seçilmiş sinif/müəllim adı, tədris ili və gün göstərilir. Sağda üç pill var: Plan, Cədvəldə, Boş. Cədvəl dövrü: <code>periods</code> üzrə sətirlər, <code>shown_days</code> üzrə sütunlar. Hər xananın məzmunu <code>grid[d][p]</code> sözlüyündən gəlir: dərs varsa fənn, müəllim, otaq; boşdursa <code>+</code> linki (yalnız <code>timetable.edit</code> üçün).</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · grid şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/timetable/_grid.html
+nano app/templates/timetable/_grid.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/timetable/_grid.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&lt;div id=&quot;schedule&quot;&gt;
+  &lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2&quot;&gt;
+    &lt;div&gt;
+      &lt;h2 class=&quot;h4 mb-1&quot;&gt;{{ title }}&lt;/h2&gt;
+      &lt;p class=&quot;text-muted small mb-0&quot;&gt;
+        {{ year.name }} tədris ili · 5 gün × 8 saat
+        {% if day %}· {{ day_names[day] }} göstərilir{% endif %}
+      &lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;d-flex flex-wrap gap-2&quot;&gt;
+      &lt;div class=&quot;summary-pill&quot;&gt;&lt;span&gt;Plan&lt;/span&gt;&lt;b&gt;{{ planned }}&lt;/b&gt;&lt;small&gt;saat&lt;/small&gt;&lt;/div&gt;
+      &lt;div class=&quot;summary-pill&quot;&gt;&lt;span&gt;Cədvəldə&lt;/span&gt;&lt;b&gt;{{ actual }}&lt;/b&gt;&lt;small&gt;dərs&lt;/small&gt;&lt;/div&gt;
+      &lt;div class=&quot;summary-pill&quot;&gt;&lt;span&gt;Boş&lt;/span&gt;&lt;b&gt;{{ free_slots }}&lt;/b&gt;&lt;small&gt;xana&lt;/small&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;card shadow-sm&quot;&gt;
+    &lt;div class=&quot;table-responsive&quot;&gt;
+      &lt;table class=&quot;table table-bordered timetable-grid mb-0 align-top&quot;&gt;
+        &lt;caption class=&quot;visually-hidden&quot;&gt;{{ title }}&lt;/caption&gt;
+        &lt;thead class=&quot;table-light&quot;&gt;
+          &lt;tr&gt;
+            &lt;th class=&quot;period-col&quot;&gt;Saat&lt;/th&gt;
+            {% for d, name in shown_days %}
+            &lt;th&gt;{{ name }}&lt;/th&gt;
+            {% endfor %}
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          {% for p in periods %}
+          &lt;tr&gt;
+            &lt;th class=&quot;period-col&quot;&gt;{{ p }}&lt;/th&gt;
+            {% for d, name in shown_days %}
+            {% set cell = grid[d][p] %}
+            &lt;td class=&quot;{{ &#x27;lesson-cell&#x27; if cell else &#x27;empty-cell&#x27; }}&quot;&gt;
+              {% if cell %}
+              &lt;div class=&quot;lesson-subject&quot;&gt;{{ cell.subject_name }}&lt;/div&gt;
+              &lt;div class=&quot;lesson-meta&quot;&gt;
+                {{ cell.class_name if view == &#x27;teacher&#x27; else cell.teacher_name }}
+              &lt;/div&gt;
+              &lt;div class=&quot;lesson-room&quot;&gt;{{ cell.room_name or &#x27;Otaq yoxdur&#x27; }}&lt;/div&gt;
+              {% if &#x27;timetable.edit&#x27; in current_user.permissions %}
+              &lt;a class=&quot;lesson-edit&quot; href=&quot;{{ url_for(&#x27;timetable.entry_edit&#x27;, entry_id=cell.id) }}&quot;&gt;Redaktə&lt;/a&gt;
+              {% endif %}
+              {% else %}
+              {% if &#x27;timetable.edit&#x27; in current_user.permissions %}
+              &lt;a class=&quot;slot-add&quot;
+                 aria-label=&quot;{{ name }}, {{ p }}-ci saat: dərs əlavə et&quot;
+                 href=&quot;{{ url_for(&#x27;timetable.entry_new&#x27;, class_id=class_id, day=d, period=p) if view == &#x27;class&#x27; else url_for(&#x27;timetable.entry_new&#x27;, day=d, period=p) }}&quot;&gt;＋&lt;/a&gt;
+              {% else %}
+              &lt;span class=&quot;slot-empty&quot;&gt;—&lt;/span&gt;
+              {% endif %}
+              {% endif %}
+            &lt;/td&gt;
+            {% endfor %}
+          &lt;/tr&gt;
+          {% endfor %}
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  {% if &#x27;timetable.edit&#x27; in current_user.permissions %}
+  &lt;p class=&quot;small text-muted mt-2 mb-0&quot;&gt;
+    Boş xanadakı &lt;b&gt;＋&lt;/b&gt; düyməsi həmin gün və saat üçün yeni dərs formasını açır.
+    Dolu xanada &lt;b&gt;Redaktə&lt;/b&gt; düyməsi var. Konfliktləri PostgreSQL trigger-ləri yoxlayır.
+  &lt;/p&gt;
+  {% endif %}
+&lt;/div&gt;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/timetable/_grid.html</code> <b>69</b> olmalıdır. Faylda <code>id="schedule"</code>, <code>grid[d][p]</code>, <code>plan</code> / <code>actual</code> / <code>free_slots</code> və <code>lesson-cell</code> sinifləri olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>UndefinedError: grid is undefined</code> olsa: <code>_schedule_context()</code> çağırılmır; <code>timetable.py</code>-ni yoxlayın.</li>
+    <li>Boş xanada <code>+</code> görünmürsə: admin ilə girmisiniz? <code>timetable.edit</code> icazəsi yoxdursa, qanunidir.</li>
+    <li>Başlıqda günlər görünmürsə: <code>shown_days</code> siyahısı boşdur — <code>_schedule_context()</code> nəticəsini yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.3</span><h3>Grid-in yalnız qismən HTML qaytardığını yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu Python testi <code>app.test_client()</code> ilə birbaşa <code>/timetable/grid</code> ünvanına sorğu göndərir; admin ilə giriş edir. Nəticənin tam HTML deyil, <code>#schedule</code> qismi olduğunu yoxlayır: <code>&lt;html&gt;</code> teqi olmamalıdır. Əgər tam səhifə qayıtsaydı, HTMX onu cədvəlin içinə yerləşdirib bütün səhifəni pozardı. Bu test qismən cavabın düzgün qurulduğunu təsdiqləyir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · grid qismini yoxla</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python - &lt;&lt;&#x27;PY&#x27;
+from app import create_app
+import re
+app = create_app({&quot;TESTING&quot;: True})
+with app.test_client() as c:
+    r = c.get(&quot;/login&quot;)
+    t = re.search(r&#x27;name=&quot;csrf_token&quot;\s+value=&quot;([^&quot;]+)&quot;&#x27;, r.get_data(as_text=True)).group(1)
+    c.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;, &quot;csrf_token&quot;: t})
+    r = c.get(&quot;/timetable/grid?view=class&amp;class_id=16&amp;day=5&quot;)
+    h = r.get_data(as_text=True)
+    print(r.status_code, &#x27;id=&quot;schedule&quot;&#x27; in h, &quot;&lt;html&quot; not in h.lower())
+PY</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticə <code>200 True True</code> olmalıdır: status 200, <code>id="schedule"</code> var, tam <code>&lt;html&gt;</code> yoxdur. Bu, HTMX-in aldığı cavabın doğru formatıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>400 olsa: CSRF tokeni düzgün alınmayıb; skripti olduğu kimi təkrar kopyalayın.</li>
+    <li>200 olsa da <code>id="schedule"</code> yoxdursa: <code>timetable/grid</code> route-u səhv şablon qaytarır.</li>
+    <li>Xəta <code>ModuleNotFoundError</code> olsa: <code>.venv/bin/python</code> ilə işlədin.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 5 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>HTMX adi filtr formasından nə ilə fərqlənir?</li>
+      <li><code>hx-target="#schedule"</code> və <code>hx-swap="outerHTML"</code> birlikdə nə edir?</li>
+      <li>Nə üçün <code>_grid.html</code> faylında <code>&lt;html&gt;</code> teqi yoxdur?</li>
+      <li><code>hx-indicator</code> nə iş görür?</li>
+      <li>JavaScript yoxdursa filtr işləyəcəkmi?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Bütün səhifəni yeniləmir; yalnız <code>#schedule</code> hissəsini serverdən alıb əvəz edir.</li>
+        <li>Sorğunu <code>#schedule</code> elementinə yönəldir və gələn cavabla həmin elementin özünü əvəzləyir.</li>
+        <li>Çünki o, tam səhifə deyil, HTMX-in yalnız içəriyə yerləşdirəcəyi HTML parçasıdır.</li>
+        <li>Sorğu gedən vaxt “Yüklənir…” göstəricisinin görünməsini təmin edir.</li>
+        <li>Bəli: forma adi GET kimi işləyir, <code>noscript</code> bunu izah edir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m6">
+  <h2><span class="reqem">07</span> Mərhələ 6 — Dərs əlavə et, redaktə et, sil</h2>
+  <p class="lead-sm">
+    Cədvəli gördük; indi onu dəyişməyi öyrənirik. <code>timetable.py</code>-də
+    artıq <code>entry_new</code>, <code>entry_edit</code> və <code>entry_delete</code>
+    funksiyaları var. Formanın özü <code>timetable/form.html</code>-dir.
+    Bu forma həm yeni dərs üçün, həm də redaktə üçün eyni şablondan istifadə
+    edir: <code>mode</code> dəyişəni hansı başlığı və hansı POST URL-ini seçəcəyini
+    müəyyənləşdirir. Redaktə rejimində aşağıda “Dərsi sil” düyməsi də görünür.
+  </p>
+  <div class="callout warn"><span class="label">Yeni dərsin 5 sahəsi</span>
+    <p><code>class_subject_id</code> — sinif · fənn · müəllim seçimi;
+    <code>day_of_week</code> — 1–5; <code>period_no</code> — 1–8;
+    <code>room_id</code> — otaq (boş ola bilər). Sinif və müəllim
+    <code>class_subject_id</code>-dən avtomatik götürülür. Yəni istifadəçi
+    onları ayrıca seçmir — məlumatın ziddiyyətli olmasının qarşısı alınır.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.1</span><h3>app/templates/timetable/form.html faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Forma <code>base.html</code>-i genişləndirir. <code>mode == "new"</code> olduqda POST <code>timetable.entry_new</code>-ə, <code>mode == "edit"</code> olduqda isə <code>timetable.entry_edit</code>-ə gedir. Hər formada <code>csrf_token</code> gizli sahəsi var. <code>class_subject_id</code> seçimi böyük siyahıdır: hər sətir “sinif · fənn · müəllim (həftədə saat)” formatındadır. Həftə günü, saat və otaq seçimləri <code>days</code>, <code>periods</code>, <code>rooms</code> siyahılarından qurulur. Redaktə rejimində ikinci forma “Dərsi sil” sorğusunu göndərir; brauzer təsdiq pəncərəsi göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · dərs forması</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/timetable/form.html
+nano app/templates/timetable/form.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/timetable/form.html</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}{{ &#x27;Yeni dərs&#x27; if mode == &#x27;new&#x27; else &#x27;Dərsi redaktə et&#x27; }} — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;row justify-content-center&quot;&gt;
+  &lt;div class=&quot;col-lg-9&quot;&gt;
+    &lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3&quot;&gt;
+      &lt;div&gt;
+        &lt;h1 class=&quot;h3 mb-1&quot;&gt;{{ &#x27;Yeni dərs&#x27; if mode == &#x27;new&#x27; else &#x27;Dərsi redaktə et&#x27; }}&lt;/h1&gt;
+        &lt;p class=&quot;text-muted mb-0&quot;&gt;
+          {{ &#x27;Cədvələ yeni dərs əlavə et&#x27; if mode == &#x27;new&#x27; else &#x27;Cədvəldəki dərsin sinfini, müəllimini, otağını və saatını dəyiş&#x27; }}
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;timetable.index&#x27;) }}&quot;&gt;← Cədvələ qayıt&lt;/a&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;card shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;form method=&quot;post&quot;
+              action=&quot;{{ url_for(&#x27;timetable.entry_new&#x27;) if mode == &#x27;new&#x27; else url_for(&#x27;timetable.entry_edit&#x27;, entry_id=entry_id) }}&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label class=&quot;form-label&quot; for=&quot;class_subject_id&quot;&gt;Fənn təyinatı (sinif · fənn · müəllim)&lt;/label&gt;
+            &lt;select class=&quot;form-select&quot; id=&quot;class_subject_id&quot; name=&quot;class_subject_id&quot; required&gt;
+              &lt;option value=&quot;&quot;&gt;Seçin…&lt;/option&gt;
+              {% for cs in class_subjects %}
+              &lt;option value=&quot;{{ cs.id }}&quot; {{ &#x27;selected&#x27; if (data.get(&#x27;class_subject_id&#x27;)|string) == (cs.id|string) else &#x27;&#x27; }}&gt;
+                {{ cs.class_name }} · {{ cs.subject_name }} · {{ cs.teacher_name }} ({{ cs.weekly_hours }} saat)
+              &lt;/option&gt;
+              {% endfor %}
+            &lt;/select&gt;
+            &lt;div class=&quot;form-text&quot;&gt;Sinif və müəllim bu seçimdən avtomatik götürülür.&lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;row g-3&quot;&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;day_of_week&quot;&gt;Həftə günü&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;day_of_week&quot; name=&quot;day_of_week&quot; required&gt;
+                {% for d, name in days %}
+                &lt;option value=&quot;{{ d }}&quot; {{ &#x27;selected&#x27; if (data.get(&#x27;day_of_week&#x27;)|string) == (d|string) else &#x27;&#x27; }}&gt;{{ name }}&lt;/option&gt;
+                {% endfor %}
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;period_no&quot;&gt;Dərs saatı&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;period_no&quot; name=&quot;period_no&quot; required&gt;
+                {% for p in periods %}
+                &lt;option value=&quot;{{ p }}&quot; {{ &#x27;selected&#x27; if (data.get(&#x27;period_no&#x27;)|string) == (p|string) else &#x27;&#x27; }}&gt;{{ p }}-ci saat&lt;/option&gt;
+                {% endfor %}
+              &lt;/select&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;col-md-4&quot;&gt;
+              &lt;label class=&quot;form-label&quot; for=&quot;room_id&quot;&gt;Otaq&lt;/label&gt;
+              &lt;select class=&quot;form-select&quot; id=&quot;room_id&quot; name=&quot;room_id&quot;&gt;
+                &lt;option value=&quot;&quot;&gt;Otaq seçilməyib&lt;/option&gt;
+                {% for r in rooms %}
+                &lt;option value=&quot;{{ r.id }}&quot; {{ &#x27;selected&#x27; if (data.get(&#x27;room_id&#x27;)|string) == (r.id|string) else &#x27;&#x27; }}&gt;{{ r.name }}&lt;/option&gt;
+                {% endfor %}
+              &lt;/select&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class=&quot;alert alert-light border mt-4 mb-0 small&quot;&gt;
+            &lt;b&gt;Konflikt qaydası:&lt;/b&gt; eyni sinif, eyni müəllim və ya eyni otaq həmin gün və saatda
+            artıq dərsdədirsə, PostgreSQL trigger-i yazını dayandırır və xəta mesajı göstərilir.
+            Bütün yoxlamalar verilənlər bazasında aparılır; brauzerdəki məlumata güvənmirik.
+          &lt;/div&gt;
+
+          &lt;div class=&quot;d-flex flex-wrap gap-2 mt-4&quot;&gt;
+            &lt;button class=&quot;btn btn-primary&quot; type=&quot;submit&quot;&gt;Yadda saxla&lt;/button&gt;
+            &lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;timetable.index&#x27;) }}&quot;&gt;Ləğv et&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    {% if mode == &#x27;edit&#x27; %}
+    &lt;div class=&quot;card border-danger-subtle shadow-sm mt-3&quot;&gt;
+      &lt;div class=&quot;card-body d-flex flex-wrap justify-content-between align-items-center gap-2&quot;&gt;
+        &lt;div&gt;
+          &lt;b class=&quot;text-danger&quot;&gt;Dərsi sil&lt;/b&gt;
+          &lt;p class=&quot;small text-muted mb-0&quot;&gt;Bu əməliyyat dərsi cədvəldən birdəfəlik silir.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;form method=&quot;post&quot; action=&quot;{{ url_for(&#x27;timetable.entry_delete&#x27;, entry_id=entry_id) }}&quot;
+              onsubmit=&quot;return confirm(&#x27;Bu dərsi cədvəldən silmək istədiyinizə əminsiniz?&#x27;);&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+          &lt;button class=&quot;btn btn-outline-danger&quot; type=&quot;submit&quot;&gt;Dərsi sil&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    {% endif %}
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/timetable/form.html</code> <b>94</b> olmalıdır. Şablonda <code>csrf_token</code>, <code>class_subject_id</code>, <code>day_of_week</code>, <code>period_no</code>, <code>room_id</code> sahələri və <code>mode == 'edit'</code> olduqda “Dərsi sil” formu olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>UndefinedError: rooms</code> olsa: <code>entry_new</code>/<code>entry_edit</code> funksiyaları <code>_form_lookups()</code> göndərmir?</li>
+    <li>Formada fənn seçimi boşdursa: <code>class_subjects</code> siyahısı boşdur — <code>_class_subjects()</code> sorğusunu yoxlayın.</li>
+    <li>CSRF sahəsi yoxdursa: POST 400 verəcək.</li>
+  </ul>
+</details>
+
+
+  <div class="callout decision"><span class="label">Formanın arxasında nə baş verir?!</span>
+    <ol>
+      <li><code>entry_new()</code> GET-də boş formu göstərir; URL-də <code>class_id</code>, <code>day</code>, <code>period</code> varsa, onları əvvəlcədən seçir.</li>
+      <li>POST gələndə <code>_form_data()</code> dörd sahəni yığır, <code>_validate()</code> gün, saat, otaq və fənn təyinatını yoxlayır.</li>
+      <li><code>INSERT INTO mekteb.timetable_entries ... RETURNING id</code> yeni sətri yazır.</li>
+      <li>Yazılış zamanı PostgreSQL trigger-i konflikti aşkar edərsə, xəta <code>UniqueViolation</code> kimi gəlir; proqram onu tutur və mesajı formada göstərir.</li>
+      <li>Uğurlu yazılışdan sonra PRG: <code>redirect(url_for("timetable.index", ...))</code> — istifadəçi seçilmiş sinfin həmin gününün cədvəlinə qayıdır.</li>
+      <li>Redaktə <code>UPDATE timetable_entries ...</code> ilə eyni sətri dəyişir; silmə <code>DELETE ... RETURNING id</code> ilə həmin sətri çıxarır.</li>
+    </ol>
+  </div>
+
+  <div class="callout note"><span class="label">Nə üçün iki addımda yoxlama?</span>
+    <p><code>_validate()</code> brauzer/istifadəçi səviyyəsində ola biləcək sadə səhvləri
+    (boş gün, yanlış saat, olmayan otaq) əvvəlcədən göstərir. Müəllim/otaq/sinif
+    konflikti isə verilənlər bazasının qaydasıdır: iki eyni vaxtlı istifadə
+    yazısı hansı tətbiqdən gəlirsə gəlsin, PostgreSQL onu qəbul etmir.
+    “Yemək kimi mühafizə” iki qatdadır: forma yoxlayır, trigger qoruyur.</p></div>
+
+<div class="tests">
+  <h3>Mərhələ 6 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Yeni dərs formasında hansı 4 sahə var?</li>
+      <li>Sinif və müəllim niyə ayrıca seçilmir?</li>
+      <li>“Dərsi sil” düyməsi hansı rejimdə görünür?</li>
+      <li>Uğurlu INSERT-dən sonra niyə <code>redirect</code> edirik?</li>
+      <li><code>RETURNING id</code> nə üçün lazımdır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>class_subject_id</code>, <code>day_of_week</code>, <code>period_no</code>, <code>room_id</code>.</li>
+        <li>Onlar <code>class_subjects</code> təyinatından avtomatik götürülür; bu, uyğunsuz məlumatın qarşısını alır.</li>
+        <li>Yalnız <code>mode == "edit"</code> olanda.</li>
+        <li>PRG qaydası: F5 basanda formanın təkrar göndərilməsinin qarşısını almaq üçün.</li>
+        <li>Yeni sətrin ID-sini həmin sorğuda almaq; sonra həmin ID ilə redaktə/silmə etmək mümkündür.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+
+<section class="section" id="m7">
+  <h2><span class="reqem">08</span> Mərhələ 7 — Konflikt yoxlaması və rol icazələri</h2>
+  <p class="lead-sm">
+    Cədvəlin ən vacib qaydası: eyni gün və saatda eyni sinif, eyni müəllim
+    və ya eyni otaq iki dərsdə ola bilməz. Bu qaydayı Python kodu deyil,
+    <b>PostgreSQL trigger-ləri</b> qoruyur. Bədən <code>INSERT</code> və ya
+    <code>UPDATE</code> edəndə trigger yeni sətri yoxlayır; konflikt varsa,
+    <code>23505</code> xətası ilə yazını dayandırır. Tətbiq bu xətanı
+    <code>UniqueViolation</code> kimi tutub istifadəçiyə göstərir.
+  </p>
+  <div class="callout tip"><span class="label">Yeni anlayış: database trigger</span>
+    <p>Trigger — cədvəldə hadisə baş verəndə avtomatik çağırılan funksiyadır.
+    Bizdə üç konflikt trigger-i var: <code>trg_timetable_class_conflict</code>,
+    <code>trg_timetable_teacher_conflict</code>, <code>trg_timetable_room_conflict</code>.
+    Onlar hər müvafiq sütun üçün “bu gün və saatda başqa sətir varmı?” deyə soruşur.
+    <code>t.id &lt;&gt; COALESCE(NEW.id, 0)</code> şərti redaktədə sətrin özünü
+    konflikt saymamaq üçündür.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.1</span><h3>7D-in dolu xanasına ikinci dərs yazmağa çalış</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> 7D sinfinin Çərşənbə axşamı 6-cı saatında artıq Musiqi dərsi var. Admin ilə
+ “Yeni dərs” formasını açın, fənn təyinatı kimi <code>7D · Musiqi</code>-ni,
+ gün kimi “Çərşənbə axşamı”, saat kimi “6-cı saat” seçin və “Yadda saxla” basın.
+ Formanın öz <code>_validate()</code> yoxlaması burada heç nə tapmır — çünki
+ fənn təyinatı, gün və saat texniki olaraq düzgündür. Ancaq INSERT zamanı
+ sinif konflikti trigger-i işə düşür və xətanı Azərbaycanca qaytarır.
+ <code>UniqueViolation</code> tutulur, səhifə yenidən açılır və mesaj flaş
+ kimi göstərilir; bazaya yeni sətir yazılmır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Brauzer testi</b> · konflikt ssenarisi</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>7D → Çərşənbə axşamı → 6-cı saat → Mövcud Musiqi
+“Yeni dərs” → 7D · Musiqi · Elçin Əliyeva → Çərşənbə axşamı → 6-cı saat → Yadda saxla
+Gözlənilən mesaj: “Sinif 16 gün 2 saat 6 üçün artıq dərs var”
+Ümumi cədvəl sayı: 1131 olaraq qalır</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · dolu xananı yoxla</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -P pager=off -c &quot;
+SELECT te.id,te.class_id,te.day_of_week,te.period_no,s.name,t.first_name||&#x27; &#x27;||t.last_name AS muellim
+FROM mekteb.timetable_entries te
+JOIN mekteb.class_subjects cs ON cs.id=te.class_subject_id
+JOIN mekteb.subjects s ON s.id=cs.subject_id
+JOIN mekteb.teachers t ON t.id=te.teacher_id
+WHERE te.class_id=16 AND te.day_of_week=2 AND te.period_no=6;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticədə <b>bir sətir</b> görünməlidir — Musiqi, eləcə də müəllim adı. Konflikt sınağı bu dərsin artıq mövcud olduğu vaxtda ikinci sətir yazmağa çalışır. Xəta mesajı dəqiq <code>Sinif 16 gün 2 saat 6 üçün artıq dərs var</code> şəklindədir. Yeni sətir yazılmadığı üçün cədvəl sayı 1131 olaraq qalır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Mesaj fərqli dirsə: trigger mesajları sinif, müəllim və otaq trigger-lərinin hansı işə düşdüyündən asılı olaraq fərqli ola bilər; əsas olan “artıq dərs var” mesajıdır.</li>
+    <li>Xəta yerinə yeni sətir yazılırsa: trigger işləmir — Dərs 02-də bərpa olunmuş trigger-ləri yoxlayın.</li>
+    <li>Say 1132 oldusa: sınaqdan sonra test sətrini silin; cədvəlin sayı yenidən 1131 olmalıdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.2</span><h3>Trigger-lərin adlarını və işəmhariyyətini yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu sorğu <code>pg_trigger</code> və <code>pg_proc</code> cədvəllərindən üç
+ cədvəl konflikt trigger-inin adını və funksiya mətnini göstərir.
+ <code>pg_trigger.tgfoid</code> trigger-in çağırdığı funksiyanın ID-sidir;
+ <code>pg_proc.prosrc</code> isə həmin funksiyanın PL/pgSQL mətnidir.
+ Mətndə <code>RAISE EXCEPTION</code> və <code>ERRCODE = &#39;23505&#39;</code>
+ sətirlərini görməlisiniz: biri xəta mesajı yaradır, digəri PostgreSQL-ə
+ bunun unikallıq pozuntusu olduğunu bildirir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · trigger-lər</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c &quot;
+SELECT tgname FROM pg_trigger WHERE tgname LIKE &#x27;trg_timetable_%&#x27; ORDER BY 1;&quot;
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c &quot;
+SELECT pg_get_triggerdef(oid) FROM pg_trigger WHERE tgname=&#x27;trg_timetable_class_conflict&#x27;;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Üç trigger adı çıxmalıdır: <code>trg_timetable_class_conflict</code>, <code>trg_timetable_teacher_conflict</code>, <code>trg_timetable_room_conflict</code>. İkinci sorğu <code>CREATE TRIGGER ... AFTER INSERT OR UPDATE ... EXECUTE FUNCTION ...</code> formalı tərifi göstərir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Trigger-lər görünmürsə: Dərs 02-də bərpa edilən `95_triggers.sql` natamam ola bilər — dump bərpasını yoxlayın.</li>
+    <li>Adlar fərqlidirsə: cədvəl modulu fərqli bazadasınız? <code>-d mekteb_erp</code> yoxlayın.</li>
+    <li>Funksiya mətni çox uzundursa: yalnız adlar və “23505” olması kifayətdir.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.3</span><h3>Müəllim görür, redaktə etmir</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> İndi rol icazələrini yoxlayırıq. <code>muellim01</code> müəllim rolundadır və
+ <code>timetable.view</code> icazəsi var, amma <code>timetable.edit</code> yoxdur.
+ Ona görə müəllim cədvəli aça bilir və dərsləri görür, amma “Yeni dərs”
+ düyməsini görmür, boş xanada <code>+</code> linki olmur, “Redaktə” linki də
+ yoxdur. Əgər müəllim əl ilə <code>/timetable/new</code> ünvanına getsə belə,
+ <code>permission_required</code> onu 403 ilə dayandırır. Bu, “gizlətmə”
+ deyil — server səviyyəsində icazə yoxlamasıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · rol icazəsi SQL qontrolu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -P pager=off -c &quot;
+SELECT r.code, p.code
+FROM mekteb.role_permissions rp
+JOIN mekteb.roles r ON r.id=rp.role_id
+JOIN mekteb.permissions p ON p.id=rp.permission_id
+WHERE r.code=&#x27;teacher&#x27; AND p.code LIKE &#x27;timetable%&#x27;
+ORDER BY 1,2;&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticə: <code>teacher | timetable.view</code> — yalnız bu sətir. <code>teacher | timetable.edit</code> sətri <b>olmamalıdır</b>. Brauzerdə muellim01 ilə girdikdə “Yeni dərs” düyməsi görünmür; <code>/timetable/new</code> 403 verir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Müəllim “Yeni dərs” düyməsini görürsə: rol icazələri dəyişib — <code>role_permissions</code> cədvəlini yoxlayın.</li>
+    <li>Müəllim cədvəli görmürsə: <code>timetable.view</code> icazəsi olmaya bilər — SQL çıxışına baxın.</li>
+    <li>Canlı test üçün admin/muellim01 parolu: <code>DemoPass123!</code>.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 7 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Konflikt qaydasını kim yoxlayır: Python, yoxsa PostgreSQL?</li>
+      <li>Nə üçün üç ayrı trigger var?</li>
+      <li><code>UniqueViolation</code> tətbiqə nə mətndə göstərilir?</li>
+      <li>Müəllim <code>/timetable/new</code> ünvanına əl ilə getsə nə alır?</li>
+      <li>Niyə tətbiqdə icazəni “gizlətməklə” kifayətlənmək olmaz?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>PostgreSQL trigger-ləri — yazını bazaya qəbul etməzdən əvvəl.</li>
+        <li>Çünki sinif, müəllim və otaq ayrı-ayrı unikal olmalıdır; biri boş olsa da qayda işləyir.</li>
+        <li>Trigger-in <code>RAISE EXCEPTION</code> mesajını: “Sinif 16 gün 2 saat 6 üçün artıq dərs var”.</li>
+        <li><code>403</code> — icazə yoxdur səhifəsi.</li>
+        <li>Çünki istifadəçi URL-i əl ilə yaza bilər; qoruma serverdə olmalıdır.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m8">
+  <h2><span class="reqem">09</span> Mərhələ 8 — Validator və tam skript</h2>
+  <p class="lead-sm">
+    Dərs 04-ün bütün yoxlamalarını <code>scripts/yoxlama_04.py</code>-də toplayırıq.
+    O, faylları, 19 route-u, yeni səhifələri, 7D göstəricilərini, HTMX
+    atributlarını va real “əlavə→redaktə→konflikt→silmə” ssenarisini yoxlayır.
+    Bu ssenari müvəqqəti bir dərsi əlavə edib yenidən silir; sonda cədvəl
+    sayı <b>1131</b> olaraq qalır. Nəticə: <b>76 PASS, 0 FAIL</b>.
+  </p>
+  <div class="callout warn"><span class="label">Validator məlumatı dəyişir, amma geri qaytarır</span>
+    <p>Validator müvəqqəti 7D/Cümə/8 dərsi yaradır, onu bazar ertəsi 3-ə keçirir
+    və silir. <code>finally</code> bloku xəta olsa belə test sətrini təmizləyir.
+    Sondaki yoxlamalar cədvəlin 1131 və şagird sayının 1000 qaldığını təsdiqləyir.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.1</span><h3>scripts/yoxlama_04.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Validatordakı ilk bölmə faylların mövcudluğunu, app factory-nin işə düşməsini
+ və 19 route-u yoxlayır. Sonra admin ilə bütün yeni səhifələr açılır; 7D
+ filtrində Plan 26 / Cədvəldə 26 / Boş 14 göstəriciləri tutuşdurulur.
+ HTMX atributları və <code>/timetable/grid</code> qisminin tam HTML olmaması
+ yoxlanılır. Dərs 04-ün ən vacib hissəsi: test client ilə yeni dərs əlavə
+ olunur, 1132 olur; konflikt cəhdi 1132 saxlayır; redaktə ilə gün/saat
+ dəyişir; silmədən sonra 1131-ə qayıdır. Sonda müəllim icazələri yoxlanılır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · validator</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/yoxlama_04.py
+nano scripts/yoxlama_04.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_04.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 04 — Tətbiqin tamamlanması və dərs cədvəli modulu üçün yoxlama.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_04.py
+
+Validator müvəqqəti bir dərs əlavə edib onu silir; sonda cədvəl sayı yenidən 1131 olur.
+Heç bir daimi məlumat dəyişmir.
+&quot;&quot;&quot;
+
+from pathlib import Path
+import os
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
+
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+def token_from(html_text):
+    match = re.search(r&#x27;name=&quot;csrf_token&quot;\s+value=&quot;([^&quot;]+)&quot;&#x27;, html_text)
+    return match.group(1) if match else None
+
+
+def pills(html_text):
+    return dict(re.findall(
+        r&#x27;&lt;div class=&quot;summary-pill&quot;&gt;&lt;span&gt;([^&lt;]+)&lt;/span&gt;&lt;b&gt;(\d+)&lt;/b&gt;&#x27;, html_text))
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 04 YOXLAMASI (tam tətbiq + dərs cədvəli)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR, SİNTAKSİS VƏ ROUTE-LAR&quot;)
+FILES = [
+    &quot;app/__init__.py&quot;, &quot;app/db.py&quot;, &quot;app/decorators.py&quot;, &quot;app/auth.py&quot;,
+    &quot;app/main.py&quot;, &quot;app/students.py&quot;, &quot;app/teachers.py&quot;, &quot;app/classes.py&quot;,
+    &quot;app/timetable.py&quot;,
+    &quot;app/templates/base.html&quot;, &quot;app/templates/login.html&quot;,
+    &quot;app/templates/dashboard.html&quot;,
+    &quot;app/templates/students/list.html&quot;, &quot;app/templates/students/detail.html&quot;,
+    &quot;app/templates/students/form.html&quot;,
+    &quot;app/templates/teachers/list.html&quot;, &quot;app/templates/teachers/detail.html&quot;,
+    &quot;app/templates/classes/list.html&quot;, &quot;app/templates/classes/detail.html&quot;,
+    &quot;app/templates/timetable/list.html&quot;, &quot;app/templates/timetable/_grid.html&quot;,
+    &quot;app/templates/timetable/form.html&quot;,
+    &quot;app/templates/errors/400.html&quot;, &quot;app/templates/errors/403.html&quot;,
+    &quot;app/templates/errors/404.html&quot;, &quot;app/templates/errors/500.html&quot;,
+    &quot;app/static/app.css&quot;, &quot;app/static/vendor/bootstrap.min.css&quot;,
+    &quot;app/static/vendor/bootstrap.bundle.min.js&quot;, &quot;app/static/vendor/htmx.min.js&quot;,
+]
+missing = [name for name in FILES if not (ROOT / name).is_file()]
+check(not missing, f&quot;{len(FILES)} əsas fayl yerindədir&quot;)
+for name in missing:
+    print(&quot;    - yoxdur:&quot;, name)
+
+import py_compile
+try:
+    for pyfile in sorted((ROOT / &quot;app&quot;).glob(&quot;*.py&quot;)):
+        py_compile.compile(str(pyfile), doraise=True)
+    check(True, f&quot;{len(list((ROOT / &#x27;app&#x27;).glob(&#x27;*.py&#x27;)))} app modulu kompilyasiya olunur&quot;)
+except Exception as exc:
+    check(False, f&quot;py_compile xətası: {exc}&quot;)
+
+try:
+    from app import create_app
+    from app import db
+    app = create_app({&quot;TESTING&quot;: True})
+    check(True, &quot;create_app() uğurla işlədi&quot;)
+except Exception as exc:
+    check(False, f&quot;create_app() xətası: {exc}&quot;)
+    print(&quot;\n&quot; + &quot;=&quot; * 72)
+    print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+    print(&quot;=&quot; * 72)
+    sys.exit(1)
+
+rules = list(app.url_map.iter_rules())
+endpoints = {r.endpoint for r in rules}
+check(len(rules) == 19, f&quot;route sayı 19-dur (faktiki {len(rules)})&quot;)
+for ep in [
+    &quot;students.student_detail&quot;, &quot;students.student_new&quot;, &quot;students.student_edit&quot;,
+    &quot;students.student_deactivate&quot;, &quot;teachers.list_teachers&quot;, &quot;teachers.teacher_detail&quot;,
+    &quot;classes.list_classes&quot;, &quot;classes.class_detail&quot;, &quot;timetable.index&quot;,
+    &quot;timetable.grid&quot;, &quot;timetable.entry_new&quot;, &quot;timetable.entry_edit&quot;,
+    &quot;timetable.entry_delete&quot;,
+]:
+    check(ep in endpoints, f&quot;endpoint mövcuddur: {ep}&quot;)
+
+section(&quot;2. YENİ SƏHİFƏLƏR (ADMİN)&quot;)
+with app.test_client() as client:
+    r = client.get(&quot;/login&quot;)
+    t = token_from(r.get_data(as_text=True))
+    r = client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                     &quot;csrf_token&quot;: t})
+    check(r.status_code == 302, &quot;admin ilə login -&gt; 302&quot;)
+    token = token_from(client.get(&quot;/students/new&quot;).get_data(as_text=True))
+
+    for path in [&quot;/students/&quot;, &quot;/students/1&quot;, &quot;/students/new&quot;, &quot;/students/1/edit&quot;,
+                 &quot;/teachers/&quot;, &quot;/teachers/1&quot;, &quot;/classes/&quot;, &quot;/classes/16&quot;,
+                 &quot;/timetable/&quot;, &quot;/timetable/new&quot;, &quot;/timetable/490/edit&quot;]:
+        r = client.get(path)
+        check(r.status_code == 200, f&quot;admin {path} -&gt; 200&quot;)
+
+    r = client.get(&quot;/students/&quot;)
+    body = r.get_data(as_text=True)
+    check(&quot;Yeni şagird&quot; in body and &quot;Bax&quot; in body,
+          &quot;şagird siyahısında ‘Yeni şagird’ və ‘Bax’ linkləri var&quot;)
+    check(&quot;Cəmi 1000 nəticə&quot; in body, &quot;şagird siyahısı 1000 nəticə göstərir&quot;)
+    r = client.get(&quot;/&quot;)
+    body = r.get_data(as_text=True)
+    check(&#x27;href=&quot;/teachers/&quot;&#x27; in body and &#x27;href=&quot;/classes/&quot;&#x27; in body
+          and &#x27;href=&quot;/timetable/&quot;&#x27; in body,
+          &quot;dashboard/navbar yeni modullara link verir&quot;)
+    r = client.get(&quot;/teachers/&quot;)
+    check(&quot;Müəllimlər&quot; in r.get_data(as_text=True), &quot;müəllimlər səhifəsi açılır&quot;)
+    r = client.get(&quot;/classes/&quot;)
+    body = r.get_data(as_text=True)
+    check(&quot;7D&quot; in body and &quot;40&quot; in body, &quot;siniflər səhifəsində 7D və sinif sayı var&quot;)
+    r = client.get(&quot;/students/1&quot;)
+    check(&quot;SV00000001&quot; in r.get_data(as_text=True), &quot;şagird detalı gəlir&quot;)
+
+    # Səhv forma: məcburi sahələr boşdursa yeni şagird YARADILMAMALIDIR.
+    before = client.get(&quot;/students/&quot;).get_data(as_text=True).count(&quot;Cəmi 1000 nəticə&quot;)
+    r = client.post(&quot;/students/new&quot;, data={&quot;csrf_token&quot;: token})
+    check(r.status_code == 200 and &quot;Ad boş ola bilməz.&quot; in r.get_data(as_text=True),
+          &quot;boş şagird forması 200 və doğrulama mesajı verir&quot;)
+    r = client.get(&quot;/students/&quot;)
+    check(&quot;Cəmi 1000 nəticə&quot; in r.get_data(as_text=True),
+          &quot;uğursuz forma şagird sayını dəyişmir&quot;)
+
+    r = client.get(&quot;/students/999999&quot;)
+    check(r.status_code == 404, &quot;olmayan şagird detalı -&gt; 404&quot;)
+
+section(&quot;3. DƏRS CƏDVƏLİ: FİLTR VƏ HTMX&quot;)
+with app.test_client() as client:
+    client.get(&quot;/login&quot;)
+    t = token_from(client.get(&quot;/login&quot;).get_data(as_text=True))
+    client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                 &quot;csrf_token&quot;: t})
+    r = client.get(&quot;/timetable/&quot;, query_string={&quot;view&quot;: &quot;class&quot;, &quot;class_id&quot;: &quot;16&quot;, &quot;day&quot;: &quot;5&quot;})
+    html = r.get_data(as_text=True)
+    p = pills(html)
+    check(r.status_code == 200, &quot;7D cümə cədvəli -&gt; 200&quot;)
+    check(p.get(&quot;Plan&quot;) == &quot;26&quot; and p.get(&quot;Cədvəldə&quot;) == &quot;26&quot; and p.get(&quot;Boş&quot;) == &quot;14&quot;,
+          f&quot;7D göstəriciləri: Plan 26 / Cədvəldə 26 / Boş 14 (faktiki {p})&quot;)
+    check(&#x27;hx-get=&quot;/timetable/grid&quot;&#x27; in html and &#x27;hx-target=&quot;#schedule&quot;&#x27; in html,
+          &quot;filtr formasında HTMX hx-get və hx-target var&quot;)
+    check(&#x27;hx-trigger=&quot;change, submit&quot;&#x27; in html and &#x27;hx-indicator=&quot;#grid-indicator&quot;&#x27; in html,
+          &quot;HTMX hx-trigger və indikatoru var&quot;)
+    check(&#x27;hx-sync=&quot;this:replace&quot;&#x27; in html, &quot;HTMX hx-sync var&quot;)
+    r = client.get(&quot;/timetable/grid&quot;, query_string={&quot;view&quot;: &quot;class&quot;, &quot;class_id&quot;: &quot;16&quot;, &quot;day&quot;: &quot;5&quot;})
+    g = r.get_data(as_text=True)
+    check(r.status_code == 200 and &#x27;id=&quot;schedule&quot;&#x27; in g, &quot;/timetable/grid qismi qaytarır&quot;)
+    check(&quot;&lt;html&quot; not in g.lower() and &quot;&lt;body&quot; not in g.lower(),
+          &quot;grid cavabı tam HTML deyil — yalnız #schedule qismidir&quot;)
+    r = client.get(&quot;/timetable/&quot;, query_string={&quot;view&quot;: &quot;teacher&quot;, &quot;teacher_id&quot;: &quot;42&quot;})
+    check(r.status_code == 200 and &quot;—&quot; in r.get_data(as_text=True),
+          &quot;müəllim görünüşü açılır&quot;)
+    r = client.get(&quot;/timetable/&quot;, query_string={&quot;view&quot;: &quot;yanlis&quot;})
+    check(r.status_code == 200, &quot;naməlum view təhlükəsiz sinif görünüşünə düşür&quot;)
+    r = client.get(&quot;/timetable/new&quot;, query_string={&quot;class_id&quot;: &quot;16&quot;, &quot;day&quot;: &quot;5&quot;, &quot;period&quot;: &quot;8&quot;})
+    check(r.status_code == 200, &quot;boş xanadan yeni dərs forması açılır&quot;)
+    r = client.get([ru for ru in app.url_map.iter_rules() if ru.endpoint == &quot;timetable.index&quot;][0].rule + &quot;?view=class&amp;class_id=16&amp;day=5&quot;)
+    check(&quot;7D&quot; in r.get_data(as_text=True), &quot;7D filtrində cədvəl 7D-ni göstərir&quot;)
+
+section(&quot;4. DƏRS CƏDVƏLİ: ƏLAVƏ → REDAKTƏ → KONFLİKT → SİLMƏ&quot;)
+
+def scalar(sql, params=()):
+    with app.app_context():
+        row = db.query(sql, params, one=True)
+        return row
+
+base_count = scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;]
+check(base_count == 1131, f&quot;başlanğıcda cədvəl sayı 1131-dir (faktiki {base_count})&quot;)
+slot = scalar(&quot;&quot;&quot;
+    SELECT count(*) AS n FROM mekteb.timetable_entries
+    WHERE class_id=16 AND day_of_week=5 AND period_no=8
+&quot;&quot;&quot;)[&quot;n&quot;]
+check(slot == 0, &quot;test xanası (7D, cümə 8) başlanğıcda boşdur&quot;)
+
+created_id = None
+try:
+    with app.test_client() as client:
+        r = client.get(&quot;/login&quot;)
+        t = token_from(r.get_data(as_text=True))
+        client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                     &quot;csrf_token&quot;: t})
+        token = token_from(client.get(&quot;/timetable/new&quot;).get_data(as_text=True))
+
+        r = client.post(&quot;/timetable/new&quot;, data={
+            &quot;class_subject_id&quot;: &quot;197&quot;, &quot;day_of_week&quot;: &quot;5&quot;, &quot;period_no&quot;: &quot;8&quot;,
+            &quot;room_id&quot;: &quot;16&quot;, &quot;csrf_token&quot;: token,
+        })
+        check(r.status_code == 302 and &quot;class_id=16&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;),
+              &quot;yeni dərs əlavə olundu -&gt; 302&quot;)
+        row = scalar(&quot;&quot;&quot;
+            SELECT id, class_id, class_subject_id, teacher_id, room_id, day_of_week, period_no
+            FROM mekteb.timetable_entries
+            WHERE class_id=16 AND day_of_week=5 AND period_no=8
+        &quot;&quot;&quot;)
+        if row:
+            created_id = row[&quot;id&quot;]
+            check(row[&quot;class_subject_id&quot;] == 197 and row[&quot;teacher_id&quot;] == 42,
+                  &quot;əlavə olunan dərs 7D · Musiqi · müəllim 42-dir&quot;)
+            check(row[&quot;room_id&quot;] == 16, &quot;otaq 16-dır&quot;)
+        check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;] == 1132,
+              &quot;əlavədən sonra cədvəl sayı 1132-dir&quot;)
+
+        r = client.get(&quot;/timetable/&quot;, query_string={&quot;view&quot;: &quot;class&quot;, &quot;class_id&quot;: &quot;16&quot;, &quot;day&quot;: &quot;5&quot;})
+        p = pills(r.get_data(as_text=True))
+        check(p.get(&quot;Cədvəldə&quot;) == &quot;27&quot; and p.get(&quot;Boş&quot;) == &quot;13&quot; and p.get(&quot;Plan&quot;) == &quot;26&quot;,
+              &quot;7D göstəriciləri 26 plan / 27 cədvəl / 13 boş olur&quot;)
+
+        if created_id is not None:
+            # Konflikt: 7D-in Çərşənbə axşamı 6-cı saatı artıq Musiqi ilə doludur.
+            r = client.post(&quot;/timetable/new&quot;, data={
+                &quot;class_subject_id&quot;: &quot;197&quot;, &quot;day_of_week&quot;: &quot;2&quot;, &quot;period_no&quot;: &quot;6&quot;,
+                &quot;room_id&quot;: &quot;16&quot;, &quot;csrf_token&quot;: token,
+            })
+            check(r.status_code == 200 and &quot;artıq dərs var&quot; in r.get_data(as_text=True),
+                  &quot;konflikt trigger-i 23505 qaytarır və mesaj göstərilir&quot;)
+            check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;] == 1132,
+                  &quot;konflikt zamanı yeni sətir yazılmır&quot;)
+
+            # Redaktə: Cümə 8-dən Bazar ertəsi 3-ə
+            r = client.get(f&quot;/timetable/{created_id}/edit&quot;)
+            check(r.status_code == 200, &quot;dərsin redaktə formu 200&quot;)
+            token2 = token_from(r.get_data(as_text=True)) or token
+            r = client.post(f&quot;/timetable/{created_id}/edit&quot;, data={
+                &quot;class_subject_id&quot;: &quot;197&quot;, &quot;day_of_week&quot;: &quot;1&quot;, &quot;period_no&quot;: &quot;3&quot;,
+                &quot;room_id&quot;: &quot;16&quot;, &quot;csrf_token&quot;: token2,
+            })
+            check(r.status_code == 302, &quot;dərs redaktə olundu -&gt; 302&quot;)
+            row2 = scalar(&quot;SELECT day_of_week, period_no FROM mekteb.timetable_entries WHERE id=%s&quot;,
+                          (created_id,))
+            check(row2 and row2[&quot;day_of_week&quot;] == 1 and row2[&quot;period_no&quot;] == 3,
+                  &quot;redaktədən sonra dərs bazar ertəsi 3-cü saatdadır&quot;)
+            check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;] == 1132,
+                  &quot;redaktə yeni sətir yaratmır — say 1132-dir&quot;)
+
+            r = client.post(f&quot;/timetable/{created_id}/delete&quot;, data={&quot;csrf_token&quot;: token2})
+            check(r.status_code == 302, &quot;dərs silindi -&gt; 302&quot;)
+            check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries WHERE id=%s&quot;,
+                         (created_id,))[&quot;n&quot;] == 0, &quot;silinən dərs bazada yoxdur&quot;)
+            created_id = None
+            check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;] == 1131,
+                  &quot;silmədən sonra cədvəl yenə 1131 sətirdir&quot;)
+finally:
+    if created_id is not None:
+        scalar(&quot;DELETE FROM mekteb.timetable_entries WHERE id=%s&quot;, (created_id,))
+
+section(&quot;5. ROL İCAZƏLƏRİ&quot;)
+with app.test_client() as c:
+    r = c.get(&quot;/timetable/&quot;, follow_redirects=False)
+    check(r.status_code == 302 and &quot;/login&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;),
+          &quot;girişsiz /timetable/ -&gt; login 302&quot;)
+with app.test_client() as teacher:
+    r = teacher.get(&quot;/login&quot;)
+    t = token_from(r.get_data(as_text=True))
+    r = teacher.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;muellim01&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                      &quot;csrf_token&quot;: t})
+    check(r.status_code == 302, &quot;muellim01 login oldu&quot;)
+    r = teacher.get(&quot;/timetable/&quot;)
+    html = r.get_data(as_text=True)
+    check(r.status_code == 200 and &quot;Dərs cədvəli&quot; in html,
+          &quot;müəllim timetable.view ilə cədvəli görür&quot;)
+    check(&quot;+ Yeni dərs&quot; not in html, &quot;müəllim ‘Yeni dərs’ düyməsini görmür&quot;)
+    check(teacher.get(&quot;/timetable/new&quot;).status_code == 403,
+          &quot;müəllim timetable.edit olmadan /timetable/new -&gt; 403&quot;)
+    check(teacher.get(&quot;/students/new&quot;).status_code == 403,
+          &quot;müəllim students.edit olmadan /students/new -&gt; 403&quot;)
+    check(teacher.get(&quot;/students/1/edit&quot;).status_code == 403,
+          &quot;müəllim students.edit olmadan şagird redaktəsinə -&gt; 403&quot;)
+    check(teacher.get(&quot;/teachers/&quot;).status_code == 200, &quot;müəllim müəllimlər siyahısına baxa bilir&quot;)
+
+section(&quot;6. YEKUN VƏZİYYƏT&quot;)
+check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;)[&quot;n&quot;] == 1131,
+      &quot;yekun cədvəl sayı 1131-dir&quot;)
+check(scalar(&quot;SELECT count(*) AS n FROM mekteb.students&quot;)[&quot;n&quot;] == 1000,
+      &quot;şagird sayı 1000-dir (test məlumatı qalmayıb)&quot;)
+check(scalar(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries WHERE day_of_week=5 AND period_no=8 AND class_id=16&quot;)[&quot;n&quot;] == 0,
+      &quot;test xanası yenidən boşdur&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 04 tətbiqi və dərs cədvəli işləyir.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yoxla</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+wc -l scripts/yoxlama_04.py
+.venv/bin/python -m py_compile scripts/yoxlama_04.py
+.venv/bin/python scripts/yoxlama_04.py | tail -4</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l scripts/yoxlama_04.py</code> <b>312</b> göstərməlidir. Nəticə <code>YEKUN NƏTİCƏ: 76 PASS, 0 FAIL</code> olmalıdır. Sonda cədvəl sayı 1131 olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Validator “starting count 1131 deyil” deyirsə: əvvəlki testdən nə qaldığını yoxlayın; <code>timetable_entries</code> sayı 1131 olmalıdır.</li>
+    <li>Bir <code>[FAIL]</code> sətri varsa onun mətnini oxuyun; məsələn HTMX atributu tapılmırsa, şablonu yenidən kopyalayın.</li>
+    <li><code>finally</code> bloku test sətrini təmizləyir; yenə də baxmaq üçün <code>select count(*) from mekteb.timetable_entries;</code> → 1131.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.2</span><h3>tam_yukleme_yoxlama_04.sh faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu kiçik skript Dərs 04-ün tam giriş nöqtəsidir. <code>--qur</code> rejimi
+ paketləri <code>requirements.txt</code> üzrə yeniləyir, <code>uv pip check</code>
+ işlədir; <code>--yoxla</code> rejimi yalnız validatoru çağırır. Skript bazaya
+ toxunmur, fayl silmir. Sonda validatorun nəticəsini göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tam skript</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/tam_yukleme_yoxlama_04.sh
+nano scripts/tam_yukleme_yoxlama_04.sh</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_04.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 04 — tam tətbiq + dərs cədvəli: yükləmə və yoxlama.
+#
+#   bash scripts/tam_yukleme_yoxlama_04.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_04.sh --yoxla
+#
+# --qur: .venv-dəki paketləri requirements.txt üzrə yeniləyir, sonra yoxlayır.
+# --yoxla: heç nə dəyişmədən yalnız yoxlama işlədir.
+# Validator müvəqqəti bir dərs əlavə edib silir; sonda cəmi yenə 1131 olur.
+
+set -euo pipefail
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+
+usage() {
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;
+    echo &quot;  --qur    paketləri requirements.txt ilə yenilə, sonra yoxla&quot;
+    echo &quot;  --yoxla  yalnız Dərs 04 validatorunu işlət&quot;
+}
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then usage; exit 2; fi
+
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+if [[ ! -x .venv/bin/python ]]; then echo &quot;❌ .venv yoxdur. Əvvəlcə Dərs 01-i tamamlayın.&quot;; exit 1; fi
+
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    uv pip install --python .venv/bin/python --requirement requirements.txt
+    uv pip check --python .venv/bin/python
+fi
+
+if [[ ! -f scripts/yoxlama_04.py ]]; then echo &quot;❌ scripts/yoxlama_04.py yoxdur.&quot;; exit 1; fi
+if [[ ! -f .env ]]; then echo &quot;❌ .env yoxdur; Dərs 01-i yoxlayın.&quot;; exit 1; fi
+
+echo &quot;=== DƏRS 04 YOXLAMASI ===&quot;
+exec .venv/bin/python scripts/yoxlama_04.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yoxla</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+chmod +x scripts/tam_yukleme_yoxlama_04.sh
+bash -n scripts/tam_yukleme_yoxlama_04.sh
+wc -l scripts/tam_yukleme_yoxlama_04.sh
+bash scripts/tam_yukleme_yoxlama_04.sh --yoxla | tail -4</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>35</b>, <code>bash -n</code> xətasız olmalıdır. Sonda yenə <code>76 PASS, 0 FAIL</code>.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Permission denied</code>: <code>chmod +x scripts/tam_yukleme_yoxlama_04.sh</code>.</li>
+    <li>Skript tapılmırsa: adında <code>04</code> olduğunu yoxlayın: <code>tam_yukleme_yoxlama_04.sh</code>.</li>
+    <li><code>uv: command not found</code>: Dərs 01-dəki Homebrew quraşdırmasına baxın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 8 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Validator neçə route gözləyir?</li>
+      <li>7D üçün başlanğıcda hansı göstəricilər olmalıdır?</li>
+      <li>Validator hansı dörd əsas əməliyyatı yoxlayır?</li>
+      <li>Validatorun <code>finally</code> bloku nə üçündür?</li>
+      <li><code>--qur</code> ilə <code>--yoxla</code> fərqi nədir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>19.</li>
+        <li>Plan 26, Cədvəldə 26, Boş 14.</li>
+        <li>Dərs əlavə etmə, redaktə etmə, konflikt yoxlaması, silmə.</li>
+        <li>Test əməliyyatı yarımçıq qalsa belə müvəqqəti dərsi silmək üçün.</li>
+        <li><code>--qur</code> paketləri yeniləyib yoxlayır; <code>--yoxla</code> yalnız validatoru işlədir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m9">
+  <h2><span class="reqem">10</span> Mərhələ 9 — Canlı sınaq, commit və yekun qəbul</h2>
+  <p class="lead-sm">
+    Sonda tətbiqi bir dəfə canlı serverdə yoxlayırıq və bütün Dərs 04
+    fayllarını Git-ə commit edirik. Canlı sınaq üçün Flask-ın
+    <code>run</code> serverini 8000 portunda qaldırıb brauzerdə 7D sinfinin
+    cədvəlini açacağıq. Sonra serveri dayandırıb <code>git status</code>,
+    validator və commit yoxlamalarını edəcəyik.
+  </p>
+  <div class="callout note"><span class="label">Validator son testdən sonra məlumat təmiz qalır</span>
+    <p>Əvvəlki addımda 76 PASS aldınız. Bu, cədvəl sayının 1131 qaldığını
+    göstərir. Canlı testdə yeni dərs yaratmaq lazım deyil; hazır 1131
+    dərsin göstərilməsini görmək kifayətdir.</p></div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.1</span><h3>Flask serverini qaldır və 7D cədvəlini brauzerdə aç</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əmr Dərs 03-dəki kimi Flask serverini 8000 portunda qaldırır. Brauzerdə
+ <code>http://127.0.0.1:8000/timetable/</code> ünvanına gedin, giriş edin.
+ Sonra “Görünüş: Sinif üzrə”, “Sinif: 7D”, “Gün: Cümə” seçin — cədvəl
+ 5 sütun × 8 sətir olacaq, yuxarıda Plan 26, Cədvəldə 26, Boş 14 görünəcək.
+ Görünüşü “Müəllim üzrə” etdikdə müəllim seçimi ilə eyni grid gəlir.
+ Müəllim hesabı ilə girdikdə isə “Yeni dərs” düyməsi görünmür.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · serveri işə sal</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 8000 --no-reload</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Brauzer</b> · 7D cədvəli</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>http://127.0.0.1:8000/timetable/
+Görünüş: Sinif üzrə   |   Sinif: 7D   |   Gün: Cümə
+Plan 26   Cədvəldə 26   Boş 14
+Həftəlik 5 gün × 8 saat şəbəkəsi
+Admin: “+ Yeni dərs”, boş xanalarda +
+Müəllim: düymələr yoxdur</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> 7D cümə cədvəli açılmalıdır: <code>Plan 26</code>, <code>Cədvəldə 26</code>, <code>Boş 14</code>. Başlıqda “7D — həftəlik dərs cədvəli”, gün sütunlarında beş həftə günü olmalıdır. Admin kimi “+ Yeni dərs” düyməsi görünməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Address already in use</code> olsa: 8000 portunda köhnə server var; <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code>.</li>
+    <li>7D göstəriciləri fərqli olsa: <code>select count(*) from mekteb.timetable_entries where class_id=16;</code> ilə yoxlayın.</li>
+    <li>Səhifədə 500 olsa: terminaldaki <code>Traceback</code> sətrini oxuyun; çox vaxt bir şablon və ya endpoint adı səhvdir.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.2</span><h3>Serveri dayandır, dəyişiklikləri commit et</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Birinci terminalda <b>Ctrl+C</b> ilə serveri dayandırın. Sonra
+ <code>git status --short</code> yeni modulları, şablonları, validatoru və
+ dərsi göstərəcək. <code>git add .</code> hamısını səhnəyə qoyur;
+ <code>git diff --cached --stat</code> nəyin commit olunduğunu göstərir.
+ Mesaj: <code>Dərs 04: tam tətbiq və dərs cədvəli</code>. Sonda
+ <code>git status -sb</code> təmiz olmalıdır. <code>.env</code>,
+ <code>.venv</code> və <code>backups/</code> səhnədə olmamalıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · commit</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git add .
+git diff --cached --stat
+git status --short | grep -E &#x27;\.env|\.venv|backups/vm&#x27; || echo &#x27;OK: gizli fayllar səhnədə deyil&#x27;
+git commit -m &quot;Dərs 04: tam tətbiq və dərs cədvəli&quot;
+git log --oneline -3
+git status -sb</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Commit-dən sonra <code>git status -sb</code> yalnız <code>## main</code> göstərməlidir. Sonda <code>.env</code>, <code>.venv</code>, <code>backups/vm</code> səhnədə olmamalıdır. Commit mesajı “Dərs 04: tam tətbiq və dərs cədvəli” olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>nothing to commit</code> olsa: <code>git add .</code> işlədiyinizi yoxlayın.</li>
+    <li>.env səhnədə görünürsə: <code>git reset .env</code> edin və .gitignore sətirini yoxlayın.</li>
+    <li>Commit identiteti xətası olsa: <code>git config --global user.name</code> və <code>user.email</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.3</span><h3>Hər iki validatoru yenidən işlə</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Commit-dən sonra Dərs 04 və Dərs 03 validatorlarını bir dəfə də işlədirik.
+ Dərs 04-də 76 PASS, Dərs 03-də 80 PASS görünməlidir. Dərs 03 validatoru
+ bu dərsin əvvəlində uyğunlaşdırılan iki yoxlama ilə yeniləndi. Hər ikisinin
+ 0 FAIL verməsi tətbiqin həm keçmiş əsas funksiyalarının, həm də yeni modulların
+ birlikdə işlədiyini təsdiqləyir. Sonda <code>git status -sb</code> yenə təmiz
+ olmalıdır — validatorlar bazada daimi dəyişiklik qoymur.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yekun yoxlamalar</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_04.py | tail -4
+.venv/bin/python scripts/yoxlama_03.py | tail -4
+.venv/bin/python scripts/yoxlama_02.py | tail -4
+git status -sb</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Nəticələr: Dərs 04 → 76 PASS, Dərs 03 → 80 PASS, Dərs 02 → 78 PASS. Hamısı 0 FAIL. Sonda <code>git status -sb</code> → <code>## main</code>. Bu dərs tam qəbul olunub.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Dərs 03 validatorunda FAIL olsa: onun iki yenilənmiş yoxlamasının <code>yoxlama_03.py</code> faylında olduğunu yoxlayın.</li>
+    <li>Dərs 02: 78 PASS deyilsə: baza vəziyyəti dəyişib — 200_checks.sql nəticəsini yoxlayın.</li>
+    <li>Git status təmiz deyilsə: validatorun test zamanı qoyduğu müvəqqəti sətirlər silinibmi? <code>select count(*) from mekteb.timetable_entries;</code> → 1131.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 9 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Serveri hansı əmrlə qaldırırıq?</li>
+      <li>7D cümə cədvəlində hansı göstəricilər olmalıdır?</li>
+      <li>Commit-dən sonra hansı üç validator 0 FAIL verməlidir?</li>
+      <li>Commit mesajı nədir?</li>
+      <li>Nə üçün canlı testdən sonra <code>git status -sb</code> yoxlanılır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 8000 --no-reload</code>.</li>
+        <li>Plan 26, Cədvəldə 26, Boş 14.</li>
+        <li>Dərs 04 — 76 PASS, Dərs 03 — 80 PASS, Dərs 02 — 78 PASS.</li>
+        <li><code>Dərs 04: tam tətbiq və dərs cədvəli</code>.</li>
+        <li>Təmiz iş ağacını təsdiqləmək və heç bir izlənməmiş faylın qalmadığını görmək üçün.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="yekun">
+  <h2><span class="reqem">11</span> Yekun suallar və qəbul</h2>
+  <p class="lead-sm">
+    Dərs 04-ün sonunda tətbiq tam olmalıdır: şagird CRUD-u, müəllimlər,
+    siniflər və HTMX ilə işləyən 5×8 həftəlik dərs cədvəli. Aşağıdakı
+    cədvəli yoxlayın; hamısı uyğundursa, növbəti mərhələyə keçə bilərik.
+  </p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Yoxlama</th><th>Nə görünməlidir?</th></tr></thead>
+    <tbody>
+      <tr><td>Route-lar</td><td>19 route; 13-ü bu dərsdə əlavə olunub</td></tr>
+      <tr><td>Şagird</td><td>detal, yeni, redaktə, deaktiv işləyir; 1000 şagird</td></tr>
+      <tr><td>Müəllim/sinif</td><td>64 müəllim, 40 sinif; 7D detallı səhifə</td></tr>
+      <tr><td>Dərs cədvəli</td><td>7D: Plan 26, Cədvəldə 26, Boş 14; 1131 yazı</td></tr>
+      <tr><td>HTMX</td><td>hx-get, hx-target, hx-swap, hx-trigger, hx-indicator, hx-sync; /timetable/grid qismən HTML</td></tr>
+      <tr><td>CRUD</td><td>əlavə 1132 → redaktə 1132 → silmə 1131</td></tr>
+      <tr><td>Konflikt</td><td>7D Çərşənbə axşamı 6: “artıq dərs var”; 1131 qalır</td></tr>
+      <tr><td>İcazə</td><td>admin edit edir; müəllim yalnız görür (403)</td></tr>
+      <tr><td>Validator</td><td><code>yoxlama_04.py</code> → <b>76 PASS, 0 FAIL</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Qısa yoxlama əmrləri</h3>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 04 qəbulu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_04.sh --yoxla | tail -4
+.venv/bin/python scripts/yoxlama_03.py | tail -4
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c "SELECT count(*) FROM mekteb.timetable_entries;"</code></pre>
+  </div>
+  <p>Nəticələr: <b>76 PASS</b>, <b>80 PASS</b>, <b>1131</b>. Hər üçü birlikdə təsdiqlənirsə, Dərs 04 qəbul olunub.</p>
+
+  <div class="callout decision">
+    <span class="label">Dərs 04-dən sonra tətbiqdə nə var?</span>
+    <ol>
+      <li>Giriş/çıxış, CSRF, sessiya, rol icazələri.</li>
+      <li>1000 şagirdin tam siyahısı, axtarış, filtr, səhifələmə; şagird detalı, yaratma, redaktə, deaktiv.</li>
+      <li>64 müəllim və 40 sinfin siyahı/detal səhifələri.</li>
+      <li>Həftəlik 5×8 dərs cədvəli; sinif/müəllim/gün filtri; HTMX ilə qismən yeniləmə.</li>
+      <li>Dərs əlavə etmə, redaktə, silmə; üç növ konflikt trigger-i.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Dərs 04-də nə yoxdur?</span>
+    <ul>
+      <li>Production server: hələ <code>flask run</code> istifadə edirik — Dərs 06–07-də Gunicorn/Nginx gələcək.</li>
+      <li>GitHub PR workflow: Dərs 05-də öyrənəcəyik.</li>
+      <li>Şifrənin dəyişdirilməsi, istifadəçi idarəsi və audit ekranı bu dərsdə yoxdur.</li>
+    </ul>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Tez-tez rast gəlinən xətalar</span>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Simptom</th><th>Nə etməli?</th></tr></thead>
+      <tbody>
+        <tr><td><code>BuildError</code></td><td>Endpoint adı səhvdir və ya blueprint qeydiyyatda deyil.</td></tr>
+        <tr><td><code>TemplateNotFound</code></td><td>Şablonun yeri: <code>app/templates/timetable/…</code>.</td></tr>
+        <tr><td><code>permission denied</code> / 403</td><td>Müəllimlə redaktə etməyə çalışırsınız; admin ilə girin.</td></tr>
+        <tr><td><code>UniqueViolation</code></td><td>Bu gözləniləndir: sinif/müəllim/otaq konflikti. Mesajı oxuyun.</td></tr>
+        <tr><td>Validator 1131 gözləyir, 1132 görür</td><td>Test dərsi bazada qalıb; cədvəli yoxlayıb silin və validatoru yenidən işlədin.</td></tr>
+        <tr><td><code>Address already in use</code></td><td>8000 portunda köhnə Flask işləyir; <code>lsof</code> ilə tapıb dayandırın.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+<div class="tests">
+  <h3>Yekun — 5 böyük sual</h3>
+  <ol>
+    <li>Nə üçün bu dərsdə əvvəl 03-də təxirə salınmış modulları tamamlayırıq?</li>
+    <li>5×8 cədvəl məlumatı necə bir sözlük şəbəkəsinə çevrilir?</li>
+    <li>HTMX adi filtri necə sürətləndirir?</li>
+    <li>Konflikt qaydası harada yoxlanılır və <code>UniqueViolation</code> necə göstərilir?</li>
+    <li>Müəllim niyə cədvəli görür, amma redaktə edə bilmir?</li>
+  </ol>
+  <details><summary>Cavabları göstər</summary><ol>
+    <li>Çünki cədvəl modulu şagird detalı, müəllim və sinif siyahılarına link verir; onlar olmadan modul tam işləməz.</li>
+    <li><code>_schedule_context()</code> sorğu nəticələrini <code>grid[gün][saat] = entry</code> şəklində <code>schedule_context</code> sözlüyünə yığır, şablon onu cədvəl kimi çəkir.</li>
+    <li>Filtr forması HTMX ilə <code>/timetable/grid</code>-dən yalnız <code>#schedule</code> qismini alıb <code>outerHTML</code> ilə əvəz edir; tam səhifə yenidən yüklənmir.</li>
+    <li>PostgreSQL trigger-i <code>23505</code> xətası verir; Python onu <code>UniqueViolation</code> kimi tutur və <code>exc.diag.message_primary</code>-i göstərir.</li>
+    <li>Müəllim rolunda yalnız <code>timetable.view</code> var; <code>timetable.edit</code> olmadığı üçün <code>permission_required</code> 403 qaytarır və şablon düymələri göstərmir.</li>
+  </ol></details>
+</div>
+
+</section>
+
+<section class="section" id="sozluk">
+  <h2><span class="reqem">12</span> Sözlük — Dərs 04-ün yeni anlayışları</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Termin</th><th>Sadə izah</th></tr></thead>
+    <tbody>
+      <tr><td><b>CRUD</b></td><td>Create, Read, Update, Delete — yaratma, oxuma, yeniləmə, silmə.</td></tr>
+      <tr><td><b>soft delete</b></td><td>Sətri silmədən statusunu “passiv” etmək; biz şagirdi <code>inactive</code> edirik.</td></tr>
+      <tr><td><b>PRG</b></td><td>Post-Redirect-Get: POST-dan sonra GET-ə yönləndirmə; formanın təkrar göndərilməsinin qarşısını alır.</td></tr>
+      <tr><td><b>form doğrulaması</b></td><td>Göndərilən məlumatın boş, yanlış və ya ola bilməyəcək dəyər olub-olmadığını yoxlamaq.</td></tr>
+      <tr><td><b>HTMX</b></td><td>HTML atributları ilə serverdən kiçik HTML parçası alıb səhifənin bir hissəsini yeniləyən kitabxana.</td></tr>
+      <tr><td><b>AJAX</b></td><td>Səhifəni yenidən yükləmədən serverlə fonda məlumat mübadiləsi.</td></tr>
+      <tr><td><b>hx-get</b></td><td>HTMX-in GET sorğusu göndərməsini istəyən atribut.</td></tr>
+      <tr><td><b>hx-target</b></td><td>Sorğunun cavabının hansı elementə tətbiq olunacağı: <code>#schedule</code>.</td></tr>
+      <tr><td><b>hx-swap</b></td><td>Cavabı necə yerləşdirmək: <code>outerHTML</code> bütöv elementi əvəz edir.</td></tr>
+      <tr><td><b>hx-trigger</b></td><td>Sorğunun nə vaxt göndəriləcəyi: <code>change</code>, <code>submit</code>.</td></tr>
+      <tr><td><b>hx-indicator</b></td><td>Sorğu gedən vaxt göstərilən yüklənmə indikatoru.</td></tr>
+      <tr><td><b>hx-sync</b></td><td>Eyni elementdən gələn sorğuların necə sinxronlaşdırılacağı: <code>this:replace</code> əvvəlkini əvəz edir.</td></tr>
+      <tr><td><b>partial HTML</b></td><td>Tam səhifə deyil, yalnız bir hissənin HTML-i — məsələn, <code>_grid.html</code>.</td></tr>
+      <tr><td><b>noscript</b></td><td>JavaScript söndürülmüş brauzerlərə göstərilən mətn.</td></tr>
+      <tr><td><b>JOIN</b></td><td>İki cədvəlin ortaq sütunla birləşdirilməsi.</td></tr>
+      <tr><td><b>LEFT JOIN</b></td><td>Soldakı bütün sətirləri saxlayan birləşmə; sağda uyğunluq yoxsa NULL.</td></tr>
+      <tr><td><b>GROUP BY</b></td><td>Sətirləri bir və ya bir neçə sütuna görə qruplaşdırma.</td></tr>
+      <tr><td><b>FILTER (WHERE ...)</b></td><td>Say/aqreqasiya yalnız şərti ödəyən sətirlər üzərində hesablanır.</td></tr>
+      <tr><td><b>COALESCE</b></td><td>NULL olduqda verilən əvəzedici dəyəri qaytarır.</td></tr>
+      <tr><td><b>academic_year_id</b></td><td>Cədvəlin hansı tədris ilinə aid olduğunu bildirən FK.</td></tr>
+      <tr><td><b>class_subject</b></td><td>Sinif–fənn–müəllim təyinatı və həftəlik saat sayı.</td></tr>
+      <tr><td><b>trigger</b></td><td>Cədvəldə INSERT/UPDATE/DELETE hadisəsində avtomatik işə düşən funksiya.</td></tr>
+      <tr><td><b>konflikt trigger-i</b></td><td>Eyni sinif/müəllim/otaq üçün eyni gün-saatda ikinci dərsi əngəlləyən trigger.</td></tr>
+      <tr><td><b>UniqueViolation</b></td><td>PostgreSQL-in unikallıq qaydası pozulduqda verdiyi xətanın Python adı.</td></tr>
+      <tr><td><b>ERRCODE 23505</b></td><td>PostgreSQL-də unikallıq pozuntusunun rəqəmli kodu.</td></tr>
+      <tr><td><b><code>exc.diag.message_primary</code></b></td><td>PostgreSQL xətasının əsas mesajı: “Sinif 16 gün 2 saat 6 üçün artıq dərs var”.</td></tr>
+      <tr><td><b>DB constraint</b></td><td>Verilənlər bazasının özünün qoyduğu qayda (PK, FK, UNIQUE, CHECK).</td></tr>
+      <tr><td><b>grid</b></td><td>Burada: <code>grid[gün][saat]</code> sözlüyü; hər xanada dərs və ya <code>None</code>.</td></tr>
+      <tr><td><b>planned / actual / free_slots</b></td><td>Plan (həftəlik saat cəmi) / Cədvəldə (yazılar sayı) / Boş (40−actual).</td></tr>
+      <tr><td><b>view=class / teacher</b></td><td>Cədvəlin sinif üzrə, yoxsa müəllim üzrə göstərilməsini seçən filtr.</td></tr>
+      <tr><td><b>mode</b></td><td>Eyni formanın “new” və ya “edit” vəzifəsini seçən dəyişən.</td></tr>
+      <tr><td><b>room_id</b></td><td>Dərsin keçiriləcəyi otaq; boş (NULL) ola bilər.</td></tr>
+      <tr><td><b>RETURNING</b></td><td>INSERT/UPDATE/DELETE-in nəticəsini həmin sorğuda qaytaran SQL əlavəsi.</td></tr>
+      <tr><td><b>permission</b></td><td>Rola verilən hüquq kodu: <code>timetable.view</code>, <code>timetable.edit</code>.</td></tr>
+      <tr><td><b>403 Forbidden</b></td><td>İstifadəçi tanınır, amma bu əməliyyata icazəsi yoxdur.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer class="footer">
+  <p><b>Dərs 04 — Tətbiqin tamamlanması və dərs cədvəli (HTMX).</b>
+     Məktəb ERP · Mac-first kurs · 25 dekabr 2026.</p>
+  <p>10 mərhələ · 50 sual · 76 avtomatik yoxlama.
+     <a href="index.html">Dərslər cədvəli</a> ·
+     <a href="ders_03.html">Dərs 03</a> · <a href="ders_02.html">Dərs 02</a>.</p>
+  <p class="footnote">Növbəti dərs: <b>Dərs 05 — Git və GitHub.</b></p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>
