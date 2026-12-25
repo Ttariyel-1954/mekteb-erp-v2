@@ -24,3 +24,6 @@ backups/*
 
 # Müvəqqəti
 *.tmp
+
+# Git kursu — əsas layihə Git tarixçəsinə girmir
+Git_kursu/
