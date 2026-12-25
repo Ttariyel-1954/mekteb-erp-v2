@@ -39,3 +39,4 @@ fi
 
 echo "=== DƏRS 03 YOXLAMASI ==="
 exec .venv/bin/python scripts/yoxlama_03.py
+
