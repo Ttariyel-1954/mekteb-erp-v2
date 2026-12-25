@@ -1748,7 +1748,7 @@ def create_app(test_config=None):
 .venv/bin/python -m py_compile app/__init__.py
 .venv/bin/python -c &quot;from app import create_app; a=create_app(); print(&#x27;ROUTE SAYI&#x27;, len(list(a.url_map.iter_rules()))); print(&#x27;DB&#x27;, a.config[&#x27;DB_NAME&#x27;])&quot;</code></pre>
 </div>
-<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir. İkinci əmr <code>ROUTE SAYI 7</code> kimi (static daxil) və <code>DB mekteb_erp</code> göstərməlidir. Bu, tətbiqin ilk dəfə uğurla yarandığı andır.</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir. İkinci əmr <code>ROUTE SAYI 6</code> kimi (5 tətbiq route-u + <code>static</code>) və <code>DB mekteb_erp</code> göstərməlidir. Bu, tətbiqin ilk dəfə uğurla yarandığı andır.</div>
 </div>
 
 <details class="danger failhelp">
@@ -1758,7 +1758,7 @@ def create_app(test_config=None):
     <li><code>ImportError: cannot import name ...</code> olsa: əvvəlki modulların adlarını və faylların mövcudluğunu yoxlayın.</li>
     <li><code>KeyError: DB_NAME</code> olsa: <code>.env</code>-də <code>DB_NAME=mekteb_erp</code> olduğunu yoxlayın.</li>
     <li><code>connection refused</code> olsa: PostgreSQL işləmir; <code>brew services start postgresql@18</code>.</li>
-    <li><code>ROUTE SAYI</code> 7 deyilsə: <code>app.url_map</code> çıxışına baxıb hansı blueprint-in qeydiyyatdan keçmədiyini tapın.</li>
+    <li><code>ROUTE SAYI</code> 6 deyilsə: <code>app.url_map</code> çıxışına baxıb hansı blueprint-in qeydiyyatdan keçmədiyini tapın.</li>
   </ul>
 </details>
 
