@@ -96,3 +96,4 @@ def create_app(test_config=None):
         return render_template("errors/500.html"), 500
 
     return app
+
