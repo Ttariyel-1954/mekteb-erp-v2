@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404 — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="alert alert-warning">
+  <h1 class="h4">Səhifə tapılmadı (404)</h1>
+  <p class="mb-0">Axtardığınız səhifə və ya qeyd mövcud deyil.</p>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Panelə qayıt</a>
+{% endblock %}

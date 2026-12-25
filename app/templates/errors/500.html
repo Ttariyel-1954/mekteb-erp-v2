@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="alert alert-danger">
+  <h1 class="h4">Sistem xətası (500)</h1>
+  <p class="mb-0">Gözlənilməz xəta baş verdi. Müəllimə müraciət edin.</p>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Panelə qayıt</a>
+{% endblock %}

@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 03 — Flask tətbiqinin əsası | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Mac-first Dərs 03: Flask app factory, PostgreSQL hovuzu, CSRF, sessiya, login, rol icazələri, dashboard və şagird siyahısı. Hər addım sadə izah, kod və yoxlama.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js"></script>
+</head>
+<body id="top">
+
+<div id="progress"></div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href="index.html">
+    <span class="logo">ME</span>
+    <span><b>Məktəb ERP</b><span>Dərs 03 · Flask əsası</span></span>
+  </a>
+  <span class="status">Şagird versiyası</span>
+
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris"><span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar"><span class="n">Q</span> Qaydalar və yeni sözlər</a>
+    <a href="#m0"><span class="n">01</span> Mərhələ 0 — Tətbiq xəritəsi</a>
+    <a href="#m1"><span class="n">02</span> Mərhələ 1 — DB hovuzu</a>
+    <a href="#m2"><span class="n">03</span> Mərhələ 2 — Dekoratorlar</a>
+    <a href="#m3"><span class="n">04</span> Mərhələ 3 — Giriş və çıxış</a>
+    <a href="#m4"><span class="n">05</span> Mərhələ 4 — Dashboard və /health</a>
+    <a href="#m5"><span class="n">06</span> Mərhələ 5 — Şagird siyahısı</a>
+    <a href="#m6"><span class="n">07</span> Mərhələ 6 — Şablonlar</a>
+    <a href="#m7"><span class="n">08</span> Mərhələ 7 — App factory</a>
+    <a href="#m8"><span class="n">09</span> Mərhələ 8 — İşə salma</a>
+    <a href="#m9"><span class="n">10</span> Mərhələ 9 — Validator və commit</a>
+    <a href="#yekun"><span class="n">11</span> Yekun suallar</a>
+    <a href="#sozluk"><span class="n">12</span> Sözlük</a>
+  </nav>
+
+  <div class="komek">
+    <b>Qayda:</b> hər addımda <b>nə edirik → dəqiq kod → nə görməliyik</b>.
+    Kod blokunun etiketi <b>Mac terminalı</b> və ya <b>Fayl</b> olduğunu göstərir.
+  </div>
+
+  <div class="diger">
+    <div class="sinif">Kurs</div>
+    <nav>
+      <a href="index.html"><span class="n">⌂</span> Dərslər cədvəli</a>
+      <a href="ders_01.html"><span class="n">01</span> Mac mühiti və layihə əsası</a>
+      <a href="ders_02.html"><span class="n">02</span> VM-dən baza köçürməsi</a>
+      <a href="ders_03.html"><span class="n">●</span> Dərs 03 — Flask əsası</a>
+    </nav>
+  </div>
+</aside>
+
+<main class="main">
+<div class="wrap">
+
+<header class="hero">
+  <div class="crumb"><a href="index.html">Dərslər</a> / Dərs 03 / <b>Flask əsası</b></div>
+  <div class="badge">Dərs 03 · Flask əsası · Mac-first</div>
+  <h1>Flask: <em>ilk işlək tətbiq</em></h1>
+  <p class="lead">
+    Dərs 01-də Mac mühiti, Dərs 02-də baza hazırlandı. İndi
+    <code>~/mekteb-erp/app</code> altında Flask tətbiqinin əsasını qururuq:
+    app factory, PostgreSQL bağlantı hovuzu, sessiya və CSRF, giriş/çıxış,
+    rol icazələri, dashboard və şagird siyahısı. Sonda
+    <b>80 PASS, 0 FAIL</b> görəcəyik.
+  </p>
+  <div class="meta">
+    <span><b>10</b> mərhələ</span>
+    <span><b>50</b> sual</span>
+    <span><b>6</b> route</span>
+    <span><b>18</b> app faylı</span>
+    <span><b>80</b> PASS</span>
+    <span><b>0</b> FAIL</span>
+  </div>
+</header>
+
+<section class="section" id="giris">
+  <h2><span class="reqem">00</span> Bu dərs nədir?</h2>
+  <p class="lead-sm">
+    Əvvəlki dərslərdə baza məlumatı Mac-a köçdü, amma onu göstərən veb
+    səhifə hələ yox idi. Bu dərsdə həmin boşluğu doldururuq: brauzerdən
+    gələn sorğunu qarşılayan, bazadan məlumat oxuyan və HTML səhifə
+    qaytaran Flask tətbiqinin əsasını yazırıq.
+    Bu, <b>Dərs 03-ün birinci hissəsidir</b>; dərsin davamı Dərs 03B-dir.
+  </p>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+      <span class="pill">Nə qururuq?</span>
+      <h3>6 route</h3>
+      <p>
+        <code>/login</code> (GET/POST), <code>/logout</code> (POST),
+        <code>/</code>, <code>/health</code>, <code>/students/</code> və
+        statik fayllar. Girişsiz istifadəçi login səhifəsinə yönləndirilir.
+      </p>
+    </div>
+    <div class="card amber">
+      <span class="pill">Yeni anlayışlar</span>
+      <h3>route, blueprint, factory…</h3>
+      <p>
+        Flask, route, endpoint, view function, Blueprint, app factory,
+        request, response, context, <code>g</code>, session, cookie, CSRF,
+        flash, Jinja2, template inheritance, connection pool, SQL injection.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill">Dərsin sonu</span>
+      <h3>80 PASS</h3>
+      <p>
+        <code>yoxlama_03.py</code> 80 yoxlama verəcək: fayllar, app factory,
+        DB hovuzu, CSRF, login, dashboard, filtr, səhifələmə və rol icazəsi.
+        Hamısı 0 FAIL olmalıdır.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <span class="label">Bu dərsin yeri</span>
+    <ol>
+      <li><b>Dərs 01:</b> Mac mühiti, <code>.venv</code>, <code>.env</code>, Git.</li>
+      <li><b>Dərs 02:</b> VM-dən gələn <code>mekteb_erp</code> bazası Mac-da bərpa olunub.</li>
+      <li><b>Dərs 03 (bu dərs):</b> Flask tətbiqinin əsası — giriş, dashboard, şagird siyahısı.</li>
+      <li><b>Dərs 03B (sonra):</b> şagirdin detal/yaratma/redaktəsi, müəllimlər, siniflər, cədvəl.</li>
+      <li><b>Sonrakı mərhələlər:</b> Dərs 04 — dərs cədvəli modulu, Dərs 05 — Git/GitHub, Dərs 06 — Mac-də istehsal sınağı, Dərs 07 — VM-ə deploy.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Bu dərsdə HƏLƏ yoxdur</span>
+    <ul>
+      <li>Yeni şagird yaratmaq / redaktə etmək / detala baxmaq (Dərs 03B).</li>
+      <li>Müəllim, sinif və dərs cədvəli modulları (Dərs 03B).</li>
+      <li>Gunicorn və ya production deploy — bu Dərs 06–07-dədir.</li>
+      <li>«Yeni şagird» düyməsi və siyahıdakı «Bax» linki — onlar da 03B-də gəlir.</li>
+    </ul>
+    <p class="mb-0">
+      Ona görə naviqasiyada hələ yalnız <b>Şagirdlər</b> linki var.
+      Qalan modullar gələndə bu menyu genişlənəcək.
+    </p>
+  </div>
+
+  <h3>Bir sorğu necə gedir? — beş addımda</h3>
+  <p>
+    Veb tətbiq brauzer ilə server arasında qısa dialoq aparır.
+    Brauzer <b>sorğu</b> (request) göndərir, Flask onu <b>route</b>-a bağlayır,
+    <b>view function</b> işləyir, bazaya sorğu edilir, nəticə <b>Jinja
+    şablonu</b> ilə HTML-ə çevrilir və <b>cavab</b> (response) kimi geri
+    qayıdır.
+  </p>
+  <div class="codeblock">
+    <div class="codehead"><span class="label">Bir GET sorğusunun yolu</span></div>
+<pre><code>Brauzer
+   │  GET /students/?q=Məmməd
+   ▼
+Flask route: students.list_students
+   │  permission_required("students.view")
+   ▼
+SQL (parametrli) → mekteb.students → 50 sətir
+   │  Jinja: students/list.html
+   ▼
+HTML cavabı (200 OK) → Brauzer</code></pre>
+  </div>
+
+  <h3>Ən vacib 7 anlayış — bir cümlə ilə</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Söz</th><th>Bir cümlə ilə</th></tr></thead>
+      <tbody>
+        <tr><td><b>Flask</b></td><td>Python ilə veb tətbiqi yazmağa imkan verən yüngül kitabxana.</td></tr>
+        <tr><td><b>route</b></td><td>URL-in hansı Python funksiyasına aparacağını təyin edən qayda: <code>/students/</code>.</td></tr>
+        <tr><td><b>view function</b></td><td>Route işə düşəndə çağırılan Python funksiyası.</td></tr>
+        <tr><td><b>Blueprint</b></td><td>Bir modulun route-larını qruplaşdıran kiçik “alt-tətbiq”: <code>students_bp</code>.</td></tr>
+        <tr><td><b>app factory</b></td><td>Tətbiqi yaradan funksiya: <code>create_app()</code>; test üçün ayrıca konfiqurasiya verməyə imkan verir.</td></tr>
+        <tr><td><b>session</b></td><td>Brauzerin yaddaşında saxlanılan, imzalanmış qısa məlumat: “bu istifadəçi kimdir?”.</td></tr>
+        <tr><td><b>CSRF</b></td><td>Formanı yalnız bizim səhifəmizdən gələn istifadəçinin göndərdiyini təsdiqləyən gizli token.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Bu dərsdə dərinləşəcək mövzular</span>
+    <p>
+      Bütün yeni sözlərin izahı ən sonundakı <a href="#sozluk">Sözlük</a>
+      bölməsində də var. Ancaq daha yaxşısı odur ki, hər sözü ilk istifadə
+      olunduğu addımda oxuyub dərhal mənasını başa düşsünüz.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2><span class="reqem">Q</span> Qaydalar və iş üsulu</h2>
+  <p class="lead-sm">
+    Bu dərsin bütün əmrləri Mac-dakı <code>~/mekteb-erp</code>
+    qovluğundan işlədilir. Bunu yoxlamaq üçün hər dəfə <code>pwd</code>
+    yazmaq lazım deyil: aşağıdakı blokların çoxu <code>cd ~/mekteb-erp</code>
+    sətri ilə başlayır.
+  </p>
+
+  <div class="callout decision">
+    <span class="label">Üç qayda</span>
+    <ol>
+      <li><b>Bir əmr → bir yoxlama → sonra növbəti.</b> Nəticəni görmədən davam etməyin.</li>
+      <li><b>Python-u .venv ilə işlədin:</b> <code>.venv/bin/python</code> və ya <code>.venv/bin/python -m flask</code>. Sistem <code>python3</code>-ünə güvənməyin.</li>
+      <li><b>Bazaya yazmırıq.</b> Bu dərsin bütün SQL sorğuları oxuyucudur. DB-də <code>INSERT/UPDATE/DELETE</code> yoxdur.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Diqqət et</span>
+    <ul>
+      <li><code>.env</code> faylını Git-ə verməyin, içindəki parolu ekrana çıxarmayın.</li>
+      <li>Flask-ın <code>run</code> serveri yalnız öyrənmə üçündür; productionda sonra Gunicorn işlədəcəyik.</li>
+      <li>Yeni fayl yaradanda əvvəl <code>: &gt; app/fayl.py</code> ilə boşaldın, sonra <code>nano</code> ilə açıb tam kodu yapışdırın.</li>
+      <li>Hər addımın sonundakı <b>“Nəticə belə deyilsə”</b> blokunu yalnız xəta olanda açın.</li>
+      <li>Bütün 10 mərhələ bitdikdən sonra <code>scripts/yoxlama_03.py</code> 80 PASS verməlidir.</li>
+    </ul>
+  </div>
+
+  <div class="callout note">
+    <span class="label">Fayl sahibi olmaq: “niyə .venv?”</span>
+    <p>
+      Flask paketinin adı <code>flask</code> kimi balaca yazılır, amma
+      layihədəki qovluğun adı <code>app</code>-dır. Ona görə
+      <code>from app import create_app</code> deyəndə Python
+      <code>~/mekteb-erp/app/__init__.py</code> faylını axtarır.
+      Bu fayl hələ yoxdursa, <code>ModuleNotFoundError</code> alacaqsınız.
+      Səbəbi sadədir: sonuncu addım app factory-ni yazana qədər tətbiq
+      tam işə düşməyəcək.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="m0">
+  <h2><span class="reqem">01</span> Mərhələ 0 — Tətbiq xəritəsi və başlanğıc</h2>
+  <p class="lead-sm">
+    Kod yazmazdan əvvəl gəlin təsvir edək: hansı fayllar nə iş görəcək və
+    hansı route-lar olacaq? Bu xəritə bizə hər faylı nə üçün yaratdığımızı
+    xatırladacaq. Sonda Dərs 02-nin bazasının hələ yerində olduğunu yoxlayırıq.
+  </p>
+  <div class="callout note">
+    <span class="label">Yüklənmə yoxlaması — yeni paket tələb olunmur</span>
+    <p>Flask, psycopg və python-dotenv artıq Dərs 01-in <code>.venv</code>-indədir.
+    Bu mərhələ yalnız vəziyyəti yoxlayır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.1</span><h3>Dərs 02-nin bazası yerindədir?</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>yoxlama_02.py</code> bərpanın hələ
+  də sağlam olduğunu yoxlayır; <code>tail -4</code> nəticənin son sətirini göstərir.
+  İkinci əmr isə birbaşa bazadan şagird sayını çəkir. <code>-At</code> səliqəli
+  sətir, <code>-c</code> isə SQL sorğusu verir. Bu iki yoxlama bizim tətbiqimizin
+  üzərində işləyəcəyi mühiti təsdiqləyir.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 02 hazırdır?</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_02.sh --yoxla | tail -4
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At -c "SELECT count(*) FROM mekteb.students;"</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>YEKUN NƏTİCƏ: 78 PASS, 0 FAIL</code> və
+  son sətirdə <code>1000</code> görünməlidir. Başqa nəticə varsa, Dərs 02-nin
+  düzəldilməsi lazımdır — indi davam etməyin.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>No such file or directory</code> olsa: <code>cd ~/mekteb-erp</code> yazın; Dərs 02 tamamlanmayıbsa əvvəlcə ona qayıdın.</li>
+    <li><code>database "mekteb_erp" does not exist</code> olsa: Dərs 02-nin 5.2-ni icra edin.</li>
+    <li><code>connection refused</code> olsa: <code>pg_isready</code>; işləmirsə <code>brew services start postgresql@18</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.2</span><h3>Fayl xəritəsini yoxla: app qovluğu</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> <code>ls -la app</code> qovluğun
+  içində nə olduğunu göstərir. Bu dərsdə <code>app/__init__.py</code>,
+  <code>app/db.py</code>, <code>app/decorators.py</code>, <code>app/auth.py</code>,
+  <code>app/main.py</code> və <code>app/students.py</code> fayllarını yaradacağıq.
+  <code>app/templates</code> HTML şablonları, <code>app/static</code> isə CSS və
+  JS faylları üçündür. Hələ bu fayllar yoxdur — indi yaradacağıq.</p>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · app qovluğu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+ls -la app
+ls -la app/templates app/static</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> <code>app</code> qovluğu mövcuddur,
+  <code>app/templates</code>, <code>app/static</code> və <code>static/vendor</code>
+  alt-qovluqları var. Hələ .py faylları görünmür; bu normaldır — onları
+  növbəti mərhələlərdə yaradacağıq.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>app/templates</code> yoxdursa: <code>mkdir -p app/templates/students app/templates/errors app/static/vendor</code>.</li>
+    <li><code>cd: no such file</code> olsa: Dərs 01-in layihə qovluğunu yoxlayın.</li>
+    <li><code>.gitkeep</code> faylları görünürsə, narahat olmayın — onlar boş qovluqları Git-də saxlamaq üçündür.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">0.3</span><h3>Yekun fayl ağacı: nə nə üçündür?</h3></div>
+  <p class="purpose"><b>Kodun məqsədi:</b> Bu kod bloku əmr deyil, xəritədir:
+  sual vermək üçün oxuyun. <code>app/</code> paketi tətbiqin beyni,
+  <code>scripts/</code> yoxlamalar, <code>templates/</code> görünən səhifələr,
+  <code>static/</code> isə dizayn fayllarıdır. <code>.env</code> məxfi ayarları,
+  <code>.venv</code> isə paketləri saxlayır. Bu ağacı yadda saxlasanız,
+  “bu faylı hara qoyum?” sualına cavab tapacaqsınız.</p>
+  <div class="codeblock">
+    <div class="codehead"><span class="label">Dərs 03 faylları — xəritə</span></div>
+<pre><code>app/
+├── __init__.py         app factory, CSRF, g.user, xəta səhifələri
+├── db.py               PostgreSQL hovuzu: query() / execute()
+├── decorators.py       login_required, permission_required
+├── auth.py             /login, /logout
+├── main.py             /, /health
+├── students.py         /students/ — siyahı, axtarış, filtr, səhifələmə
+├── templates/
+│   ├── base.html       navbar, flash mesajları, ümumi quruluş
+│   ├── login.html      giriş formu
+│   ├── dashboard.html  sayğaclar və yaxınlaşan imtahanlar
+│   ├── students/list.html  filtr formu və nəticə cədvəli
+│   └── errors/         400, 403, 404, 500
+└── static/
+    ├── app.css
+    └── vendor/         bootstrap.min.css, bootstrap.bundle.min.js, htmx.min.js
+scripts/
+├── yoxlama_03.py       bu dərsin 80 yoxlaması
+└── tam_yukleme_yoxlama_03.sh
+</code></pre>
+  </div>
+  <div class="verify"><b>Yoxlama:</b> Bu addımda əmr yoxdur. Növbəti mərhələdə
+  <code>app/db.py</code> yaratmağa başlayacağıq. Bu xəritəni istənilən vaxt
+  səhifənin yuxarısındaki mündəricatdan təkrar aça bilərsiniz.</div>
+</div>
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Fayl adlarını qarışdırmısınızsa: <code>ls -la</code> ilə mövcud faylları yoxlayın; fayl yaratmadan əvvəl adını dəqiq yazın.</li>
+    <li>Dərs 03B-yə aid olan <code>teachers.py</code> və s. hələ yoxdur; bu dərsdə onlar lazım deyil.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 0 — ümumi yoxlama sualları</h3>
+  <ol>
+    <li>Bu dərsdə neçə route qurulur və onlar hansılardır?</li>
+    <li><code>app/</code> ilə <code>app/templates/</code> fərqi nədir?</li>
+    <li><code>route</code>, <code>view function</code> və <code>endpoint</code> nədir?</li>
+    <li>Nə üçün bu dərsdə baza məlumatını dəyişən əmr yazmırıq?</li>
+    <li>Nə üçün Python-u <code>.venv/bin/python</code> ilə işlədirik?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>Altı: <code>/login</code>, <code>/logout</code>, <code>/</code>, <code>/health</code>, <code>/students/</code> və statik fayllar.</li>
+      <li><code>app/</code> Flask kodudur; <code>templates/</code> onun HTML şablonlarıdır.</li>
+      <li><code>route</code> URL qaydası, <code>view function</code> həmin qaydada çağırılan funksiya, <code>endpoint</code> isə həmin funksiyanın Flask-daxili adıdır.</li>
+      <li>Çünki Dərs 02-də bərpa olunmuş dəyərlərin dəyişməz qalmasını istəyirik.</li>
+      <li>Layihənin paketləri oradadır; sistem Python-unun paketləri ilə qarışmır.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+
+<section class="section" id="m1">
+  <h2><span class="reqem">02</span> Mərhələ 1 — PostgreSQL bağlantı hovuzu: app/db.py</h2>
+  <p class="lead-sm">
+    Flask tətbiqi bazaya hər səhifə açılışında yeni bağlantı açmamalıdır:
+    bağlantı açmaq nisbətən bahalı işdir. Buna görə tətbiq bir dəfə
+    <b>bağlantı hovuzu</b> açır və sorğular həmin hazır bağlantıları
+    növbə ilə istifadə edir. Bu mərhələdə həmin hovuzu və iki qısa köməkçi
+    funksiyanı — <code>query()</code>, <code>execute()</code> — yaradırıq.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: connection pool nədir?</span>
+    <p>
+      Təsəvvür edin ki, kitabxanada masalar var. Hər oxucu üçün ayrıca masa
+      qurdurmaq yerinə, masaları hovuzda saxlayırıq: kim sorğu vermək
+      istəsə, boş masanı alır, işi bitəndə qaytarır. <b>Connection pool</b>
+      məhz bu “hazır bağlantı masaları” dəstidir. <code>min_size=1</code>
+      ən azı bir bağlantı, <code>max_size=5</code> isə ən çox beş eyni
+      vaxtlı bağlantı saxlamağa imkan verir.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">1.1</span><h3>app/db.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu fayl <code>psycopg</code> kitabxanası ilə PostgreSQL-ə qoşulur. <code>init_app(app)</code> app factory tərəfindən çağırılacaq: o, hovuz yaradır, <code>app.extensions["db_pool"]</code>-a yazır və <code>atexit</code> ilə tətbiq bağlananda hovuzu bağlayır. <code>get_conn()</code> cari sorğu üçün hovuzdan bir bağlantı götürür və onu Flask-ın <code>g</code> obyektində saxlayır. <code>query</code> SELECT-in nəticəsini sözlük (dict) kimi qaytarır; <code>execute</code> isə INSERT/UPDATE/DELETE üçün nəzərdə tutulub (bu dərsdə çağırılmır).</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/db.py
+nano app/db.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/db.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;PostgreSQL bağlantı hovuzu və qısa sorğu köməkçiləri.&quot;&quot;&quot;
+import atexit
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+from flask import current_app, g
+
+
+def init_app(app):
+    &quot;&quot;&quot;App yaradılanda hovuzu açır və təkrar sorğu funksiyalarını qeyd edir.&quot;&quot;&quot;
+    conninfo = psycopg.conninfo.make_conninfo(
+        host=app.config[&quot;DB_HOST&quot;],
+        port=app.config[&quot;DB_PORT&quot;],
+        dbname=app.config[&quot;DB_NAME&quot;],
+        user=app.config[&quot;DB_USER&quot;],
+        password=app.config[&quot;DB_PASSWORD&quot;],
+    )
+    pool = ConnectionPool(conninfo=conninfo, min_size=1, max_size=5, open=True)
+    app.extensions[&quot;db_pool&quot;] = pool
+    atexit.register(pool.close)
+
+    @app.teardown_appcontext
+    def close_db(exc):
+        conn = g.pop(&quot;db_conn&quot;, None)
+        if conn is not None:
+            app.extensions[&quot;db_pool&quot;].putconn(conn)
+
+
+def get_conn():
+    if &quot;db_conn&quot; not in g:
+        g.db_conn = current_app.extensions[&quot;db_pool&quot;].getconn()
+    return g.db_conn
+
+
+def query(sql, params=(), one=False):
+    &quot;&quot;&quot;SELECT və RETURNING sorğusu. Nəticəni dict kimi qaytarır.&quot;&quot;&quot;
+    conn = get_conn()
+    try:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(sql, params)
+            rows = cur.fetchall()
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+    if one:
+        return rows[0] if rows else None
+    return rows
+
+
+def execute(sql, params=()):
+    &quot;&quot;&quot;INSERT/UPDATE/DELETE sorğusu. Nəticə qaytarmır.&quot;&quot;&quot;
+    conn = get_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(sql, params)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/db.py
+echo &quot;db.py sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir; sonda <code>db.py sintaksisi OK</code> görünməlidir. Faylın sətir sayı <code>wc -l app/db.py</code> ilə <b>62</b> olmalıdır. Tətbiqin real işə salınması Mərhələ 7-dədir — çünki <code>app/__init__.py</code> hələ yoxdur.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>SyntaxError</code> olsa: faylı tam kopyalayın; uzun sətirlərin kəsilmədiyini yoxlayın.</li>
+    <li><code>ModuleNotFoundError: No module named psycopg</code> olsa: Dərs 01-in <code>.venv</code>-i ilə işlədiyinizi yoxlayın (əmr <code>.venv/bin/python</code> ilə başlayır).</li>
+    <li><code>wc -l</code> 62 deyilsə: fayl yarımçıqdır; yenidən yapışdırın.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note">
+    <span class="label">Yeni anlayışlar — db.py-də olan söz və funksiyalar</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ad</th><th>Nə edir?</th></tr></thead>
+        <tbody>
+          <tr><td><code>conninfo</code></td><td>Bağlantı üçün host, port, baza, istifadəçi və parolun bir sətirə yığılmış forması.</td></tr>
+          <tr><td><code>ConnectionPool</code></td><td>Bir neçə hazır PostgreSQL bağlantısını idarə edən obyekt.</td></tr>
+          <tr><td><code>g</code></td><td>Flask-ın “bu sorğuya aid müvəqqəti qutu”su; hər HTTP sorğusunda yenidən yaranır.</td></tr>
+          <tr><td><code>teardown_appcontext</code></td><td>Hər sorğunun sonunda bağlantını hovuza qaytaran funksiyanı qeydiyyatdan keçirir.</td></tr>
+          <tr><td><code>cursor</code></td><td>SQL sorğusunu göndərən və nəticəni oxuyan “işçi” obyekt.</td></tr>
+          <tr><td><code>dict_row</code></td><td>Nəticə sətirini tuple əvəzinə sözlük kimi qaytarır: <code>row["students"]</code>.</td></tr>
+          <tr><td><code>commit</code> / <code>rollback</code></td><td>Dəyişikliyi təsdiqləyir / səhv olanda geri qaytarır.</td></tr>
+          <tr><td><code>%s</code> parametrləri</td><td>SQL-ə təhlükəsiz dəyər qoymaq üsulu — pərdə arxasında ayrı-ayrı göndərilir.</td></tr>
+          <tr><td><code>one=True</code></td><td>Nəticənin yalnız birinci sətrini qaytarır: <code>count(*)</code> üçün.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Mərhələ 1 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Connection pool nə üçün lazımdır?</li>
+      <li><code>g</code> obyekti nədir və nə vaxt yaranır?</li>
+      <li><code>dict_row</code> nə qaytarır?</li>
+      <li>Nə üçün <code>query()</code> ən sonda <code>commit()</code> çağırır?</li>
+      <li><code>one=True</code> nə edir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Hər sorğuda yeni bağlantı açmamaq üçün; hazır bağlantıları təkrar istifadə edir.</li>
+        <li>Flask-ın hər HTTP sorğusuna aid müvəqqəti dəyişənlər qutusudur; hər sorğuda yenidən yaranır.</li>
+        <li>Sətiri tuple deyil, sütun adı ilə əlçatan sözlük kimi: <code>{"students": 1000}</code>.</li>
+        <li>SELECT-dən sonra da tranzaksiya bağlanır; bağlantı növbəti sorğu üçün təmiz vəziyyətə qayıdır.</li>
+        <li>Sorğunun yalnız ilk sətrini qaytarır; sətir yoxdursa <code>None</code>.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m2">
+  <h2><span class="reqem">03</span> Mərhələ 2 — Dekoratorlar: giriş və icazə qapıları</h2>
+  <p class="lead-sm">
+    Bir səhifəni təkcə giriş etmiş istifadəçi görə bilər; başqa səhifəni
+    yalnız müəyyən icazəsi olan şəxs. Bu qaydaları hər view-un içində
+    təkrar yazmaq yorucu olardı. Ona görə <b>dekorator</b> yazırıq:
+    funksiyanın qarşısına qoyulan bu kiçik funksiya sanki “qapıdakı
+    keşikçi”dir — əvvəlcə yoxlayır, sonra əsas işə buraxır.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: dekorator</span>
+    <p>
+      <b>Dekorator</b> başqa funksiyanı üzünə örtük geyindirən funksiyadır.
+      <code>@login_required</code> yazanda Flask həmin view-u birbaşa deyil,
+      “əvvəlcə girişi yoxla, yoxdursa login-ə göndər, varsa view-u çağır”
+      funksiyasını çağırır. <code>@wraps(view)</code> isə orijinal funksiyanın
+      adını itirməməsi üçündür.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">2.1</span><h3>app/decorators.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda iki dekorator var. <code>login_required</code> yoxlayır ki, <code>g.user</code> boş deyilsə? Boşdursa, istifadəçini <code>/login?next=...</code> ünvanına yönləndirir. <code>permission_required("students.view")</code> daha bitkin funksiyadır: istənilən icazə adını qəbul edib içəridə yeni dekorator qaytarır. İstifadəçinin icazələr siyahısında həmin icazə yoxdursa və rol <code>admin</code> deyilsə, <code>abort(403)</code> “icazə yoxdur” cavabı verir. <code>if g.user ... else redirect</code> məntiqi <code>permission_required</code> içində də var — giriş etməyən istifadəçi 403 deyil, login səhifəsinə gedir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/decorators.py
+nano app/decorators.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/decorators.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Giriş və icazə yoxlaması üçün dekoratorlar.&quot;&quot;&quot;
+from functools import wraps
+from flask import abort, g, redirect, request, url_for
+
+
+def login_required(view):
+    &quot;&quot;&quot;İstifadəçi girməyibsə, login səhifəsinə göndər.&quot;&quot;&quot;
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not g.get(&quot;user&quot;):
+            return redirect(url_for(&quot;auth.login&quot;, next=request.full_path))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def permission_required(permission):
+    &quot;&quot;&quot;İstifadəçidə konkret icazə yoxdursa, 403 qaytar.&quot;&quot;&quot;
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if not g.get(&quot;user&quot;):
+                return redirect(url_for(&quot;auth.login&quot;, next=request.full_path))
+            if permission not in g.user.get(&quot;permissions&quot;, []) and g.user.get(&quot;role_code&quot;) != &quot;admin&quot;:
+                abort(403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/decorators.py
+echo &quot;decorators.py sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir; sonda <code>decorators.py sintaksisi OK</code> görünməlidir. <code>wc -l app/decorators.py</code> <b>27</b> olmalıdır. Həm <code>login_required</code>, həm də <code>permission_required</code> faylda saxlanmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>NameError: name 'wraps'</code> olsa: <code>from functools import wraps</code> sətrinin kopyalandığını yoxlayın.</li>
+    <li><code>IndentationError</code> olsa: <code>permission_required</code> içindəki <code>def decorator(view):</code> sətri 4, <code>def wrapped</code> isə 8 boşluq içəridə olmalıdır.</li>
+    <li>Fayl 27 sətir deyilsə: tam yenidən kopyalayın.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note">
+    <span class="label">Yeni anlayışlar — dekoratorlar</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ad</th><th>Nə edir?</th></tr></thead>
+        <tbody>
+          <tr><td><code>@wraps(view)</code></td><td>Örtülən funksiyanın adını və sənədini qoruyur; Flask endpoint adlarını qarışdırmır.</td></tr>
+          <tr><td><code>redirect(url_for(...))</code></td><td>Brauzerə “başqa ünvana get” deyən 302 cavabı qaytarır.</td></tr>
+          <tr><td><code>url_for("auth.login")</code></td><td><code>auth</code> blueprint-indəki <code>login</code> view-unun URL-ini qurur; əl ilə <code>/login</code> yazmaqdan təhlükəsizdir.</td></tr>
+          <tr><td><code>request.full_path</code></td><td>Sorğunun tam yolunu (sorğu parametrləri ilə) qaytarır; login-dən sonra qayıtmaq üçün <code>next</code>-ə yazılır.</td></tr>
+          <tr><td><code>abort(403)</code></td><td>“Qadağandır” statusu ilə sorğunu dərhal dayandırır. 403 səhifəsini error handler göstərir.</td></tr>
+          <tr><td><code>permission</code></td><td><code>students.view</code>, <code>students.edit</code> kimi hüququn mətn kodu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="callout warn">
+    <span class="label">Niyə ayrıca dekorator?</span>
+    <p>
+      Hər view-un içində <code>if not g.user: ...</code> yazsaydıq, həmin
+      yoxlama təkrar-təkrar, hər yerdə kopyalanardı. Dekorator bu qaydanı
+      bir yerdə saxlayır. Bir qayda dəyişəndə yalnız bir yeri düzəldirsiniz.
+    </p>
+  </div>
+
+<div class="tests">
+  <h3>Mərhələ 2 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Dekorator nədir? Bir cümlə ilə.</li>
+      <li><code>login_required</code> girişsiz istifadəçini hara yönləndirir?</li>
+      <li><code>permission_required</code> icazəsi olmayan girişli istifadəçiyə hansı statusu verir?</li>
+      <li><code>@wraps(view)</code> nə üçün istifadə olunur?</li>
+      <li>Nə üçün icazə qaydasını hər view-da təkrar yazmırıq?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Başqa funksiyanı əhatə edən və ondan əvvəl/sonra işləyə bilən funksiyadır.</li>
+        <li><code>/login?next=...</code> ünvanına; orijinal URL <code>next</code> parametrində saxlanılır.</li>
+        <li><code>403</code> — “İcazə yoxdur”.</li>
+        <li>Örtülən funksiyanın adını qoruyur; əks halda Flask eyni adlı endpoint-ləri qarışdıra bilər.</li>
+        <li>Təkrarlanmanı azaltmaq və bir qaydanı bir yerdə saxlamaq üçün.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m3">
+  <h2><span class="reqem">04</span> Mərhələ 3 — Giriş və çıxış: app/auth.py</h2>
+  <p class="lead-sm">
+    İndi istifadəçinin sistemə necə girdiyini yazırıq. <code>/login</code>
+    səhifəsi GET ilə gələndə formu göstərir; POST ilə gələndə istifadəçi adı
+    və parolu yoxlayır. Parol bazada açıq mətn kimi saxlanmır — <code>crypt()</code>
+    funksiyası onu saxlanmış hash ilə təhlükəsiz müqayisə edir. Doğru olsa,
+    sessiyada <code>user_id</code> yazılır və istifadəçi dashboard-a gedir.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: sessiya, cookie və hash</span>
+    <p>
+      <b>Sessiya</b> serverin istifadəçi haqqında qısa qeydidir. Brauzer isə bu
+      qeydin imzalanmış identifikatorunu <b>cookie</b>-də saxlayır. Cookie
+      dəyişdirilsə, <code>SECRET_KEY</code> ilə imza uyğun gəlməyəcək və Flask
+      onu rədd edəcək. <b>Hash</b> isə parolun bir istiqamətli şifrə
+      “barmaq izi”dir: həmin parolu təkrar təxmin edib hash-i müqayisə etmək
+      olur, amma hash-dən parolu geri oxumaq mümkün deyil.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">3.1</span><h3>app/auth.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda bir <code>Blueprint</code> var: <code>auth_bp</code>. <code>@auth_bp.route("/login", methods=["GET", "POST"])</code> eyni ünvanda iki növ sorğu qəbul edir. GET gələndə <code>login.html</code> şablonu göstərilir; POST gələndə <code>request.form</code>-dan istifadəçi adı və parol oxunur. SQL sorğusu istifadəçini <code>mekteb.users</code> cədvəlindən tapır və <code>u.password_hash = crypt(%s, u.password_hash)</code> şərti ilə parolu yoxlayır. Uyğun istifadəçi varsa, <code>session.clear()</code> ilə köhnə sessiya təmizlənir, sonra <code>session["user_id"]</code> yazılır. <code>next</code> yalnız <code>/</code> ilə başlayanda qəbul olunur — bu, xarici sayta yönləndirmənin qarşısını alır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/auth.py
+nano app/auth.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/auth.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Giriş, çıxış və istifadəçi sessiyası.&quot;&quot;&quot;
+from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+
+from .db import query
+
+auth_bp = Blueprint(&quot;auth&quot;, __name__)
+
+
+@auth_bp.route(&quot;/login&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def login():
+    if g.get(&quot;user&quot;):
+        return redirect(url_for(&quot;main.dashboard&quot;))
+
+    if request.method == &quot;POST&quot;:
+        username = request.form.get(&quot;username&quot;, &quot;&quot;).strip()
+        password = request.form.get(&quot;password&quot;, &quot;&quot;)
+
+        user = query(
+            &quot;&quot;&quot;
+            SELECT
+              u.id,
+              u.username,
+              u.full_name,
+              r.code AS role_code,
+              COALESCE(array_agg(p.code) FILTER (WHERE p.code IS NOT NULL), &#x27;{}&#x27;) AS permissions
+            FROM mekteb.users u
+            JOIN mekteb.roles r ON r.id = u.role_id
+            LEFT JOIN mekteb.role_permissions rp ON rp.role_id = r.id
+            LEFT JOIN mekteb.permissions p ON p.id = rp.permission_id
+            WHERE u.username = %s
+              AND u.is_active = true
+              AND u.password_hash = crypt(%s, u.password_hash)
+            GROUP BY u.id, u.username, u.full_name, r.code
+            &quot;&quot;&quot;,
+            (username, password),
+            one=True,
+        )
+
+        if user:
+            session.clear()
+            session[&quot;user_id&quot;] = user[&quot;id&quot;]
+            flash(f&quot;Xoş gəldiniz, {user[&#x27;full_name&#x27;]}!&quot;, &quot;success&quot;)
+            next_url = request.args.get(&quot;next&quot;) or url_for(&quot;main.dashboard&quot;)
+            if not next_url.startswith(&quot;/&quot;):
+                next_url = url_for(&quot;main.dashboard&quot;)
+            return redirect(next_url)
+
+        flash(&quot;İstifadəçi adı və ya parol səhvdir.&quot;, &quot;danger&quot;)
+
+    return render_template(&quot;login.html&quot;)
+
+
+@auth_bp.post(&quot;/logout&quot;)
+def logout():
+    session.clear()
+    flash(&quot;Sistemdən çıxış etdiniz.&quot;, &quot;info&quot;)
+    return redirect(url_for(&quot;auth.login&quot;))</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/auth.py
+echo &quot;auth.py sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir; sonda <code>auth.py sintaksisi OK</code> görünməlidir. <code>wc -l app/auth.py</code> <b>57</b> olmalıdır. Bu fayl hələ çağırılmır: onu app factory-yə Mərhələ 7-də qoşacağıq.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>SyntaxError</code> olsa: faylı tam kopyalayın; xüsusilə SQL mətninin <code>"""</code> ilə başlanıb bitdiyinə baxın.</li>
+    <li><code>NameError: Blueprint</code> olsa: <code>from flask import Blueprint, ...</code> sətrini yoxlayın.</li>
+    <li><code>wc -l</code> 57 deyilsə: fayl tam deyil.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note">
+    <span class="label">Yeni anlayışlar — auth.py</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ad</th><th>Nə edir?</th></tr></thead>
+        <tbody>
+          <tr><td><code>Blueprint("auth", __name__)</code></td><td>Giriş/çıxış route-larını bir modulda toplayır.</td></tr>
+          <tr><td><code>request.method</code></td><td>Gələn sorğunun növü: GET formu göstərir, POST məlumat göndərir.</td></tr>
+          <tr><td><code>request.form.get(...)</code></td><td>POST formunun sahəsini oxuyur; sahə yoxdursa verilən dəyəri qaytarır.</td></tr>
+          <tr><td><code>crypt(%s, u.password_hash)</code></td><td><code>pgcrypto</code> funksiyası: parolu saxlanmış hash ilə yoxlayır.</td></tr>
+          <tr><td><code>session</code></td><td>İstifadəçi haqqında imzalanmış kiçik məlumat: <code>user_id</code>.</td></tr>
+          <tr><td><code>flash(...)</code></td><td>Növbəti səhifədə bir dəfə görünən mesaj: “Xoş gəldiniz” və s.</td></tr>
+          <tr><td><code>request.args.get("next")</code></td><td>URL-dəki <code>?next=...</code> dəyərini oxuyur.</td></tr>
+          <tr><td><code>session.clear()</code></td><td>Girişdən əvvəl köhnə sessiyanı təmizləyir — sessiya fiksasiyasının qarşısını alır.</td></tr>
+          <tr><td><code>login</code> blueprint endpoint</td><td>Fayldakı <code>login</code> funksiyasının tam adı: <code>auth.login</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Mərhələ 3 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Nə üçün eyni route həm GET, həm POST qəbul edir?</li>
+      <li>Parol bazada açıq mətn kimi saxlanılır?</li>
+      <li><code>session.clear()</code> nə üçün girişdən əvvəl çağırılır?</li>
+      <li><code>next</code> dəyəri niyə yalnız <code>/</code> ilə başladıqda qəbul olunur?</li>
+      <li>Login uğursuz olanda istifadəçi nə görür?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>GET forma göstərmək, POST isə forma məlumatını yoxlamaq üçün.</li>
+        <li>Xeyr — <code>password_hash</code> saxlanılır və <code>crypt()</code> ilə müqayisə olunur.</li>
+        <li>Köhnə sessiyadan qalıq məlumat olmasın; sessiya fiksasiyasının qarşısı alınsın.</li>
+        <li>Təcavüzkar istifadəçini xarici sayta yönləndirməsin — açıq yönləndirmənin qarşısı.</li>
+        <li><code>flash</code> mesajı: “İstifadəçi adı və ya parol səhvdir.”</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m4">
+  <h2><span class="reqem">05</span> Mərhələ 4 — Dashboard və /health: app/main.py</h2>
+  <p class="lead-sm">
+    İndi iki əsas səhifə: girişdən sonra gördüyümüz <b>dashboard</b> və
+    maşınların “işləyir?” soruşduğu <code>/health</code> endpoint-i.
+    Dashboard bir SQL sorğusunda beş sayğacı çəkir: aktiv şagird,
+    müəllim, sinif, valideyn və dərs cədvəli. Sonra
+    <code>v_upcoming_exams</code> view-undan yaxınlaşan imtahanları göstərir.
+    <code>/health</code> isə JSON qaytarır: <code>{"status": "ok", "db": true}</code>.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: JSON və API endpoint</span>
+    <p>
+      <b>JSON</b> — maşınların asan oxuduğu mətn formatıdır:
+      <code>{"status": "ok", "db": true}</code>. <code>/health</code> HTML
+      səhifəsi deyil, JSON qaytarır; ona <b>API endpoint</b> deyirik.
+      Monitorinq və ya yoxlama skriptləri bu ünvana sorğu vurub
+      “tətbiq və baza işləyir” cavabını alır.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">4.1</span><h3>app/main.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda <code>main_bp</code> blueprint-i var. <code>/</code> route-una <code>@login_required</code> dekoratoru qoyulub: giriş etməyən istifadəçi dashboard-u görə bilməz. <code>dashboard()</code> funksiyası bir SQL sorğusunda beş sayğacı çəkir və <code>v_upcoming_exams</code> view-undan 5 imtahan götürür. <code>/health</code> route-u giriş tələb etmir; o, <code>SELECT 1</code> ilə bazanın cavab verdiyini yoxlayıb JSON qaytarır. Buna görə monitorinq <code>/health</code>-i giriş etmədən yoxlaya bilir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/main.py
+nano app/main.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/main.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Əsas səhifə və sağlamlıq yoxlaması.&quot;&quot;&quot;
+from flask import Blueprint, jsonify, render_template
+
+from .db import query
+from .decorators import login_required
+
+main_bp = Blueprint(&quot;main&quot;, __name__)
+
+
+@main_bp.route(&quot;/&quot;)
+@login_required
+def dashboard():
+    counts = query(
+        &quot;&quot;&quot;
+        SELECT
+          (SELECT count(*) FROM mekteb.students WHERE status = &#x27;active&#x27;) AS students,
+          (SELECT count(*) FROM mekteb.teachers WHERE is_active) AS teachers,
+          (SELECT count(*) FROM mekteb.classes WHERE is_active) AS classes,
+          (SELECT count(*) FROM mekteb.guardians WHERE is_active) AS guardians,
+          (SELECT count(*) FROM mekteb.timetable_entries) AS timetable
+        &quot;&quot;&quot;,
+        one=True,
+    )
+    upcoming = query(
+        &quot;&quot;&quot;
+        SELECT exam_date, start_time, class_name, subject_name, room_name, days_until
+        FROM mekteb.v_upcoming_exams
+        ORDER BY exam_date, start_time
+        LIMIT 5
+        &quot;&quot;&quot;
+    )
+    return render_template(&quot;dashboard.html&quot;, counts=counts, upcoming=upcoming)
+
+
+@main_bp.route(&quot;/health&quot;)
+def health():
+    row = query(&quot;SELECT 1 AS ok&quot;, one=True)
+    return jsonify({&quot;status&quot;: &quot;ok&quot;, &quot;db&quot;: bool(row and row[&quot;ok&quot;])})</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/main.py
+echo &quot;main.py sintaksisi OK&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir; sonda <code>main.py sintaksisi OK</code> görünməlidir. <code>wc -l app/main.py</code> <b>38</b> olmalıdır. Dashboard-un HTML-i hələ yoxdur; onu Mərhələ 6-da yaradacağıq.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>SyntaxError</code> olsa: faylı tam kopyalayın.</li>
+    <li><code>NameError: jsonify</code> olsa: <code>from flask import Blueprint, jsonify, render_template</code> sətrini yoxlayın.</li>
+    <li><code>login_required</code> tapılmırsa: <code>from .decorators import login_required</code> sətrinin olduğunu yoxlayın.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note">
+    <span class="label">Yeni anlayışlar — main.py</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ad</th><th>Nə edir?</th></tr></thead>
+        <tbody>
+          <tr><td><code>main_bp</code></td><td>Dashboard və health route-larını qruplaşdıran Blueprint.</td></tr>
+          <tr><td><code>jsonify(...)</code></td><td>Python sözlüyünü JSON cavabına çevirir.</td></tr>
+          <tr><td><code>render_template(...)</code></td><td><code>templates/</code> içindəki HTML şablonunu doldurub qaytarır.</td></tr>
+          <tr><td>skalyar alt-sorğu</td><td>Bir sətirdə <code>(SELECT count(*) FROM ...)</code> kimi bir sayı qaytaran sorğu hissəsi.</td></tr>
+          <tr><td><code>LIMIT 5</code></td><td>Sorğunun nəticəsindən yalnız 5 sətir saxlayır.</td></tr>
+          <tr><td><code>ORDER BY</code></td><td>Nəticəni göstərilən sütunlara görə sıralayır.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Mərhələ 4 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Dashboard route-u hansı dekoratoru istifadə edir?</li>
+      <li><code>/health</code> niyə login tələb etmir?</li>
+      <li><code>jsonify</code> nə qaytarır?</li>
+      <li>Dashboard-da göstərilən beş sayğac hansılardır?</li>
+      <li>Yaxınlaşan imtahanlar hansı view-dan gəlir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>@login_required</code> — giriş etməyən istifadəçini login səhifəsinə göndərir.</li>
+        <li>Monitorinq alətləri onu giriş etmədən yoxlayır; orada məxfi məlumat yoxdur.</li>
+        <li>Python sözlüyünü JSON cavabına: <code>{"status":"ok","db":true}</code>.</li>
+        <li>Aktiv şagird, müəllim, sinif, valideyn və həftəlik dərs.</li>
+        <li><code>mekteb.v_upcoming_exams</code> view-ı; 5 sətir <code>LIMIT 5</code> ilə seçilir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+
+<section class="section" id="m5">
+  <h2><span class="reqem">06</span> Mərhələ 5 — Şagird siyahısı: app/students.py</h2>
+  <p class="lead-sm">
+    İndi tətbiqin ən vacib səhifəsini yazırıq: 1000 şagirdin siyahısı.
+    Səhifədə axtarış, sinif filtiri, status filtiri və səhifələmə olacaq.
+    <code>app/students.py</code> yalnız bu siyahını qaytarır; yeni şagird
+    yaratmaq, redaktə və detal Dərs 03B-də gəlir.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: query string və filtr</span>
+    <p>
+      URL-də <code>?</code>-dən sonra gələn hissə <b>query string</b>-dir:
+      <code>/students/?q=Məmməd&amp;status=active</code>. Burada
+      <code>q</code> və <code>status</code> adlı parametrlər var. Flask onları
+      <code>request.args</code> sözlüyündən oxuyur. Parametr olmayanda
+      <code>get("q", "")</code> boş sətir qaytarır.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">5.1</span><h3>app/students.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda <code>students_bp</code> adlı Blueprint var; onun <code>url_prefix</code> dəyəri <code>/students</code>-dir. Route <code>"/"</code> isə tam URL-i <code>/students/</code> edir. <code>@permission_required("students.view")</code> həm girişi, həm də icazəni yoxlayır. Funksiya query string-dən <code>q</code>, <code>class_id</code>, <code>status</code> və <code>page</code> oxuyur; <code>WHERE</code> şərtini siyahı ilə yığır və dəyərləri ayrıca <code>params</code> siyahısında ötürür. Buna görə istifadəçinin yazdığı mətn SQL-in bir hissəsi deyil, yalnız təhlükəsiz parametrdir. Sonda <code>LIMIT 25 OFFSET ...</code> ilə yalnız cari səhifənin 25 sətri seçilir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · faylı boşalt</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/students.py
+nano app/students.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/students.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Şagirdlər: siyahı, axtarış, filtr və səhifələmə — Dərs 03.&quot;&quot;&quot;
+from flask import Blueprint, render_template, request
+
+from .db import query
+from .decorators import permission_required
+
+students_bp = Blueprint(&quot;students&quot;, __name__, url_prefix=&quot;/students&quot;)
+
+PAGE_SIZE = 25
+ALLOWED_STATUSES = (&quot;active&quot;, &quot;inactive&quot;, &quot;graduated&quot;, &quot;transferred&quot;, &quot;expelled&quot;)
+
+
+def _classes():
+    return query(&quot;SELECT id, name FROM mekteb.classes WHERE is_active ORDER BY name&quot;)
+
+
+@students_bp.route(&quot;/&quot;)
+@permission_required(&quot;students.view&quot;)
+def list_students():
+    q = request.args.get(&quot;q&quot;, &quot;&quot;).strip()
+    class_id = request.args.get(&quot;class_id&quot;, &quot;&quot;).strip()
+    status = request.args.get(&quot;status&quot;, &quot;&quot;).strip()
+    try:
+        page = max(1, int(request.args.get(&quot;page&quot;, &quot;1&quot;)))
+    except ValueError:
+        page = 1
+
+    class_filter = int(class_id) if class_id.isdigit() else 0
+    like = f&quot;%{q}%&quot;
+    where = [
+        &quot;(%s = &#x27;&#x27; OR s.last_name ILIKE %s OR s.first_name ILIKE %s OR s.national_id ILIKE %s)&quot;,
+        &quot;(%s = 0 OR s.class_id = %s)&quot;,
+        &quot;(%s = &#x27;&#x27; OR s.status = %s)&quot;,
+    ]
+    params = [q, like, like, like, class_filter, class_filter, status, status]
+
+    total = query(
+        &quot;SELECT count(*) AS n FROM mekteb.students s WHERE &quot; + &quot; AND &quot;.join(where),
+        params,
+        one=True,
+    )[&quot;n&quot;]
+
+    students = query(
+        &quot;&quot;&quot;
+        SELECT
+          s.id, s.first_name, s.last_name, s.father_name,
+          s.national_id, s.status,
+          c.name AS class_name, gl.name AS grade_name
+        FROM mekteb.students s
+        LEFT JOIN mekteb.classes c ON c.id = s.class_id
+        LEFT JOIN mekteb.grade_levels gl ON gl.id = c.grade_level_id
+        WHERE &quot;&quot;&quot; + &quot; AND &quot;.join(where) + &quot;&quot;&quot;
+        ORDER BY s.last_name, s.first_name
+        LIMIT %s OFFSET %s
+        &quot;&quot;&quot;,
+        params + [PAGE_SIZE, (page - 1) * PAGE_SIZE],
+    )
+
+    pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    return render_template(
+        &quot;students/list.html&quot;,
+        students=students,
+        classes=_classes(),
+        q=q,
+        class_id=class_id,
+        status=status,
+        page=page,
+        pages=pages,
+        total=total,
+    )</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/students.py
+echo &quot;students.py sintaksisi OK&quot;
+wc -l app/students.py</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir; sonda <code>students.py sintaksisi OK</code> və <b>70</b> sətir görünməlidir. Siyahı səhifəsinin HTML-i Mərhələ 6-da gəlir; tətbiqin işə salınması Mərhələ 7-dədir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>IndentationError</code>: uzun SQL mətninin hər cərgəsindən əvvəl 8 boşluq olmalıdır — kopyalayın, əl ilə düzəltməyin.</li>
+    <li><code>NameError: request</code>: <code>from flask import Blueprint, render_template, request</code> sətrini yoxlayın.</li>
+    <li>Bu dərsdə <code>_validate</code> və <code>student_new</code> funksiyaları YOXDUR — onlar 03B-də əlavə olunacaq.</li>
+  </ul>
+</details>
+
+
+  <div class="callout note">
+    <span class="label">Kodun kəşfi — 8 sətirdə məntiq</span>
+    <ol>
+      <li><code>q = request.args.get("q","").strip()</code> — axtarış mətnini boşluqlardan təmizləyir.</li>
+      <li><code>class_filter = int(class_id) if class_id.isdigit() else 0</code> — 0 “filtr yoxdur” deməkdir.</li>
+      <li><code>where</code> siyahısı üç şərt parçası saxlayır: axtarış, sinif, status.</li>
+      <li><code>params</code> həmin şərtlərin dəyərlərini ayrıca siyahıda saxlayır.</li>
+      <li><code>" AND ".join(where)</code> üç şərti bir <code>WHERE</code> cümləsinə çevirir.</li>
+      <li>Birinci sorğu <code>count(*)</code> ilə ümumi nəticə sayını tapır.</li>
+      <li><code>pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)</code> səhifə sayını dairəvi artım yolu ilə hesablayır.</li>
+      <li>İkinci sorğu <code>LIMIT 25 OFFSET (page-1)*25</code> ilə yalnız cari səhifəni gətirir.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">SQL injection nədir, bizim kod niyə təhlükəsizdir?</span>
+    <p>
+      Təsəvvür edin ki, axtarış sahəsinə <code>' OR 1=1 --</code> yazıldı.
+      Əgər onu SQL mətninə olduğu kimi bir-birə yəyərdik, sorğu
+      “bütün şərtləri söndür, hamısını qaytar” mənası alardı. Biz isə
+      <code>q</code>-nu <code>%s</code> yerinə <b>ayrıca parametr</b> kimi
+      göndəririk: PostgreSQL onu mətn kimi qəbul edir, SQL kodu kimi
+      yox. Ona görə injection cəhdi <code>0 nəticə</code> qaytarır.
+    </p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Yeni anlayış</th><th>İzah</th></tr></thead>
+      <tbody>
+        <tr><td><code>request.args</code></td><td>URL-in <code>?</code>-dən sonrakı hissəsi: <code>?q=Məmməd&amp;page=2</code>.</td></tr>
+        <tr><td><code>ILIKE</code></td><td>Böyük-kiçik hərf fərqini nəzərə almadan mətn müqayisəsi.</td></tr>
+        <tr><td><code>%mətn%</code></td><td>Mətnin hər hansı yerində uyğun gəlsin deməkdir.</td></tr>
+        <tr><td><code>LIMIT / OFFSET</code></td><td>Neçə sətir götürüləcəyini və haradan başlanacağını bildirir.</td></tr>
+        <tr><td><code>%s</code> + <code>params</code></td><td>Dəyərin SQL-dən ayrı, təhlükəsiz ötürülməsi.</td></tr>
+        <tr><td>səhifələmə</td><td>1000 sətri 25-lik kiçik hissələrlə göstərmək.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+<div class="tests">
+  <h3>Mərhələ 5 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Şagird siyahısı hansı tam URL-dədir?</li>
+      <li>Q = 1, status = active filtrində neçə nəticə olmalıdır?</li>
+      <li>Nə üçün axtarış dəyərini SQL mətninə birbaşa yazmırıq?</li>
+      <li>Səhifə sayı hansı düsturla tapılır?</li>
+      <li><code>class_id</code> boş gələndə neçə seçilir və bu nə deməkdir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>/students/</code> — blueprint prefix + route slash.</li>
+        <li>1000 (axtarış yoxdursa, status=active olan bütün şagirdlər).</li>
+        <li>SQL injection riski olduğuna görə; dəyər <code>%s</code> parametri kimi ayrıca göndərilir.</li>
+        <li><code>pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)</code>.</li>
+        <li>0 seçilir; 0 “bu filtr tətbiq olunmasın” deməkdir.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m6">
+  <h2><span class="reqem">07</span> Mərhələ 6 — Şablonlar: Jinja2, Bootstrap və statik fayllar</h2>
+  <p class="lead-sm">
+    İndiyə qədər beyni yazdıq; indi tətbiqin gözlə görünən hissəsini.
+    Flask HTML-i <b>Jinja2</b> şablon mühərriki ilə qurur. Şablon bir dəfə
+    yazılır; <code>{{ ... }}</code> yerinə Python dəyərləri, <code>{% ... %}</code>
+    yerinə isə <code>if</code>/<code>for</code> kimi idarəetmə blokları qoyulur.
+    Ortaq hissələr <code>base.html</code>-də saxlanılır, digər səhifələr
+    onu <code>extends</code> edir. Bu, təkrar HTML-i azaldır.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: template inheritance</span>
+    <p>
+      <b>Şablon irsi</b> valideyn şablonun boşluqlarını (<code>block</code>)
+      doldurmaqdır: <code>base.html</code> navbar-ı, flash mesajlarını və
+      səhifə çərçivəsini saxlayır; <code>login.html</code> isə yalnız
+      <code>content</code> blokunu doldurur. <code>{% extends "base.html" %}</code>
+      məhz həmin valideyni göstərir. Bir yerdə navbar-ı dəyişsəniz, bütün
+      səhifələrdə dəyişir.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.1</span><h3>Statik faylları köçür: Bootstrap, HTMX, app.css</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Dərs 03-ün interfeysi köhnə dərsdəki Bootstrap 5.3.3, Bootstrap JS, HTMX və <code>app.css</code> fayllarından istifadə edir. Onları köhnə layihədən yeni <code>app/static</code> qovluğuna köçürürük; <code>htmx.min.js</code> hələ istifadə olunmur, amma sonrakı modullar üçün hazır qalır. <code>shasum</code> ilə faylların rəsmi hamını yoxlayırıq: <code>bootstrap.min.css</code>, <code>bootstrap.bundle.min.js</code> və <code>htmx.min.js</code> üçün üç dəqiq SHA-256 dəyəri var.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · statik assets</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+cp ~/Məktəb_ERP-si/app/static/app.css app/static/app.css
+cp ~/Məktəb_ERP-si/app/static/vendor/bootstrap.min.css app/static/vendor/
+cp ~/Məktəb_ERP-si/app/static/vendor/bootstrap.bundle.min.js app/static/vendor/
+cp ~/Məktəb_ERP-si/app/static/vendor/htmx.min.js app/static/vendor/
+shasum -a 256 app/static/vendor/bootstrap.min.css app/static/vendor/bootstrap.bundle.min.js app/static/vendor/htmx.min.js
+ls -lh app/static/vendor</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> SHA sətirləri bunlarla başlamalıdır: <code>3c8f27e6...</code> (Bootstrap CSS), <code>0833b2e9...</code> (Bootstrap JS), <code>e209dda5...</code> (HTMX). Fayllar görünməlidir: CSS ~227K, JS ~79K, HTMX ~50K.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>cp: No such file</code> olsa: köhnə qovluqda <code>ls ~/Məktəb_ERP-si/app/static/vendor</code> ilə faylların adına baxın.</li>
+    <li>SHA uyğun gəlmirsə: fayl natamam kopyalanıb; yenidən kopyalayın.</li>
+    <li>Qovluq yoxdursa: <code>mkdir -p app/static/vendor</code>.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.2</span><h3>app/templates/base.html — bütün səhifələrin çərçivəsi</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əsas şablondur. <code>block title</code> səhifənin başlığını, <code>block content</code> isə gövdəsini övlad şablonların dolduracağı yerdir. Navbar yalnız giriş etmiş <code>current_user</code> üçün görünür; onun adı, rolu və çıxış düyməsi var. <code>get_flashed_messages</code> giriş/çıxış mesajlarını göstərir; <code>csrf_token()</code> logout formuna gizli token qoyur. <code>url_for("static", filename=...)</code> CSS və JS fayllarının düzgün URL-ini qurur.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · base şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/base.html
+nano app/templates/base.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/base.html</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;az&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;{% block title %}Məktəb ERP{% endblock %}&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/bootstrap.min.css&#x27;) }}&quot;&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;app.css&#x27;) }}&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;bg-light&quot;&gt;
+  &lt;nav class=&quot;navbar navbar-expand-lg navbar-dark bg-primary&quot;&gt;
+    &lt;div class=&quot;container&quot;&gt;
+      &lt;a class=&quot;navbar-brand fw-bold&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) if current_user else url_for(&#x27;auth.login&#x27;) }}&quot;&gt;
+        Məktəb ERP
+      &lt;/a&gt;
+      {% if current_user %}
+      &lt;div class=&quot;navbar-nav me-auto&quot;&gt;
+        &lt;a class=&quot;nav-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;Şagirdlər&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;d-flex align-items-center gap-2 text-white&quot;&gt;
+        &lt;span class=&quot;small&quot;&gt;
+          {{ current_user.full_name }}
+          &lt;span class=&quot;badge bg-light text-dark&quot;&gt;{{ current_user.role_code }}&lt;/span&gt;
+        &lt;/span&gt;
+        &lt;form method=&quot;post&quot; action=&quot;{{ url_for(&#x27;auth.logout&#x27;) }}&quot; class=&quot;m-0&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+          &lt;button class=&quot;btn btn-sm btn-outline-light&quot; type=&quot;submit&quot;&gt;Çıxış&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+      {% endif %}
+    &lt;/div&gt;
+  &lt;/nav&gt;
+
+  &lt;div class=&quot;container py-4&quot;&gt;
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          &lt;div class=&quot;alert alert-{{ category }} alert-dismissible fade show&quot; role=&quot;alert&quot;&gt;
+            {{ message }}
+            &lt;button type=&quot;button&quot; class=&quot;btn-close&quot; data-bs-dismiss=&quot;alert&quot; aria-label=&quot;Bağla&quot;&gt;&lt;/button&gt;
+          &lt;/div&gt;
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  &lt;/div&gt;
+
+  &lt;script src=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/htmx.min.js&#x27;) }}&quot;&gt;&lt;/script&gt;
+  &lt;script src=&quot;{{ url_for(&#x27;static&#x27;, filename=&#x27;vendor/bootstrap.bundle.min.js&#x27;) }}&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/base.html</code> <b>52</b> olmalıdır. Faylda <code>{% extends %}</code> olmamalıdır, çünki bu, ən yuxarıdakı ana şablondur. <code>block content</code> və <code>url_for("students.list_students")</code> yerində olmalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>TemplateSyntaxError</code> olsa: Jinja bloklarının <code>{% ... %}</code> bağlanışını yoxlayın.</li>
+    <li><code>BuildError: Could not build url for endpoint main.dashboard</code> olsa: <code>app/main.py</code> hələ mövcud deyil; əvvəlki mərhələləri tamamlayın.</li>
+    <li>Şablonda naviqasiyada başqa modulların linkini görsəniz: Dərs 03-də yalnız <code>students.list_students</code> linki olmalıdır.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.3</span><h3>app/templates/login.html — giriş formu</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>base.html</code>-i genişləndirir. Form <code>method="post"</code> ilə göndərilir; gizli <code>csrf_token</code> sahəsi mütləqdir, çünki POST sorğularını app factory CSRF ilə yoxlayır. İstifadəçi adı və parol sahələrinin <code>name</code> atributları <code>request.form.get("username")</code> və <code>request.form.get("password")</code> adları ilə eynidir. Demo giriş mətni öyrənmə üçün göstərilir; productionda silinməlidir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · login şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/login.html
+nano app/templates/login.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/login.html</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Giriş — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;row justify-content-center&quot;&gt;
+  &lt;div class=&quot;col-md-5 col-lg-4&quot;&gt;
+    &lt;div class=&quot;card shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body p-4&quot;&gt;
+        &lt;h1 class=&quot;h4 mb-1&quot;&gt;Məktəb ERP&lt;/h1&gt;
+        &lt;p class=&quot;text-muted mb-4&quot;&gt;İdarəetmə panelinə giriş&lt;/p&gt;
+
+        &lt;form method=&quot;post&quot;&gt;
+          &lt;input type=&quot;hidden&quot; name=&quot;csrf_token&quot; value=&quot;{{ csrf_token() }}&quot;&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label for=&quot;username&quot; class=&quot;form-label&quot;&gt;İstifadəçi adı&lt;/label&gt;
+            &lt;input type=&quot;text&quot; class=&quot;form-control&quot; id=&quot;username&quot; name=&quot;username&quot;
+                   autocomplete=&quot;username&quot; required autofocus&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;mb-3&quot;&gt;
+            &lt;label for=&quot;password&quot; class=&quot;form-label&quot;&gt;Parol&lt;/label&gt;
+            &lt;input type=&quot;password&quot; class=&quot;form-control&quot; id=&quot;password&quot; name=&quot;password&quot;
+                   autocomplete=&quot;current-password&quot; required&gt;
+          &lt;/div&gt;
+          &lt;button type=&quot;submit&quot; class=&quot;btn btn-primary w-100&quot;&gt;Daxil ol&lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;p class=&quot;text-muted small mt-4 mb-0&quot;&gt;
+          Demo giriş: &lt;code&gt;admin&lt;/code&gt; / &lt;code&gt;DemoPass123!&lt;/code&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/login.html</code> <b>33</b> olmalıdır. Formda <code>name="csrf_token"</code>, <code>name="username"</code> və <code>name="password"</code> sahələri olmalıdır. Səhifə hələ konkret istifadəçi üçün deyil — hamı üçün açıq login pəncərəsidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>UndefinedError: csrf_token is undefined</code> olsa: app factory-dəki <code>context_processor</code> hələ yoxdur; Mərhələ 7-yə keçin.</li>
+    <li>Formada token sahəsi yoxdursa: <code>&lt;input type="hidden" name="csrf_token" value="{{ csrf_token() }}"&gt;</code> sətrini yoxlayın.</li>
+    <li><code>TemplateSyntaxError</code> olsa: şablonu tam kopyalayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.4</span><h3>app/templates/dashboard.html — əsas göstəricilər</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>counts</code> sözlüyündən beş sayı, <code>upcoming</code> siyahısından isə yaxınlaşan imtahanları göstərir. Jinja-da <code>{{ counts.students }}</code> sözlük açarının dəyərini çap edir; <code>{% for exam in upcoming %}</code> hər imtahan üçün bir sətir yaradır. <code>{% else %}</code> isə siyahı boş olanda göstərilən mətndir. Cədvəlin sonunda <code>exam.room_name or &#39;—&#39;</code> otaq yoxdursa tire qoyur. Bu dərsdə müəllim/sinif linkləri çıxarılıb — modul 03B-də gələcək.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · dashboard şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/dashboard.html
+nano app/templates/dashboard.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/dashboard.html</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Panel — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Panel&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;Məktəbin əsas göstəriciləri&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;row g-3 mb-4&quot;&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Aktiv şagirdlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.students }}&lt;/div&gt;
+        &lt;a class=&quot;small text-decoration-none&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;) }}&quot;&gt;Siyahıya bax&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Müəllimlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.teachers }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Siniflər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.classes }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Valideynlər&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.guardians }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;col-6 col-lg&quot;&gt;
+    &lt;div class=&quot;card h-100 shadow-sm&quot;&gt;
+      &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class=&quot;text-muted small&quot;&gt;Həftəlik dərs&lt;/div&gt;
+        &lt;div class=&quot;display-6 fw-semibold&quot;&gt;{{ counts.timetable }}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;card-header bg-white fw-semibold&quot;&gt;Yaxınlaşan imtahanlar&lt;/div&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;&lt;th&gt;Tarix&lt;/th&gt;&lt;th&gt;Başlanğıc&lt;/th&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Fənn&lt;/th&gt;&lt;th&gt;Otaq&lt;/th&gt;&lt;th&gt;Qalan gün&lt;/th&gt;&lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for exam in upcoming %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ exam.exam_date }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.start_time }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.class_name }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.subject_name }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.room_name or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ exam.days_until }}&lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;6&quot; class=&quot;text-muted&quot;&gt;Yaxınlaşan imtahan yoxdur.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/dashboard.html</code> <b>79</b> olmalıdır. <code>href="/teachers/"</code> və <code>href="/classes/"</code> bu şablonda olmamalıdır; “Müəllimlər” və “Siniflər” yalnız sayğac başlığı kimi qalır. “Aktiv şagirdlər” kartında <code>url_for('students.list_students')</code> linki var.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>BuildError</code> alırsınızsa: keçidlərdən birində hələ mövcud olmayan endpoint qalıb — <code>teachers.list_teachers</code> sətirini silin.</li>
+    <li><code>TypeError: 'dict' object has no attribute</code> olsa: dashboard-a <code>counts</code> ötürülməyib; <code>app/main.py</code>-i yoxlayın.</li>
+    <li>Şablonda “Yaxınlaşan imtahanlar” cədvəli görünmürsə: fayl yarımçıq kopyalanıb.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.5</span><h3>app/templates/students/list.html — filtr və cədvəl</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu şablon <code>students</code> siyahısından cədvəl qurur; <code>total</code> sayını başlıqda göstərir. GET forması <code>q</code>, <code>class_id</code>, <code>status</code> parametrlərini URL-ə əlavə edir — yəni filtr nəticəsi URL-də qalır. Cədvəldə ad, soyad, sinif, şəxsiyyət nömrəsi və status göstərilir. Sonda <code>pages &gt; 1</code> olanda əvvəlki/sonrakı səhifə linkləri <code>url_for</code> ilə qurulur; filtr parametrləri də həmin linklərə ötürülür ki, səhifə dəyişəndə filtr itməsin.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · siyahı şablonu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/templates/students/list.html
+nano app/templates/students/list.html</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/templates/students/list.html</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>{% extends &quot;base.html&quot; %}
+{% block title %}Şagirdlər — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2&quot;&gt;
+  &lt;div&gt;
+    &lt;h1 class=&quot;h3 mb-1&quot;&gt;Şagirdlər&lt;/h1&gt;
+    &lt;p class=&quot;text-muted mb-0&quot;&gt;Cəmi {{ total }} nəticə&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm mb-3&quot;&gt;
+  &lt;div class=&quot;card-body&quot;&gt;
+    &lt;form class=&quot;row g-2 align-items-end&quot; method=&quot;get&quot;&gt;
+      &lt;div class=&quot;col-md-5&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;q&quot;&gt;Axtarış&lt;/label&gt;
+        &lt;input class=&quot;form-control&quot; id=&quot;q&quot; name=&quot;q&quot; value=&quot;{{ q }}&quot; placeholder=&quot;Ad, soyad və ya şəxsiyyət nömrəsi&quot;&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-3&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;class_id&quot;&gt;Sinif&lt;/label&gt;
+        &lt;select class=&quot;form-select&quot; id=&quot;class_id&quot; name=&quot;class_id&quot;&gt;
+          &lt;option value=&quot;&quot;&gt;Bütün siniflər&lt;/option&gt;
+          {% for c in classes %}
+          &lt;option value=&quot;{{ c.id }}&quot; {{ &#x27;selected&#x27; if class_id == (c.id|string) else &#x27;&#x27; }}&gt;{{ c.name }}&lt;/option&gt;
+          {% endfor %}
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-2&quot;&gt;
+        &lt;label class=&quot;form-label small&quot; for=&quot;status&quot;&gt;Status&lt;/label&gt;
+        &lt;select class=&quot;form-select&quot; id=&quot;status&quot; name=&quot;status&quot;&gt;
+          &lt;option value=&quot;&quot;&gt;Hamısı&lt;/option&gt;
+          &lt;option value=&quot;active&quot; {{ &#x27;selected&#x27; if status == &#x27;active&#x27; else &#x27;&#x27; }}&gt;Aktiv&lt;/option&gt;
+          &lt;option value=&quot;inactive&quot; {{ &#x27;selected&#x27; if status == &#x27;inactive&#x27; else &#x27;&#x27; }}&gt;Deaktiv&lt;/option&gt;
+          &lt;option value=&quot;graduated&quot; {{ &#x27;selected&#x27; if status == &#x27;graduated&#x27; else &#x27;&#x27; }}&gt;Məzun&lt;/option&gt;
+          &lt;option value=&quot;transferred&quot; {{ &#x27;selected&#x27; if status == &#x27;transferred&#x27; else &#x27;&#x27; }}&gt;Transfer&lt;/option&gt;
+          &lt;option value=&quot;expelled&quot; {{ &#x27;selected&#x27; if status == &#x27;expelled&#x27; else &#x27;&#x27; }}&gt;Xaric&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;col-md-2 d-grid&quot;&gt;
+        &lt;button class=&quot;btn btn-outline-primary&quot; type=&quot;submit&quot;&gt;Filtrlə&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card shadow-sm&quot;&gt;
+  &lt;div class=&quot;table-responsive&quot;&gt;
+    &lt;table class=&quot;table table-hover align-middle mb-0&quot;&gt;
+      &lt;thead class=&quot;table-light&quot;&gt;
+        &lt;tr&gt;
+          &lt;th&gt;Ad&lt;/th&gt;&lt;th&gt;Soyad&lt;/th&gt;&lt;th&gt;Sinif&lt;/th&gt;&lt;th&gt;Şəxsiyyət nömrəsi&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {% for s in students %}
+        &lt;tr&gt;
+          &lt;td&gt;{{ s.first_name }}&lt;/td&gt;
+          &lt;td&gt;{{ s.last_name }}&lt;/td&gt;
+          &lt;td&gt;{{ s.class_name or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;{{ s.national_id or &#x27;—&#x27; }}&lt;/td&gt;
+          &lt;td&gt;
+            &lt;span class=&quot;badge {{ &#x27;bg-success&#x27; if s.status == &#x27;active&#x27; else &#x27;bg-secondary&#x27; }}&quot;&gt;{{ s.status }}&lt;/span&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;
+        {% else %}
+        &lt;tr&gt;&lt;td colspan=&quot;5&quot; class=&quot;text-muted&quot;&gt;Uyğun şagird tapılmadı.&lt;/td&gt;&lt;/tr&gt;
+        {% endfor %}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+{% if pages &gt; 1 %}
+&lt;nav class=&quot;mt-3&quot; aria-label=&quot;Səhifələr&quot;&gt;
+  &lt;ul class=&quot;pagination justify-content-center&quot;&gt;
+    &lt;li class=&quot;page-item {{ &#x27;disabled&#x27; if page &lt;= 1 else &#x27;&#x27; }}&quot;&gt;
+      &lt;a class=&quot;page-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;, q=q, class_id=class_id, status=status, page=page-1) }}&quot;&gt;Əvvəlki&lt;/a&gt;
+    &lt;/li&gt;
+    &lt;li class=&quot;page-item disabled&quot;&gt;&lt;span class=&quot;page-link&quot;&gt;{{ page }} / {{ pages }}&lt;/span&gt;&lt;/li&gt;
+    &lt;li class=&quot;page-item {{ &#x27;disabled&#x27; if page &gt;= pages else &#x27;&#x27; }}&quot;&gt;
+      &lt;a class=&quot;page-link&quot; href=&quot;{{ url_for(&#x27;students.list_students&#x27;, q=q, class_id=class_id, status=status, page=page+1) }}&quot;&gt;Sonrakı&lt;/a&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+{% endif %}
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l app/templates/students/list.html</code> <b>85</b> olmalıdır. Şablonda “Yeni şagird” və “Bax” linkləri olmamalıdır — o route-lar hələ 03B-də yoxdur. Filtr formu <code>method="get"</code> olmalıdır; səhifələmə linkləri <code>q</code>, <code>class_id</code>, <code>status</code> parametrlərini saxlamalıdır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>BuildError</code> olsa: şablonda <code>students.student_detail</code> və ya <code>student_new</code> göstərilirsə, onları silin.</li>
+    <li>Filtr işləmirsə: formun <code>method="get"</code> olduğunu yoxlayın.</li>
+    <li>Nəticələr boş görünürsə: <code>students.py</code> düzgün kopyalanıb? <code>py_compile</code> və testləri təkrar yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">6.6</span><h3>Xəta şablonları: 400, 403, 404, 500</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Tətbiq nə vaxtsa xəta verə bilər. Biz xətanın status koduna uyğun səhifə göstəririk: <b>400</b> — sorğu düzgün deyil (məs. CSRF tokeni səhv), <b>403</b> — icazə yoxdur, <b>404</b> — səhifə tapılmadı, <b>500</b> — gözlənilməz server xətası. Dörd şablon da <code>base.html</code>-i genişləndirir. Onları köhnə dərsdəki fayllardan köçürmək kifayətdir; mətnləri qısa və aydın olmalıdır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · xəta şablonlarını köçür</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+mkdir -p app/templates/errors
+cp ~/Məktəb_ERP-si/app/templates/errors/*.html app/templates/errors/
+ls -1 app/templates/errors</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Dörd şablonun tam məzmunu</b></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>--- 400.html ---
+{% extends &quot;base.html&quot; %}
+{% block title %}400 — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;alert alert-warning&quot;&gt;
+  &lt;h1 class=&quot;h4&quot;&gt;Sorğu düzgün deyil (400)&lt;/h1&gt;
+  &lt;p class=&quot;mb-0&quot;&gt;Formanın təhlükəsizlik tokeni uyğun deyil. Səhifəni yeniləyib yenidən cəhd edin.&lt;/p&gt;
+&lt;/div&gt;
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) }}&quot;&gt;Panelə qayıt&lt;/a&gt;
+{% endblock %}
+
+--- 403.html ---
+{% extends &quot;base.html&quot; %}
+{% block title %}403 — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;alert alert-danger&quot;&gt;
+  &lt;h1 class=&quot;h4&quot;&gt;İcazə yoxdur (403)&lt;/h1&gt;
+  &lt;p class=&quot;mb-0&quot;&gt;Bu səhifəni görmək və ya bu əməliyyatı etmək üçün icazəniz yoxdur.&lt;/p&gt;
+&lt;/div&gt;
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) }}&quot;&gt;Panelə qayıt&lt;/a&gt;
+{% endblock %}
+
+--- 404.html ---
+{% extends &quot;base.html&quot; %}
+{% block title %}404 — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;alert alert-warning&quot;&gt;
+  &lt;h1 class=&quot;h4&quot;&gt;Səhifə tapılmadı (404)&lt;/h1&gt;
+  &lt;p class=&quot;mb-0&quot;&gt;Axtardığınız səhifə və ya qeyd mövcud deyil.&lt;/p&gt;
+&lt;/div&gt;
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) }}&quot;&gt;Panelə qayıt&lt;/a&gt;
+{% endblock %}
+
+--- 500.html ---
+{% extends &quot;base.html&quot; %}
+{% block title %}500 — Məktəb ERP{% endblock %}
+{% block content %}
+&lt;div class=&quot;alert alert-danger&quot;&gt;
+  &lt;h1 class=&quot;h4&quot;&gt;Sistem xətası (500)&lt;/h1&gt;
+  &lt;p class=&quot;mb-0&quot;&gt;Gözlənilməz xəta baş verdi. Müəllimə müraciət edin.&lt;/p&gt;
+&lt;/div&gt;
+&lt;a class=&quot;btn btn-outline-secondary&quot; href=&quot;{{ url_for(&#x27;main.dashboard&#x27;) }}&quot;&gt;Panelə qayıt&lt;/a&gt;
+{% endblock %}</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>ls -1 app/templates/errors</code> dörd faylı göstərməlidir: <code>400.html</code>, <code>403.html</code>, <code>404.html</code>, <code>500.html</code>. App factory-də həmin statusların handler-ləri Mərhələ 7-də qoşulacaq.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Fayl kopyalanmırsa: köhnə qovluqda <code>ls ~/Məktəb_ERP-si/app/templates/errors</code> ilə adları yoxlayın.</li>
+    <li>Şablonda <code>url_for</code> xətası olsa: <code>main.dashboard</code> hələ mövcuddur?</li>
+    <li>Bir faylın adı səhvdirsə: 400, 403, 404, 500 dəqiq olmalıdır.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 6 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Jinja2 nədir?</li>
+      <li><code>extends</code> və <code>block</code> nə üçündür?</li>
+      <li>Nə üçün bütün filtrlər <code>method="get"</code> ilə göndərilir?</li>
+      <li><code>{{ current_user.full_name }}</code> nə edir?</li>
+      <li>Nə üçün <code>app/templates/errors</code> içində dörd fayl var?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Flask-ın istifadə etdiyi HTML şablon mühərriki — dəyişənləri və dövrləri HTML-ə qoşur.</li>
+        <li><code>extends</code> ana şablonu miras alır; <code>block</code> isə övlad şablonun dolduracağı yeri göstərir.</li>
+        <li>Filtr nəticəsi URL-də qalır; linki kopyalamaq və yeniləmək olur, həm də kitab işarəsi kimi saxlanır.</li>
+        <li>Cari istifadəçinin tam adını Jinja tərəfindən HTML-ə yazır; Flask avtomatik qaçış edir.</li>
+        <li>HTTP xəta statuslarına (400, 403, 404, 500) uyğun istifadəçi səhifəsi göstərmək üçün.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m7">
+  <h2><span class="reqem">08</span> Mərhələ 7 — App factory: hər şeyi bir yerə yığ</h2>
+  <p class="lead-sm">
+    İndi bütün modulları bir-birinə bağlayan <code>app/__init__.py</code>
+    faylını yazırıq. O, <code>create_app()</code> funksiyasını təqdim edir:
+    Flask tətbiqini yaradır, <code>.env</code> ayarlarını oxuyur, DB hovuzunu
+    açır, blueprint-ləri qeydiyyatdan keçirir. Hər sorğudan əvvəl
+    istifadəçini sessiyadan yükləyir, POST sorğularında CSRF tokenini
+    yoxlayır, şablonlara <code>current_user</code> və <code>csrf_token</code>
+    verir və xəta səhifələrini qeydiyyatdan keçirir.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: app factory nədir?</span>
+    <p>
+      Qısacası, “tətbiqi qaytaran funksiya” deyə bilərik.
+      <code>create_app(test_config=None)</code> hər çağırışda təmiz bir Flask
+      tətbiqi qaytarır. Niyə sadəcə faylın içində <code>app = Flask(__name__)</code>
+      yazmırıq? Çünki testlərdə <code>create_app({"TESTING": True})</code>
+      kimi ayrıca konfiqurasiya verə bilərik; tətbiqi iki fərqli vəziyyətdə
+      qaldırmaq asan olur.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.1</span><h3>app/__init__.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu faylda <code>create_app()</code> funksiyası var. Əvvəlcə <code>load_dotenv()</code> <code>.env</code> faylını oxuyur, sonra <code>app.config.from_mapping(...)</code> ilə SECRET_KEY və DB bağlantı ayarları qoyulur. <code>db.init_app(app)</code> hovuzu açır. <code>app.register_blueprint(...)</code> hər üç Blueprint-i qeydiyyatdan keçirir. <code>@app.before_request</code> ilə işarələnmiş <code>load_user()</code> hər sorğudan əvvəl sessiyadakı <code>user_id</code>-ə görə <code>g.user</code>-i doldurur; <code>csrf_protect()</code> isə POST sorğusunda tokini yoxlayır. <code>@app.context_processor</code> bütün şablonlara <code>current_user</code> və <code>csrf_token</code> funksiyasını ötürür; <code>@app.errorhandler</code> isə 400/403/404/500 səhifələrini göstərir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · app factory faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; app/__init__.py
+nano app/__init__.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>app/__init__.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>&quot;&quot;&quot;Flask tətbiqinin fabriki — Dərs 03 (əsas hissə).&quot;&quot;&quot;
+import os
+import secrets
+
+from dotenv import load_dotenv
+from flask import Flask, abort, g, render_template, request, session
+
+from . import db
+from .auth import auth_bp
+from .main import main_bp
+from .students import students_bp
+
+
+def get_csrf_token():
+    token = session.get(&quot;csrf_token&quot;)
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session[&quot;csrf_token&quot;] = token
+    return token
+
+
+def create_app(test_config=None):
+    load_dotenv()
+
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=os.getenv(&quot;SECRET_KEY&quot;, &quot;dev-secret-change-me&quot;),
+        DB_HOST=os.getenv(&quot;DB_HOST&quot;, &quot;127.0.0.1&quot;),
+        DB_PORT=os.getenv(&quot;DB_PORT&quot;, &quot;5432&quot;),
+        DB_NAME=os.getenv(&quot;DB_NAME&quot;, &quot;mekteb_erp&quot;),
+        DB_USER=os.getenv(&quot;DB_USER&quot;, &quot;mekteb_app&quot;),
+        DB_PASSWORD=os.getenv(&quot;DB_PASSWORD&quot;, &quot;&quot;),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE=&quot;Lax&quot;,
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    db.init_app(app)
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(main_bp)
+    app.register_blueprint(students_bp)
+
+    @app.before_request
+    def load_user():
+        g.user = None
+        user_id = session.get(&quot;user_id&quot;)
+        if user_id:
+            user = db.query(
+                &quot;&quot;&quot;
+                SELECT
+                  u.id, u.username, u.full_name,
+                  r.code AS role_code,
+                  COALESCE(array_agg(p.code) FILTER (WHERE p.code IS NOT NULL), &#x27;{}&#x27;) AS permissions
+                FROM mekteb.users u
+                JOIN mekteb.roles r ON r.id = u.role_id
+                LEFT JOIN mekteb.role_permissions rp ON rp.role_id = r.id
+                LEFT JOIN mekteb.permissions p ON p.id = rp.permission_id
+                WHERE u.id = %s AND u.is_active = true
+                GROUP BY u.id, u.username, u.full_name, r.code
+                &quot;&quot;&quot;,
+                (user_id,),
+                one=True,
+            )
+            if user:
+                g.user = user
+            else:
+                session.clear()
+
+    @app.before_request
+    def csrf_protect():
+        if request.method == &quot;POST&quot;:
+            token = request.form.get(&quot;csrf_token&quot;, &quot;&quot;)
+            if not token or token != session.get(&quot;csrf_token&quot;):
+                abort(400)
+
+    @app.context_processor
+    def inject_globals():
+        return {&quot;current_user&quot;: g.get(&quot;user&quot;), &quot;csrf_token&quot;: get_csrf_token}
+
+    @app.errorhandler(400)
+    def error_400(error):
+        return render_template(&quot;errors/400.html&quot;), 400
+
+    @app.errorhandler(403)
+    def error_403(error):
+        return render_template(&quot;errors/403.html&quot;), 403
+
+    @app.errorhandler(404)
+    def error_404(error):
+        return render_template(&quot;errors/404.html&quot;), 404
+
+    @app.errorhandler(500)
+    def error_500(error):
+        return render_template(&quot;errors/500.html&quot;), 500
+
+    return app</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tətbiqi yarat</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m py_compile app/__init__.py
+.venv/bin/python -c &quot;from app import create_app; a=create_app(); print(&#x27;ROUTE SAYI&#x27;, len(list(a.url_map.iter_rules()))); print(&#x27;DB&#x27;, a.config[&#x27;DB_NAME&#x27;])&quot;</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>py_compile</code> xəta verməməlidir. İkinci əmr <code>ROUTE SAYI 7</code> kimi (static daxil) və <code>DB mekteb_erp</code> göstərməlidir. Bu, tətbiqin ilk dəfə uğurla yarandığı andır.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>ModuleNotFoundError: No module named app</code> olsa: <code>~/mekteb-erp</code> qovluğunda olduğunuzu yoxlayın.</li>
+    <li><code>ImportError: cannot import name ...</code> olsa: əvvəlki modulların adlarını və faylların mövcudluğunu yoxlayın.</li>
+    <li><code>KeyError: DB_NAME</code> olsa: <code>.env</code>-də <code>DB_NAME=mekteb_erp</code> olduğunu yoxlayın.</li>
+    <li><code>connection refused</code> olsa: PostgreSQL işləmir; <code>brew services start postgresql@18</code>.</li>
+    <li><code>ROUTE SAYI</code> 7 deyilsə: <code>app.url_map</code> çıxışına baxıb hansı blueprint-in qeydiyyatdan keçmədiyini tapın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">7.2</span><h3>İlk test client: login səhifəsi və yönləndirmə</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Flask-ın <code>app.test_client()</code> aləti brauzer olmadan sorğu göndərməyə imkan verir. Bu kiçik skript <code>GET /</code>-in girişsiz olaraq login-ə yönləndirdiyini, <code>/login</code>-in 200 qaytardığını yoxlayır. <code>follow_redirects=False</code> isə yönləndirməni izləməməyi tapşırır. Skript yalnız oxuyur: bazada heç nə dəyişmir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · ilk test client</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python - &lt;&lt;&#x27;PY&#x27;
+from app import create_app
+app = create_app({&quot;TESTING&quot;: True})
+with app.test_client() as client:
+    r = client.get(&quot;/&quot;, follow_redirects=False)
+    print(&quot;GET / -&gt;&quot;, r.status_code, r.headers.get(&quot;Location&quot;))
+    r = client.get(&quot;/login&quot;)
+    print(&quot;GET /login -&gt;&quot;, r.status_code, &quot;csrf&quot; if b&quot;csrf_token&quot; in r.data else &quot;CSRF YOX&quot;)
+PY</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Çıxış <code>GET / -> 302 /login?next=/?</code> və <code>GET /login -> 200 csrf</code> olmalıdır. <code>302</code> “başqa səhifəyə yönləndir”“ deməkdir; <code>200</code> isə səhifənin uğurla gəldiyini bildirir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>TemplateNotFound</code> olsa: şablon fayllarının adına və yerinə baxın.</li>
+    <li><code>UndefinedError: csrf_token</code> olsa: <code>context_processor</code> faylda varmı?</li>
+    <li><code>BuildError</code> olsa: şablonda yox olan endpoint-ə link qalıb — məs. müəllim/sinif linkini çıxarın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 7 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>App factory nə qaytarır?</li>
+      <li>Nə üçün <code>create_app(test_config=None)</code> parametri var?</li>
+      <li><code>before_request</code> funksiyası nə vaxt işləyir?</li>
+      <li><code>g.user</code> nə məqsədlə yaradılır?</li>
+      <li>CSRF tokeni olmayan POST sorğusuna nə cavab verilir?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>Hazır Flask tətbiqi obyekti.</li>
+        <li>Testlərdə və ya başqa mühitdə konfiqurasiyanı dəyişmək üçün.</li>
+        <li>Hər HTTP sorğusunun əvvəlində, view çağırılmazdan əvvəl.</li>
+        <li>Cari sorğuda giriş etmiş istifadəçini bütün funksiyalara və şablonlara çatdırmaq üçün.</li>
+        <li><code>400 Bad Request</code> və uyğun xəta səhifəsi.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+
+<section class="section" id="m8">
+  <h2><span class="reqem">09</span> Mərhələ 8 — Flask serverini işə sal və brauzerdə yoxla</h2>
+  <p class="lead-sm">
+    Tətbiq artıq yaradılır; indi onu həqiqi HTTP server kimi qaldırırıq.
+    Flask-ın inkişaf üçün nəzərdə tutulmuş <code>run</code> serveri
+    <code>127.0.0.1:8000</code> ünvanında dinləyəcək. Brauzerdə bu ünvana
+    girib login, dashboard və şagird siyahısını görəcəksiniz.
+    Sonda serveri <b>Ctrl+C</b> ilə dayandıracağıq.
+  </p>
+  <div class="callout tip">
+    <span class="label">Yeni anlayış: localhost, port və status kodu</span>
+    <p>
+      <b>127.0.0.1</b> — “bu kompüter” deməkdir; <b>localhost</b> da eyni
+      mənadadır. <b>8000</b> isə <b>port</b>-dur: bir kompüterdə bir neçə
+      proqram fərqli portlarda eyni vaxtda işləyə bilər. Server cavabının
+      əvvəlində <b>status kodu</b> olur: <code>200</code> uğurlu,
+      <code>302</code> başqa ünvana yönləndirmə, <code>400</code> sorğu
+      xətası, <code>403</code> icazə yoxdur, <code>404</code> tapılmadı,
+      <code>500</code> server xətası.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.1</span><h3>Flask serverini işə sal</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu əmr tətbiqi <code>127.0.0.1:8000</code> ünvanında qaldırır. <code>-m flask</code> Flask-ın komanda sətri alətini işlədir; <code>--app app</code> <code>app/__init__.py</code> faylındakı <code>create_app()</code> fabrikini tapır. <code>--host 127.0.0.1</code> serveri yalnız bu Mac-dan əlçatan edir, <code>--port 8000</code> isə portu göstərir. <code>--no-reload</code> isə fayl dəyişəndə serverin avtomatik yenidən başlamasını söndürür — dərsdə bu daha stabildir. Terminal bu proses dayandırılana qədər açıq qalır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · Flask serveri (Terminal 1)</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python -m flask --app app run --host 127.0.0.1 --port 8000 --no-reload</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Terminalda <code>Serving Flask app 'app'</code>, <code>Debug mode: off</code> və <code>Running on http://127.0.0.1:8000</code> sətirləri görünməlidir. Terminal bloklanır: bu, normaldır — server işləyir. Dayandırmaq üçün həmin terminalda <b>Ctrl+C</b>.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Address already in use</code> olsa: 8000 portu başqa proqram tərəfindən istifadə olunur. <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code> ilə baxın; əvvəlki Flask serverinizdirsə <code>Ctrl+C</code> ilə dayandırın.</li>
+    <li><code>Could not import 'app'</code> olsa: <code>~/mekteb-erp</code> qovluğunda olduğunuzu yoxlayın; <code>app/__init__.py</code> mövcuddur?</li>
+    <li><code>ModuleNotFoundError</code> olsa: <code>.venv/bin/python</code> ilə işlədiyinizi yoxlayın.</li>
+    <li><code>KeyError: DB_NAME</code> olsa: <code>.env</code> faylının layihə kökündə olduğunu yoxlayın.</li>
+  </ul>
+</details>
+
+
+  <div class="callout decision">
+    <span class="label">Brauzerdə nə etməli? — 5 addım</span>
+    <ol>
+      <li>Brauzeri açın və ünvana yazın: <code>http://127.0.0.1:8000/</code>.</li>
+      <li>Giriş etmədiyiniz üçün login səhifəsinə yönləndiriləcəksiniz. <code>admin</code> / <code>DemoPass123!</code> ilə daxil olun.</li>
+      <li>Dashboard-da <b>1000 aktiv şagird</b>, 64 müəllim, 40 sinif, 2000 valideyn və 1131 dərs sayı görünməlidir. Yaxınlaşan imtahanlar cədvəli də aşağıda olacaq.</li>
+      <li>Yuxarıdakı navbar-da <b>Şagirdlər</b> linkini açın. “Cəmi 1000 nəticə” yazısı, filtr forması və cədvəl görünəcək.</li>
+      <li>Axtarışa <code>Məmməd</code> yazın → <b>50 nəticə</b>. Səhifə 2-yə keçin → <b>2 / 40</b>. Sonra sağ üstdəki <b>Çıxış</b> düyməsi ilə çıxın.</li>
+    </ol>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">Brauzerdə təhlükəsizlik</span>
+    <p>
+      <code>DemoPass123!</code> yalnız təlim üçün demo hesabın paroludur.
+      Real istifadədə bütün demo parolları dəyişdirin; productionda
+      <code>DEBUG</code> söndürülmüş olmalıdır. <code>flask run</code> serveri
+      istehsal serveri deyil — Dərs 06–07-də Gunicorn və Nginx işlədəcəyik.
+    </p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.2</span><h3>Brauzer işləyirsə, curl ilə də yoxla (Terminal 2)</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Flask serveri birinci terminalda açıqdır; Mac-də <b>ikinci</b> bir Terminal açın. <code>curl</code> əmri URL-dən cavab alır; <code>-s</code> “səssiz” (proqres göstərmədən) işləyir, <code>-i</code> isə cavabın başlıqlarını (məsələn status və Location) göstərir. Aşağıdakı blok login səhifəsini götürür, CSRF tokenini kopyalayır, cookie faylı saxlayır, həmin cookie ilə login olur və şagird siyahısını açır. Bu, brauzer olmadan da tətbiqin işlədiyini sübut edir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · canlı HTTP yoxlaması (Terminal 2)</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd /tmp
+curl -s http://127.0.0.1:8000/health
+curl -s -c d03-cookie.txt http://127.0.0.1:8000/login -o d03-login.html
+TOKEN=$(sed -n &#x27;s/.*name=&quot;csrf_token&quot; value=&quot;\([^&quot;]*\)&quot;.*/\1/p&#x27; d03-login.html | head -1)
+curl -s -o /dev/null -w &#x27;%{http_code}\n&#x27; \
+  -b d03-cookie.txt -c d03-cookie.txt \
+  --data-urlencode &quot;username=admin&quot; --data-urlencode &quot;password=DemoPass123!&quot; \
+  --data-urlencode &quot;csrf_token=$TOKEN&quot; http://127.0.0.1:8000/login
+curl -s -b d03-cookie.txt http://127.0.0.1:8000/students/ | grep -c &#x27;Cəmi 1000 nəticə&#x27;
+curl -s -b d03-cookie.txt --get --data-urlencode &#x27;q=Məmməd&#x27; http://127.0.0.1:8000/students/ | grep -c &#x27;Cəmi 50 nəticə&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci sətir <code>{"db":true,"status":"ok"}</code> göstərməlidir. POST <code>/login</code> nəticəsi <b>302</b> olmalıdır. Növbəti iki <code>grep -c</code> isə <b>1</b> və <b>1</b> qaytarmalıdır — yəni “Cəmi 1000 nəticə” və “Cəmi 50 nəticə” sətirləri tapıldı.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>Empty reply</code> / <code>Failed to connect</code> olsa: birinci terminalda Flask serveri hələ işləyir? Terminal 1-də xəta olubsa, onu yenidən başladın.</li>
+    <li>POST login 302 deyil: <code>cat d03-login.html | grep csrf_token</code> ilə tokeni yoxlayın; server loguna baxın.</li>
+    <li>grep 1 deyilsə: filtr son səhifəyə təsir edib? <code>/students/</code> ünvanını yoxlayın.</li>
+    <li><code>curl: command not found</code> olsa: macOS-da <code>curl</code> standartdır; Terminal PATH-ni yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">8.3</span><h3>Serveri dayandır və portun boşaldığını yoxla</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Birinci terminala qayıdın və <b>Ctrl+C</b> basın. Flask serveri dayanacaq və terminal yenidən əmr qəbul etməyə başlayacaq. Sonda verilən əmr 8000 portunda dinləyən prosesin olub-olmadığını yoxlayır; heç nə göstərmirsə, port boşdur. Server dayandıqdan sonra <code>curl</code> uğursuz olacaq — bu normaldır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · serveri dayandır</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Birinci terminalda:
+# Ctrl+C
+
+# Sonra yoxlama:
+lsof -nP -iTCP:8000 -sTCP:LISTEN || echo &#x27;OK: 8000 portu boşdur&#x27; </code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> Birinci terminalda <code>Ctrl+C</code> sonrası <code>KeyboardInterrupt</code> və ya sadəcə əmr prompt-u görünə bilər. İkinci terminalda <code>lsof</code> heç nə göstərmirsə, <code>OK: 8000 portu boşdur</code> yazılacaq. Serverlə əlaqəli kart faylları <code>/tmp</code>-də qalır, zərərsizdir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Ctrl+C işləmirsə: terminalda <code>pkill -f "flask --app app run"</code> işlədə bilərsiniz — diqqətlə, yalnız öz Flask serveriniz üçün.</li>
+    <li><code>lsof</code> hələ nəsə göstərirsə: həmin prosesin PID-inə baxıb dayandırın; adi <code>Ctrl+C</code> kifayət etməlidir.</li>
+    <li>Portun boş olduğunu gördükdən sonra Mərhələ 9-a keçin.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 8 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li><code>127.0.0.1</code> və <code>8000</code> nə deməkdir?</li>
+      <li>HTTP <code>302</code> statusu nə deməkdir?</li>
+      <li>Nə üçün bu dərsdə <code>flask run</code> işlədirik, Gunicorn deyil?</li>
+      <li>Brauzerdə admin ilə girəndə dashboard-da hansı 5 sayğac olmalıdır?</li>
+      <li>Nə üçün CSRF tokenini curl ilə login edərkən ayrıca götürmək lazımdır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li><code>127.0.0.1</code> — bu kompüter; <code>8000</code> — serverin dinlədiyi port.</li>
+        <li>Başqa ünvana yönləndirmə; brauzer <code>Location</code> başlığındakı ünvana gedir.</li>
+        <li><code>flask run</code> yalnız təlim və inkişaf üçündür; production serveri sonra Gunicorn/Nginx olacaq.</li>
+        <li>1000 aktiv şagird, 64 müəllim, 40 sinif, 2000 valideyn, 1131 həftəlik dərs.</li>
+        <li>Çünki Flask hər POST sorğusunu CSRF tokeni ilə yoxlayır; token yoxdursa 400 qaytarır.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="m9">
+  <h2><span class="reqem">10</span> Mərhələ 9 — Validator, tam skript və commit</h2>
+  <p class="lead-sm">
+    İndi bu dərsin bütün yoxlamalarını avtomatlaşdırırıq:
+    <code>scripts/yoxlama_03.py</code>. O, faylları, sintaksisi, app factory-ni,
+    DB hovuzunu, login/CSRF/logout axınını, dashboard-u, filtr/səhifələməni
+    və rol icazələrini yoxlayacaq. Sonda <b>80 PASS, 0 FAIL</b> görməliyik.
+    Sonra tam skripti yaradıb dəyişiklikləri Git-ə commit edəcəyik.
+  </p>
+  <div class="callout note">
+    <span class="label">Validator nəyi dəyişmir?</span>
+    <p>Validator yalnız oxuyucu sorğular göndərir. Baza məlumatını dəyişmir.
+    O, test üçün müvəqqəti bir <code>/_validator_private</code> route-u da
+    əlavə edir; yalnız prosesin yaddaşında yaşayır, koda yazılmır.</p>
+  </div>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.1</span><h3>scripts/yoxlama_03.py faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu validator Dərs 03-ün avtomatik qəbul skriptidir. Əvvəl faylları, mühiti, paketləri, statik faylların SHA-256-sını yoxlayır; sonra <code>create_app</code> ilə tətbiqi yaradır. Test client ilə girişsiz yönləndirməni, CSRF-siz POST-un 400 olduğunu, admin/müəllim girişini, cookie atributlarını, dashboard-dakı sayları, filtr nəticələrini, səhifələməni, SQL injection cəhdini, logout-u və 403 icazə yoxlamasını sınayır. Hər yoxlama <code>[PASS]</code> və ya <code>[FAIL]</code> çap edir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · validator faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/yoxlama_03.py
+nano scripts/yoxlama_03.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_03.py</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 03 — Flask tətbiqinin əsası üçün yoxlama.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_03.py
+
+Validator yalnız oxuyur; baza məlumatını dəyişmir.
+&quot;&quot;&quot;
+
+from pathlib import Path
+from importlib.metadata import version, PackageNotFoundError
+import hashlib
+import os
+import re
+import stat
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
+
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+def token_from(html_text):
+    match = re.search(r&#x27;name=&quot;csrf_token&quot;\s+value=&quot;([^&quot;]+)&quot;&#x27;, html_text)
+    return match.group(1) if match else None
+
+
+def has_count(html_text, n):
+    return f&quot;Cəmi {n} nəticə&quot; in html_text
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 03 YOXLAMASI (Flask tətbiqinin əsası)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR VƏ MÜHİT&quot;)
+FILES = [
+    &quot;.env&quot;, &quot;README.md&quot;, &quot;requirements.txt&quot;, &quot;requirements.lock&quot;,
+    &quot;app/__init__.py&quot;, &quot;app/db.py&quot;, &quot;app/decorators.py&quot;, &quot;app/auth.py&quot;,
+    &quot;app/main.py&quot;, &quot;app/students.py&quot;,
+    &quot;app/templates/base.html&quot;, &quot;app/templates/login.html&quot;,
+    &quot;app/templates/dashboard.html&quot;, &quot;app/templates/students/list.html&quot;,
+    &quot;app/templates/errors/400.html&quot;, &quot;app/templates/errors/403.html&quot;,
+    &quot;app/templates/errors/404.html&quot;, &quot;app/templates/errors/500.html&quot;,
+    &quot;app/static/app.css&quot;, &quot;app/static/vendor/bootstrap.min.css&quot;,
+    &quot;app/static/vendor/bootstrap.bundle.min.js&quot;, &quot;app/static/vendor/htmx.min.js&quot;,
+]
+missing = [name for name in FILES if not (ROOT / name).is_file()]
+check(not missing, f&quot;{len(FILES)} əsas fayl yerindədir&quot;)
+for name in missing:
+    print(&quot;    - yoxdur:&quot;, name)
+
+mode = stat.S_IMODE(os.stat(ROOT / &quot;.env&quot;).st_mode) if (ROOT / &quot;.env&quot;).is_file() else 0
+check(mode == 0o600, f&quot;.env hüququ 600-dür (indi {oct(mode)})&quot;)
+env_text = (ROOT / &quot;.env&quot;).read_text(encoding=&quot;utf-8&quot;) if (ROOT / &quot;.env&quot;).is_file() else &quot;&quot;
+check(&quot;SECRET_KEY=&quot; in env_text and &quot;dev-secret-change-me&quot; not in env_text,
+      &quot;SECRET_KEY .env-də real dəyərdir&quot;)
+check(&quot;DB_PASSWORD=&quot; in env_text, &quot;.env-də DB_PASSWORD var&quot;)
+
+section(&quot;2. PYTHON PAKETLƏRİ VƏ SİNTAKSİS&quot;)
+for name in [&quot;flask&quot;, &quot;werkzeug&quot;, &quot;jinja2&quot;, &quot;psycopg&quot;, &quot;psycopg-pool&quot;,
+             &quot;python-dotenv&quot;, &quot;gunicorn&quot;]:
+    try:
+        check(True, f&quot;{name} {version(name)}&quot;)
+    except PackageNotFoundError:
+        check(False, f&quot;{name} tapılmadı&quot;)
+
+import py_compile
+try:
+    for pyfile in sorted((ROOT / &quot;app&quot;).glob(&quot;*.py&quot;)):
+        py_compile.compile(str(pyfile), doraise=True)
+    check(True, f&quot;{len(list((ROOT / &#x27;app&#x27;).glob(&#x27;*.py&#x27;)))} app modulu kompilyasiya olunur&quot;)
+except Exception as exc:
+    check(False, f&quot;py_compile xətası: {exc}&quot;)
+
+expected_hashes = {
+    &quot;app/static/vendor/bootstrap.min.css&quot;:
+        &quot;3c8f27e6009ccfd710a905e6dcf12d0ee3c6f2ac7da05b0572d3e0d12e736fc8&quot;,
+    &quot;app/static/vendor/bootstrap.bundle.min.js&quot;:
+        &quot;0833b2e9c3a26c258476c46266e6877fc75218625162e0460be9a3a098a61c6c&quot;,
+    &quot;app/static/vendor/htmx.min.js&quot;:
+        &quot;e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447&quot;,
+}
+for path, digest in expected_hashes.items():
+    got = hashlib.sha256((ROOT / path).read_bytes()).hexdigest() if (ROOT / path).is_file() else &quot;&quot;
+    check(got == digest, f&quot;{Path(path).name} SHA-256 düzgündür&quot;)
+
+section(&quot;3. APP FACTORY VƏ DB HOVUZU&quot;)
+try:
+    from app import create_app
+    from app import db
+    from app.decorators import permission_required
+    app = create_app({&quot;TESTING&quot;: True})
+    check(True, &quot;create_app() uğurla işlədi&quot;)
+except Exception as exc:
+    check(False, f&quot;create_app() xətası: {exc}&quot;)
+    print(&quot;\n&quot; + &quot;=&quot; * 72)
+    print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+    print(&quot;=&quot; * 72)
+    sys.exit(1)
+
+check(app.config.get(&quot;SECRET_KEY&quot;) not in (None, &quot;&quot;, &quot;dev-secret-change-me&quot;),
+      &quot;app.config SECRET_KEY .env-dən götürülüb&quot;)
+check(app.config.get(&quot;DB_NAME&quot;) == &quot;mekteb_erp&quot;, &quot;app.config DB_NAME=mekteb_erp&quot;)
+check(app.config.get(&quot;DB_USER&quot;) == &quot;mekteb_app&quot;, &quot;app.config DB_USER=mekteb_app&quot;)
+check(app.config.get(&quot;SESSION_COOKIE_HTTPONLY&quot;) is True, &quot;session HttpOnly aktivdir&quot;)
+check(app.config.get(&quot;SESSION_COOKIE_SAMESITE&quot;) == &quot;Lax&quot;, &quot;session SameSite=Lax&quot;)
+
+endpoints = {r.endpoint for r in app.url_map.iter_rules()}
+for ep in [&quot;auth.login&quot;, &quot;auth.logout&quot;, &quot;main.dashboard&quot;, &quot;main.health&quot;,
+           &quot;students.list_students&quot;, &quot;static&quot;]:
+    check(ep in endpoints, f&quot;endpoint mövcuddur: {ep}&quot;)
+rules = {r.rule: r for r in app.url_map.iter_rules()}
+check(rules.get(&quot;/login&quot;) is not None and {&quot;GET&quot;, &quot;POST&quot;} &lt;= rules[&quot;/login&quot;].methods,
+      &quot;/login GET və POST qəbul edir&quot;)
+check(rules.get(&quot;/logout&quot;) is not None and &quot;POST&quot; in rules[&quot;/logout&quot;].methods,
+      &quot;/logout POST qəbul edir&quot;)
+check(&quot;/students/&quot; in rules, &quot;/students/ route mövcuddur&quot;)
+check(&quot;/health&quot; in rules, &quot;/health route mövcuddur&quot;)
+
+with app.app_context():
+    try:
+        one = db.query(&quot;SELECT 1 AS ok&quot;, one=True)
+        check(bool(one and one[&quot;ok&quot;]), &quot;db.query SELECT 1 -&gt; 1&quot;)
+        who = db.query(&quot;SELECT current_user AS u, current_database() AS d&quot;, one=True)
+        check(who[&quot;u&quot;] == &quot;mekteb_app&quot;, f&quot;DB bağlantısı mekteb_app ilədir: {who[&#x27;u&#x27;]}&quot;)
+        check(who[&quot;d&quot;] == &quot;mekteb_erp&quot;, f&quot;DB adı mekteb_erp-dir: {who[&#x27;d&#x27;]}&quot;)
+        n = db.query(&quot;SELECT count(*) AS n FROM mekteb.students&quot;, one=True)[&quot;n&quot;]
+        check(n == 1000, f&quot;şagird sayı 1000 (faktiki {n})&quot;)
+        n = db.query(&quot;SELECT count(*) AS n FROM mekteb.teachers&quot;, one=True)[&quot;n&quot;]
+        check(n == 64, f&quot;müəllim sayı 64 (faktiki {n})&quot;)
+        n = db.query(&quot;SELECT count(*) AS n FROM mekteb.classes&quot;, one=True)[&quot;n&quot;]
+        check(n == 40, f&quot;sinif sayı 40 (faktiki {n})&quot;)
+        n = db.query(&quot;SELECT count(*) AS n FROM mekteb.timetable_entries&quot;, one=True)[&quot;n&quot;]
+        check(n == 1131, f&quot;dərs cədvəli sətri sayı 1131 (faktiki {n})&quot;)
+        n = db.query(
+            &quot;SELECT count(*) AS n FROM mekteb.students &quot;
+            &quot;WHERE last_name ILIKE %s OR first_name ILIKE %s OR national_id ILIKE %s&quot;,
+            (&quot;%Məmməd%&quot;, &quot;%Məmməd%&quot;, &quot;%Məmməd%&quot;), one=True)[&quot;n&quot;]
+        check(n == 50, f&quot;parametrli sorğu 50 nəticə verir (faktiki {n})&quot;)
+    except Exception as exc:
+        check(False, f&quot;DB yoxlaması xətası: {exc}&quot;)
+
+# Test-only route: permission_required dekoratorunu yoxlamaq üçün.
+@app.route(&quot;/_validator_private&quot;)
+@permission_required(&quot;users.manage&quot;)
+def _validator_private():
+    return &quot;GİZLİ&quot;
+
+section(&quot;4. HTTP, CSRF, LOGIN VƏ COOKIE&quot;)
+with app.test_client() as client:
+    r = client.get(&quot;/&quot;, follow_redirects=False)
+    check(r.status_code == 302 and &quot;/login&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;),
+          &quot;girişsiz / -&gt; /login-ə 302&quot;)
+    check(&quot;next=&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;), &quot;login yönləndirməsində next var&quot;)
+
+    check(client.get(&quot;/health&quot;).status_code == 200,
+          &quot;girişsiz /health 200&quot;)
+    r = client.get(&quot;/students/&quot;, follow_redirects=False)
+    check(r.status_code == 302 and &quot;/login&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;),
+          &quot;girişsiz /students/ -&gt; login-ə 302&quot;)
+    r = client.get(&quot;/login&quot;)
+    token = token_from(r.get_data(as_text=True))
+    check(r.status_code == 200 and token is not None, &quot;login səhifəsi 200 + CSRF tokeni&quot;)
+    cookie = r.headers.get(&quot;Set-Cookie&quot;, &quot;&quot;)
+    check(&quot;HttpOnly&quot; in cookie and &quot;SameSite=Lax&quot; in cookie,
+          &quot;session cookie HttpOnly + SameSite=Lax&quot;)
+
+    r = client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;})
+    check(r.status_code == 400, &quot;CSRF tokeni olmadan POST /login -&gt; 400&quot;)
+
+    r = client.get(&quot;/login&quot;)
+    token = token_from(r.get_data(as_text=True))
+    r = client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                     &quot;csrf_token&quot;: &quot;yanlisdir&quot;})
+    check(r.status_code == 400, &quot;səhv CSRF tokeni -&gt; 400&quot;)
+
+    r = client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;SOYVARDIR&quot;,
+                                     &quot;csrf_token&quot;: token})
+    check(r.status_code == 200 and &quot;parol səhvdir&quot; in r.get_data(as_text=True),
+          &quot;yanlış parol -&gt; 200 + xəta mesajı&quot;)
+
+    r = client.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                     &quot;csrf_token&quot;: token})
+    check(r.status_code == 302 and r.headers.get(&quot;Location&quot;) == &quot;/&quot;,
+          &quot;admin ilə login -&gt; 302 /&quot;)
+    with client.session_transaction() as sess:
+        check(sess.get(&quot;user_id&quot;) == 1, &quot;sessiyada admin user_id saxlanılıb&quot;)
+
+    r = client.get(&quot;/&quot;)
+    body = r.get_data(as_text=True)
+    check(r.status_code == 200, &quot;admin ilə dashboard 200&quot;)
+    check(&quot;1000&quot; in body and &quot;Sistem Administratoru&quot; in body,
+          &quot;dashboard-da 1000 və admin adı görünür&quot;)
+    check(&quot;Məktəb ERP&quot; in body, &quot;navbar brand görünür&quot;)
+    check(&#x27;href=&quot;/teachers/&quot;&#x27; not in body and &#x27;href=&quot;/classes/&quot;&#x27; not in body,
+          &quot;hələ olmayan müəllim/sinif linkləri göstərilmir&quot;)
+
+    r = client.get(&quot;/login&quot;)
+    check(r.status_code == 302 and r.headers.get(&quot;Location&quot;) == &quot;/&quot;,
+          &quot;girişli halda /login -&gt; / 302&quot;)
+
+    r = client.get(&quot;/students/&quot;)
+    check(r.status_code == 200 and has_count(r.get_data(as_text=True), 1000),
+          &quot;/students/ 200, Cəmi 1000 nəticə&quot;)
+    check(&quot;Yeni şagird&quot; not in r.get_data(as_text=True),
+          &quot;Dərs 03-də hələ ‘Yeni şagird’ düyməsi yoxdur&quot;)
+
+    for label, qs, n in [
+        (&quot;axtarış Məmməd&quot;, {&quot;q&quot;: &quot;Məmməd&quot;}, 50),
+        (&quot;sinif filtiri class_id=1&quot;, {&quot;class_id&quot;: &quot;1&quot;}, 25),
+        (&quot;status=active&quot;, {&quot;status&quot;: &quot;active&quot;}, 1000),
+        (&quot;boş sinif filtri&quot;, {&quot;class_id&quot;: &quot;9999&quot;}, 0),
+    ]:
+        r = client.get(&quot;/students/&quot;, query_string=qs)
+        check(r.status_code == 200 and has_count(r.get_data(as_text=True), n),
+              f&quot;{label}: 200, Cəmi {n} nəticə&quot;)
+    r = client.get(&quot;/students/&quot;, query_string={&quot;q&quot;: &quot;&#x27; OR 1=1 --&quot;})
+    check(r.status_code == 200 and has_count(r.get_data(as_text=True), 0),
+          &quot;SQL injection cəhdi nəticəsizdir (parametrli sorğu)&quot;)
+
+    r = client.get(&quot;/students/&quot;, query_string={&quot;page&quot;: &quot;2&quot;})
+    check(r.status_code == 200 and &quot;2 / 40&quot; in r.get_data(as_text=True),
+          &quot;page=2 -&gt; 2 / 40&quot;)
+    r = client.get(&quot;/students/&quot;, query_string={&quot;page&quot;: &quot;abc&quot;})
+    check(r.status_code == 200 and &quot;1 / 40&quot; in r.get_data(as_text=True),
+          &quot;page=abc -&gt; səhifə 1&quot;)
+    r = client.get(&quot;/students/&quot;, query_string={&quot;class_id&quot;: &quot;9999&quot;})
+    check(&quot;Uyğun şagird tapılmadı.&quot; in r.get_data(as_text=True),
+          &quot;nəticə yoxdursa mesaj görünür&quot;)
+
+    r = client.get(&quot;/health&quot;)
+    data = r.get_json(silent=True) or {}
+    check(r.status_code == 200 and data.get(&quot;status&quot;) == &quot;ok&quot; and data.get(&quot;db&quot;) is True,
+          &quot;/health -&gt; 200, status=ok, db=true&quot;)
+
+    for path in [&quot;/static/app.css&quot;, &quot;/static/vendor/bootstrap.min.css&quot;,
+                 &quot;/static/vendor/bootstrap.bundle.min.js&quot;]:
+        r = client.get(path)
+        check(r.status_code == 200, f&quot;{path} 200&quot;)
+
+    r = client.get(&quot;/_validator_private&quot;)
+    check(r.status_code == 200, &quot;admin qadağan icazə route-una çatır (200)&quot;)
+
+    r = client.get(&quot;/no-such-address&quot;)
+    check(r.status_code == 404 and &quot;Səhifə tapılmadı&quot; in r.get_data(as_text=True),
+          &quot;naməlum URL -&gt; 404 səhifəsi&quot;)
+
+    body = client.get(&quot;/&quot;).get_data(as_text=True)
+    tok = token_from(body)
+    check(tok is not None, &quot;dashboard-da logout CSRF tokeni var&quot;)
+    r = client.post(&quot;/logout&quot;, data={&quot;csrf_token&quot;: tok})
+    check(r.status_code == 302 and r.headers.get(&quot;Location&quot;) == &quot;/login&quot;,
+          &quot;logout -&gt; 302 /login&quot;)
+    with client.session_transaction() as sess:
+        check(&quot;user_id&quot; not in sess, &quot;logout sessiyadan user_id-ni silir&quot;)
+    r = client.get(&quot;/students/&quot;, follow_redirects=False)
+    check(r.status_code == 302 and &quot;/login&quot; in r.headers.get(&quot;Location&quot;, &quot;&quot;),
+          &quot;logoutdan sonra /students/ -&gt; login&quot;)
+
+section(&quot;5. ROL İCAZƏSİ&quot;)
+with app.test_client() as anon:
+    r = anon.get(&quot;/_validator_private&quot;, follow_redirects=False)
+    check(r.status_code == 302, &quot;icazəli route girişsiz -&gt; 302 login&quot;)
+    r = anon.post(&quot;/logout&quot;)
+    check(r.status_code == 400, &quot;CSRF-siz logout -&gt; 400&quot;)
+
+with app.test_client() as teacher:
+    r = teacher.get(&quot;/login&quot;)
+    token = token_from(r.get_data(as_text=True))
+    r = teacher.post(&quot;/login&quot;, data={&quot;username&quot;: &quot;muellim01&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;,
+                                      &quot;csrf_token&quot;: token})
+    check(r.status_code == 302, &quot;muellim01 ilə login -&gt; 302&quot;)
+    r = teacher.get(&quot;/students/&quot;)
+    check(r.status_code == 200 and has_count(r.get_data(as_text=True), 1000),
+          &quot;müəllim students.view icazəsi ilə siyahını görür&quot;)
+    r = teacher.get(&quot;/_validator_private&quot;)
+    check(r.status_code == 403, &quot;müəllim users.manage icazəsi olmayan route-a 403 alır&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 03-ün əsas Flask tətbiqi Mac-da işləyir.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · sintaksis və işə salma</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+wc -l scripts/yoxlama_03.py
+.venv/bin/python -m py_compile scripts/yoxlama_03.py
+.venv/bin/python scripts/yoxlama_03.py | tail -4</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>wc -l</code> <b>307</b> göstərməlidir. <code>py_compile</code> xətasız olmalı, validatorun sonu <code>YEKUN NƏTİCƏ: 80 PASS, 0 FAIL</code> ilə bitməlidir. Əgər <code>[FAIL]</code> varsa, həmin sətrə uyğun mərhələyə qayıdın.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>py_compile</code> xətası: fayl tam kopyalanmayıb.</li>
+    <li>Validator 80 deyil: <code>[FAIL]</code> sətirini oxuyun; çox vaxt filə uyğun səhifə və ya route yoxdurdur.</li>
+    <li><code>TemplateNotFound</code> olsa: Mərhələ 6-daki şablonları yaratdığınızı yoxlayın.</li>
+    <li><code>TypeError</code> olsa: app factory-dəki funksiya adlarını və importları yoxlayın.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.2</span><h3>scripts/tam_yukleme_yoxlama_03.sh faylını yarat</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> Bu kiçik Bash skripti Dərs 03-ün tam yükləmə/yoxlama giriş nöqtəsidir. <code>--qur</code> rejimi <code>.venv</code>-dəki paketləri <code>requirements.txt</code> üzrə yeniləyir və <code>uv pip check</code> işlədir; <code>--yoxla</code> rejimi isə yalnız validatoru çağırır. Skript bazaya toxunmur, fayl silmir. Sonda validatorun nəticəsini birbaşa ekrana verir.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · tam skript faylı</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+: &gt; scripts/tam_yukleme_yoxlama_03.sh
+nano scripts/tam_yukleme_yoxlama_03.sh</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_03.sh</code> — tam kod</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 03 — Flask tətbiqinin əsası: yükləmə və yoxlama.
+#
+#   bash scripts/tam_yukleme_yoxlama_03.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_03.sh --yoxla
+#
+# --qur: .venv-dəki paketləri requirements.txt üzrə yeniləyir, sonra yoxlayır.
+# --yoxla: heç nə dəyişmədən yalnız yoxlama işlədir.
+# Bazaya heç bir INSERT/UPDATE/DELETE etmir.
+
+set -euo pipefail
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+
+usage() {
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;
+    echo &quot;  --qur    paketləri requirements.txt ilə yenilə, sonra yoxla&quot;
+    echo &quot;  --yoxla  yalnız Dərs 03 validatorunu işlət&quot;
+}
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then usage; exit 2; fi
+
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    if [[ ! -x .venv/bin/python ]]; then
+        echo &quot;❌ .venv yoxdur. Əvvəlcə Dərs 01-i tamamlayın.&quot;; exit 1
+    fi
+    uv pip install --python .venv/bin/python --requirement requirements.txt
+    uv pip check --python .venv/bin/python
+fi
+
+if [[ ! -f scripts/yoxlama_03.py ]]; then
+    echo &quot;❌ scripts/yoxlama_03.py yoxdur.&quot;; exit 1
+fi
+if [[ ! -f .env ]]; then
+    echo &quot;❌ .env yoxdur; Dərs 01-i yoxlayın.&quot;; exit 1
+fi
+
+echo &quot;=== DƏRS 03 YOXLAMASI ===&quot;
+exec .venv/bin/python scripts/yoxlama_03.py</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · yoxla</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+chmod +x scripts/tam_yukleme_yoxlama_03.sh
+bash -n scripts/tam_yukleme_yoxlama_03.sh
+wc -l scripts/tam_yukleme_yoxlama_03.sh
+bash scripts/tam_yukleme_yoxlama_03.sh --yoxla | tail -4</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>bash -n</code> xəta verməməlidir. <code>wc -l</code> <b>41</b> göstərməlidir. Sonda <code>80 PASS, 0 FAIL</code> görünməlidir. <code>--qur</code> rejimi paketləri yenidən yoxlayır; istənilən vaxt işlədilə bilər.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li><code>bash -n</code> xətası: faylı tam yenidən köçürün.</li>
+    <li><code>Permission denied</code>: <code>chmod +x</code> edin.</li>
+    <li><code>uv: command not found</code>: Dərs 01-in quraşdırma addımına baxın; <code>--yoxla</code> rejimi uv tələb etmir.</li>
+  </ul>
+</details>
+
+<div class="step">
+  <div class="step-head"><span class="step-no">9.3</span><h3>Dəyişiklikləri commit et</h3></div>
+<p class="purpose"><b>Kodun məqsədi:</b> İndi Dərs 03-də yaratdığımız bütün faylları Git səhnəsinə qoyub commit edirik. <code>git status --short</code> yeni faylları göstərir; <code>git add .</code> onları səhnəyə qoyur. <code>git diff --cached --stat</code> nə qədər sətir əlavə olunduğunu göstərir. Mesaj “Dərs 03: Flask tətbiqinin əsası” olacaq. <code>.env</code>, <code>.venv</code> və <code>backups/vm</code> səhnədə olmamalıdır — onlar artıq .gitignore-dadır.</p>
+<div class="codeblock wrap-lines">
+  <div class="codehead"><span class="label"><b>Mac terminalı</b> · commit</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git add .
+git diff --cached --stat
+git status --short | grep -E &#x27;\.env|\.venv|backups/vm&#x27; || echo &#x27;OK: .env, .venv və dump səhnədə deyil&#x27;
+git commit -m &quot;Dərs 03: Flask tətbiqinin əsası&quot;
+git status -sb
+git log --oneline -1</code></pre>
+</div>
+<div class="verify"><b>Yoxlama:</b> <code>git diff --cached --stat</code> app fayllarını və dərsi göstərməlidir. Sonda <code>OK: .env, .venv və dump səhnədə deyil</code>, təmiz <code>## main</code> və commit mesajı görünməlidir. Commit-dən sonra <code>bash scripts/tam_yukleme_yoxlama_03.sh --yoxla | tail -4</code> yenə <code>80 PASS, 0 FAIL</code> verməlidir.</div>
+</div>
+
+<details class="danger failhelp">
+  <summary>Nəticə belə deyilsə — nə etməli?</summary>
+  <ul>
+    <li>Səhnədə <code>.env</code> görünürsə: <code>git reset .env</code> edib .gitignore-u yoxlayın.</li>
+    <li><code>nothing to commit</code> olsa: <code>git add .</code> işlədiyinizi yoxlayın.</li>
+    <li>Commit identiteti xətası olsa: Dərs 01-də ayarlanan <code>git config</code> addımlarına baxın.</li>
+  </ul>
+</details>
+
+<div class="tests">
+  <h3>Mərhələ 9 — ümumi yoxlama sualları</h3>
+  <ol>
+      <li>Validator faylı neçə sətirdir və nə yoxlayır?</li>
+      <li><code>tam_yukleme_yoxlama_03.sh --qur</code> nə edir?</li>
+      <li>Test client ilə real server arasındakı fərq nədir?</li>
+      <li>Commit-dən sonra hansı əmr <code>80 PASS, 0 FAIL</code> verməlidir?</li>
+      <li>Nə üçün commit mesajı qısa və məzmunlu olmalıdır?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+        <li>307 sətir; fayllar, sintaksis, app factory, DB, login, CSRF, filtr, səhifələmə və icazələri yoxlayır.</li>
+        <li>Paketləri <code>requirements.txt</code> üzrə yeniləyir, <code>uv pip check</code> edir və validatoru çağırır.</li>
+        <li>Test client tətbiqi yaddaşda sınayır (server lazım deyil); real server isə port dinləyir və brauzer/curl ilə əlçatandır. Hər ikisi eyni view-ları çağırır.</li>
+        <li><code>bash scripts/tam_yukleme_yoxlama_03.sh --yoxla | tail -4</code> və ya <code>.venv/bin/python scripts/yoxlama_03.py</code>.</li>
+        <li>Tarixçədə nəyin nə üçün dəyişdiyini tez anlamaq üçün.</li>
+    </ol>
+  </details>
+</div>
+
+
+</section>
+
+<section class="section" id="yekun">
+  <h2><span class="reqem">11</span> Yekun suallar və qəbul</h2>
+  <p class="lead-sm">
+    Dərs 03-ün sonunda Mac-da işləyən Flask tətbiqi olmalıdır: brauzerdə
+    login səhifəsi açılır, admin ilə giriş mümkündür, dashboard 1000 şagirdi
+    göstərir və şagird siyahısında axtarış, filtr və səhifələmə işləyir.
+    Aşağıdakı cədvəli sətir-sətir yoxlayın.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Yoxlama</th><th>Nə görünməlidir?</th></tr></thead>
+      <tbody>
+        <tr><td>Fayllar</td><td><code>app/__init__.py</code>, <code>db.py</code>, <code>decorators.py</code>, <code>auth.py</code>, <code>main.py</code>, <code>students.py</code> və şablonlar</td></tr>
+        <tr><td>Route-lar</td><td><code>/login</code>, <code>/logout</code>, <code>/</code>, <code>/health</code>, <code>/students/</code>, statik fayllar</td></tr>
+        <tr><td>Girişsiz giriş</td><td><code>/</code> → <code>/login</code> (302); <code>/health</code> açıqdır</td></tr>
+        <tr><td>CSRF</td><td>Tokensiz POST → 400; login formunda gizli token var</td></tr>
+        <tr><td>Giriş</td><td><code>admin / DemoPass123!</code> → dashboard; <code>muellim01</code> şagird siyahısını görür</td></tr>
+        <tr><td>Dashboard</td><td>1000 aktiv şagird, 64 müəllim, 40 sinif, 2000 valideyn, 1131 dərs</td></tr>
+        <tr><td>Şagird siyahısı</td><td><code>Cəmi 1000 nəticə</code>; q=Məmməd → 50; class_id=1 → 25; page=2 → 2/40</td></tr>
+        <tr><td>Validator</td><td><code>yoxlama_03.py</code> → <b>80 PASS, 0 FAIL</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Qısa yoxlama əmrləri</h3>
+  <div class="codeblock wrap-lines">
+    <div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 03 qəbulu</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/tam_yukleme_yoxlama_03.sh --yoxla | tail -4
+psql -Xw -h localhost -U deepseek_admin -d mekteb_erp -At \
+  -c "SELECT count(*) FROM mekteb.students;"
+.venv/bin/python -m flask --app app routes</code></pre>
+  </div>
+  <p>
+    Birinci əmr <code>80 PASS, 0 FAIL</code>, ikinci əmr <code>1000</code>
+    göstərməlidir. Üçüncü əmr tətbiqin route-larını sadalayır.
+    Sonuncu əmr Flask 3.1-də <code>flask routes</code> əmrinin qısa yazılışıdır.
+  </p>
+
+  <div class="callout decision">
+    <span class="label">Dərs 03B-də növbəti addımlar</span>
+    <ol>
+      <li>Şagirdin detal səhifəsi, yeni şagird yaratma, redaktə və deaktiv etmə.</li>
+      <li>Müəllimlər, siniflər və aidiyyətli şablonlar.</li>
+      <li>Dərs cədvəli modulu.</li>
+      <li>CSRF ilə qorunan bütün forma-əməliyyatları və rol icazələri.</li>
+      <li>Daha geniş validator: hər modul üçün real testlər.</li>
+    </ol>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Tez-tez rast gəlinən xətalar</span>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Simptom</th><th>Nə etməli?</th></tr></thead>
+        <tbody>
+          <tr><td><code>TemplateNotFound</code></td><td>Şablonun adı və yeri: <code>app/templates/...</code>.</td></tr>
+          <tr><td><code>BuildError</code></td><td>Şablonda hələ mövcud olmayan endpoint-ə link var; 03B-yə qalan linkləri çıxarın.</td></tr>
+          <tr><td><code>400 Bad Request</code> (login POST)</td><td>CSRF tokeni yoxdur və ya formada <code>name="csrf_token"</code> sətri səhvdir.</td></tr>
+          <tr><td><code>OperationalError</code> / connection refused</td><td>PostgreSQL işləmir: <code>brew services start postgresql@18</code>.</td></tr>
+          <tr><td><code>ModuleNotFoundError: psycopg</code></td><td><code>.venv/bin/python</code> ilə işlədin.</td></tr>
+          <tr><td>Validator 80-dən az PASS verir</td><td><code>[FAIL]</code> sətrini oxuyun; uyğun mərhələyə qayıdın.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<div class="tests">
+  <h3>Yekun — 5 böyük sual</h3>
+  <ol>
+    <li>Flask tətbiqində route, view function və endpoint arasındakı əlaqə nədir?</li>
+    <li>Nə üçün CSRF tokeni lazımdır və o, harada saxlanılır?</li>
+    <li>Connection pool nədir və nə üçün sorğularda təkrar istifadə olunur?</li>
+    <li>Şagird siyahısında SQL injection riskini necə aradan qaldırdıq?</li>
+    <li>Dərs 03-də nə işləyir, nəsi hələ 03B-də gələcək?</li>
+  </ol>
+  <details>
+    <summary>Cavabları göstər</summary>
+    <ol>
+      <li>Route URL qaydasıdır; o qayda müəyyən endpoint adı ilə bir view funksiyasına bağlanır. <code>url_for</code> endpoint adına əsasən URL qurur.</li>
+      <li>Formanı yalnız bizim səhifəmizdən gələn istifadəçinin göndərdiyini təsdiqləyir; token sessiyada saxlanılır və gizli sahə kimi formaya qoyulur.</li>
+      <li>Hazır PostgreSQL bağlantıları toplusudur; hər sorğuda yeni bağlantı açmağın bahalı işini azaldır.</li>
+      <li>Axtarış dəyəri SQL mətninə yazılmır — <code>%s</code> parametri kimi ayrıca göndərilir.</li>
+      <li>İşləyir: login/logout, CSRF, dashboard, şagird siyahısı, filtr, səhifələmə, /health, rol icazəsi. 03B-də: şagird CRUD-u, müəllimlər, siniflər, cədvəl və əlavə şablonlar.</li>
+    </ol>
+  </details>
+</div>
+
+</section>
+
+<section class="section" id="sozluk">
+  <h2><span class="reqem">12</span> Sözlük — bütün yeni anlayışlar sadə dildə</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Termin</th><th>Sadə izah</th></tr></thead>
+      <tbody>
+        <tr><td><b>HTTP</b></td><td>Brauzer ilə server arasında sorğu-cavab qaydası: “soruş, cavab al”.</td></tr>
+        <tr><td><b>request / sorğu</b></td><td>Brauzerdən gələn istək: hansı URL, hansı metod, hansı məlumat.</td></tr>
+        <tr><td><b>response / cavab</b></td><td>Serverin qaytardığı nəticə: status kodu, başlıqlar, HTML və ya JSON.</td></tr>
+        <tr><td><b>status kodu</b></td><td>Cavabın nəticəsini bildirən rəqəm: 200 uğur, 302 yönləndirmə, 400 səhv sorğu, 403 qadağan, 404 tapılmadı, 500 server xətası.</td></tr>
+        <tr><td><b>URL / query string</b></td><td>Ünvan və onun <code>?</code>-dən sonra gələn parametrlər hissəsi: <code>/students/?q=Məmməd</code>.</td></tr>
+        <tr><td><b>Flask</b></td><td>Python ilə veb tətbiqi yazmaq üçün yüngül kitabxana.</td></tr>
+        <tr><td><b>route</b></td><td>URL qaydasını bir Python funksiyasına bağlayan qeyd: <code>@students_bp.route("/")</code>.</td></tr>
+        <tr><td><b>view function</b></td><td>Route işə düşəndə çağırılan Python funksiyası.</td></tr>
+        <tr><td><b>endpoint</b></td><td>View-un Flask-daxili adı: <code>students.list_students</code>.</td></tr>
+        <tr><td><b>Blueprint</b></td><td>Bir modulun route-larını qruplaşdıran kiçik alt-tətbiq: <code>students_bp</code>.</td></tr>
+        <tr><td><b>app factory</b></td><td>Flask tətbiqini yaradan funksiya: <code>create_app()</code>.</td></tr>
+        <tr><td><b>konfiqurasiya</b></td><td>Tətbiqin işləmə ayarları: DB ünvanı, SECRET_KEY, cookie bayraqları.</td></tr>
+        <tr><td><b>context / kontekst</b></td><td>Bu sorğu üçün tətbiqin içində əlçatan müvəqqəti məlumat mühiti.</td></tr>
+        <tr><td><b><code>g</code></b></td><td>Flask-ın hər sorğuya aid müvəqqəti dəyişənlər qutusu; biz <code>g.user</code> və <code>g.db_conn</code> saxlayırıq.</td></tr>
+        <tr><td><b>request obyekti</b></td><td>Gələn sorğunun metodunu, forma və query parametrlərini oxumaq üçün Flask obyekti.</td></tr>
+        <tr><td><b>sessiya</b></td><td>İstifadəçi haqqında serverin qısa qeydi; brauzerdə imzalanmış cookie kimi saxlanılır.</td></tr>
+        <tr><td><b>cookie</b></td><td>Brauzerin saysız-hesabsız sorğular arasında saxladığı kiçik mətn.</td></tr>
+        <tr><td><b>SECRET_KEY</b></td><td>Sessiya cookie-sini imzalayan gizli açar; dəyişsə, köhnə session-lar etibarsız olar.</td></tr>
+        <tr><td><b>CSRF</b></td><td>Formanı yalnız bizim səhifədən göndərən istifadəçinin təsdiqi; gizli tokenlə yoxlanır.</td></tr>
+        <tr><td><b>flash</b></td><td>Növbəti səhifədə bir dəfə görünən qısa mesaj: “Xoş gəldiniz” və s.</td></tr>
+        <tr><td><b>redirect</b></td><td>Brauzeri başqa ünvana yönləndirən 302 cavabı.</td></tr>
+        <tr><td><b><code>url_for</code></b></td><td>Endpoint adına görə URL quran Flask funksiyası.</td></tr>
+        <tr><td><b>Jinja2</b></td><td>Flask-ın HTML şablon mühərriki: <code>{{ dəyər }}</code> və <code>{% blok %}</code>.</td></tr>
+        <tr><td><b>template inheritance</b></td><td>Ana şablonu <code>extends</code> edib onun <code>block</code>-larını doldurma üsulu.</td></tr>
+        <tr><td><b>avtoescape</b></td><td>Jinja-nın HTML-də təhlükəli simvolları avtomatik zərərsizləşdirməsi.</td></tr>
+        <tr><td><b>static fayl</b></td><td>Serverdə Python kimi işlənməyən CSS, JS, şəkil; <code>/static/</code> altından verilir.</td></tr>
+        <tr><td><b>dekorator</b></td><td>Funksiyanı əhatə edib ondan əvvəl/sonra əlavə iş görən funksiya.</td></tr>
+        <tr><td><b><code>@wraps(view)</code></b></td><td>Örtülən funksiyanın adını və metadatasını qoruyan köməkçi.</td></tr>
+        <tr><td><b>connection pool</b></td><td>Hazır PostgreSQL bağlantılarının hovuzu; bağlantılar təkrar istifadə olunur.</td></tr>
+        <tr><td><b>connection / bağlantı</b></td><td>PostgreSQL serverinə açılmış rabitə kanalı.</td></tr>
+        <tr><td><b>cursor</b></td><td>SQL əmrini göndərib nəticəni oxuyan işçi obyekt.</td></tr>
+        <tr><td><b>tranzaksiya</b></td><td>Bir neçə SQL əmrinin birlikdə ya hamısının, ya heç birinin qəbul edildiyi vahid.</td></tr>
+        <tr><td><b>commit / rollback</b></td><td>Dəyişikliyi təsdiqləmək / xəta olanda geri almaq.</td></tr>
+        <tr><td><b><code>dict_row</code></b></td><td>SQL nəticə sətrini sözlük kimi oxumağa imkan verən psycopg parametri.</td></tr>
+        <tr><td><b>SQL injection</b></td><td>İstifadəçi mətninə SQL kodu əlavə edib sorğunu dəyişdirmək hücumu.</td></tr>
+        <tr><td><b>parametrli sorğu</b></td><td>Dəyərləri SQL mətninə yazmadan <code>%s</code> ilə ayrıca göndərmək; injection-un qarşısını alır.</td></tr>
+        <tr><td><b>LIKE / ILIKE</b></td><td>Mətn nümunəsi ilə müqayisə; <code>ILIKE</code> böyük-kiçik hərfi nəzərə almır.</td></tr>
+        <tr><td><b>LIMIT / OFFSET</b></td><td>Neçə sətir götürmək və neçə sətir ötürmək.</td></tr>
+        <tr><td><b>səhifələmə</b></td><td>Böyük siyahını hissələrlə göstərmək: 25 sətir, 40 səhifə.</td></tr>
+        <tr><td><b>RBAC / icazə</b></td><td>Rola görə hüquq modeli: <code>students.view</code>, <code>users.manage</code>.</td></tr>
+        <tr><td><b>password hash</b></td><td>Parolun bir istiqamətli şifrə barmaq izi; parolu geri qaytarmaq mümkün deyil.</td></tr>
+        <tr><td><b>pgcrypto</b></td><td>PostgreSQL-in <code>crypt()</code> və <code>gen_salt()</code> funksiyalarını verən genişlənməsi.</td></tr>
+        <tr><td><b>test client</b></td><td>Flask-ın server açmadan sorğu göndərmək üçün <code>app.test_client()</code> aləti.</td></tr>
+        <tr><td><b>JSON endpoint</b></td><td>HTML yerinə JSON qaytaran API route-u: <code>/health</code>.</td></tr>
+        <tr><td><b>development server</b></td><td><code>flask run</code> ilə işləyən yalnız təlim/inkişaf üçün server.</td></tr>
+        <tr><td><b>localhost:8000</b></td><td>Bu kompüterin 8000 portundakı server ünvanı: <code>127.0.0.1:8000</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>
+    <b>Dərs 03 — Flask tətbiqinin əsası (I hissə).</b>
+    Məktəb ERP · Mac-first kurs · 25 dekabr 2026.
+  </p>
+  <p>
+    10 mərhələ · 50 sual · 80 avtomatik yoxlama.
+    <a href="index.html">Dərslər cədvəli</a> ·
+    <a href="ders_01.html">Dərs 01</a> ·
+    <a href="ders_02.html">Dərs 02</a>.
+  </p>
+  <p class="footnote">
+    Növbəti dərs: <b>Dərs 03B — şagird CRUD-u, müəllimlər, siniflər və dərs cədvəli.</b>
+  </p>
+</footer>
+
+</div>
+</main>
+
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

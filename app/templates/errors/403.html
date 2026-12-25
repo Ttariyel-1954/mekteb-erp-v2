@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}403 — Məktəb ERP{% endblock %}
+{% block content %}
+<div class="alert alert-danger">
+  <h1 class="h4">İcazə yoxdur (403)</h1>
+  <p class="mb-0">Bu səhifəni görmək və ya bu əməliyyatı etmək üçün icazəniz yoxdur.</p>
+</div>
+<a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Panelə qayıt</a>
+{% endblock %}
