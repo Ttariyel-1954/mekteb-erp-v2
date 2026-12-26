@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 08 — Təhvil və bərpa | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 08: təhvil paketi, monitorinq, gündəlik baxış, ehtiyat, bərpa sınağı, istifadəçi təlimi, qəbul aktı və təcili hallar.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 08 · Təhvil və bərpa</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Təhvil nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Terminlər və qaydalar</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — Təhvil paketi</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — Monitorinq</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — Gündəlik baxış</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — Ehtiyat nüsxəsi</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — Bərpa sınağı</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — Bərpanı təsdiqlə</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — İstifadəçi təlimi</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — Qəbul aktı</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — Təcili hallar</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Yekun təslim</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — skriptlər</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Qayda:</b> hər komanda blokunun başında terminalın adı yazılıb: <b>Mac terminalı</b> və ya <b>VM I terminalı</b>.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_07.html">
+<span class="n">07</span> Dərs 07 — VM deploy</a>
+    <a href="ders_08.html">
+<span class="n">●</span> Dərs 08 — Təhvil və bərpa</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 08 / <b>Təhvil və bərpa</b>
+</div>
+  <div class="badge">Dərs 08 · Monitorinq · Bərpa sınağı · Qəbul aktı</div>
+  <h1>Təhvil və bərpa: <em>sistemi etibarlı əllərə ver</em>
+</h1>
+  <p class="lead">
+    Tətbiq işləyir — bu təhvil üçün kifayət deyil. Bu dərsdə sistemi başqa
+    insanın gündəlik idarə edə biləcəyi hala gətiririk: monitorinq, gündəlik
+    baxış, ehtiyatdan <b>real bərpa sınağı</b>, istifadəçi təlimi, qəbul aktı
+    və təcili hallar üçün qısa təlimat. Sonda tətbiqin 1000 şagirdi və
+    1131 cədvəl yazısı dump-dan geri qaytarılır.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>1</b> bərpa sınağı</span>
+<span>
+<b>55</b> cədvəl</span>
+<span>
+<b>1000/1131</b> bərpa sayı</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Təhvil nədir, bərpa nədir?</h2>
+  <p class="lead-sm">
+    <b>Təhvil</b> — tətbiqi, bazanı, serveri, sənədləri və məsuliyyəti
+    başqa şəxsə/qrupa rəsmən ötürməkdir. <b>Bərpa</b> isə ehtiyat
+    nüsxəsindən məlumatı yenidən qaytarmaqdır. Yaxşı təhvil “mən getdim,
+    işləsin” demək deyil; “mən gedəndən sonra başqası nə etməli olduğunu
+    bilir və yoxlayıb təsdiqləyə bilər” deməkdir.
+  </p>
+  <div class="callout decision">
+<span class="label">Bu dərsin 4 əsas sualı</span>
+    <ol>
+      <li>
+<b>Nəyi təhvil veririk?</b> — repo, VM, bazа, servislər, sertifikat, təlim.</li>
+      <li>
+<b>İşlədiyini necə bilirik?</b> — monitorinq və gündəlik baxış.</li>
+      <li>
+<b>Pozulsa necə qaytarırıq?</b> — ehtiyat və real bərpa sınağı.</li>
+      <li>
+<b>Kim təsdiqləyib?</b> — qəbul aktı və imza/tarix.</li>
+    </ol>
+  </div>
+  <div class="cards grid-3">
+    <div class="card teal">
+<span class="pill">1 — Monitorinq</span>
+<h3>Sağlamlıq nəbz</h3>
+<p>Xidmət, Nginx, HTTPS health, disk, son dump — bir skriptlə gündəlik yoxlama.</p>
+</div>
+    <div class="card amber">
+<span class="pill">2 — Bərpa sınağı</span>
+<h3>Ehtiyatı sınamaq</h3>
+<p>Dump-ı müvəqqəti test bazasına bərpa edir, sayları yoxlayır, test bazasını silirik.</p>
+</div>
+    <div class="card">
+<span class="pill">3 — Təhvil</span>
+<h3>Təlim və qəbul aktı</h3>
+<p>İstifadəçi təlimi, təcili hal təlimatı, yoxlama siyahısı və qəbul aktı.</p>
+</div>
+  </div>
+
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>Təhvil paketi</td>
+<td>nəyin təhvil verildiyi siyahılanır</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>Monitorinq</td>
+<td>d08_saglamliq.sh → “hər şey qaydasındadır”</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>Gündəlik baxış</td>
+<td>log, disk, proses qısa yoxlanır</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>Ehtiyat nüsxəsi</td>
+<td>dump + sha256 + saxlanma qaydası</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>Bərpa sınağı</td>
+<td>müvəqqəti test bazasına bərpa, sonra silmə</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>Bərpanı təsdiqlə</td>
+<td>1000/1131/64/40 sayları tutulur</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>İstifadəçi təlimi</td>
+<td>admin və müəllimlərin gündəlik əməliyyatları</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>Qəbul aktı</td>
+<td>yoxlama siyahısı və imza/tarix</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>Təcili hallar</td>
+<td>502, sağlamlıq nasazlığı, disk, backup</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Yekun təslim</td>
+<td>tətbiq təhvildir, növbəti addım aydındır</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+
+  <div class="callout note">
+<span class="label">Bu dərsin yoxlanmış real nəticələri</span>
+    <ul>
+      <li>
+<code>mekteb-erp.service</code> active, <code>nginx</code> active.</li>
+      <li>HTTPS <code>/health</code>: <code>{"db":true,"status":"ok"}</code>.</li>
+      <li>Disk istifadəsi: 30%. Son dump: <code>/home/tariyel/backups/d07-20261226-154605/mekteb_erp.dump</code>.</li>
+      <li>Bərpa sınağı: <b>1000 şagird, 1131 cədvəl, 64 müəllim, 40 sinif</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Terminlər və iş qaydaları</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Sadə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>təhvil</b>
+</td>
+<td>Məsuliyyətin sənədli şəkildə başqa şəxsə verilməsi və qəbul edilməsi.</td>
+</tr>
+      <tr>
+<td>
+<b>monitorinq</b>
+</td>
+<td>Müntəzəm avtomatik yoxlama: tətbiq işləyirmi, disk dolurmu, ehtiyat varmı?</td>
+</tr>
+      <tr>
+<td>
+<b>health check</b>
+</td>
+<td>
+<code>/health</code> kimi endpoint: tətbiq və DB sağdırmı?</td>
+</tr>
+      <tr>
+<td>
+<b>ehtiyat (backup)</b>
+</td>
+<td>Məlumatın bərpa üçün ayrıca saxlanılan nüsxəsi.</td>
+</tr>
+      <tr>
+<td>
+<b>bərpa (restore)</b>
+</td>
+<td>Ehtiyatdan məlumatı geri qaytarmaq.</td>
+</tr>
+      <tr>
+<td>
+<b>bərpa sınağı</b>
+</td>
+<td>Ehtiyatın həqiqətən işlək olduğunu test bazasında yoxlamaq. Ehtiyatın “var” olması kifayət deyil.</td>
+</tr>
+      <tr>
+<td>
+<b>RPO</b>
+</td>
+<td>Fəlakət zamanı maksimum nə qədər məlumat itirə bilərik (son backup vaxtı).</td>
+</tr>
+      <tr>
+<td>
+<b>RTO</b>
+</td>
+<td>Xidməti bərpa etmək üçün nə qədər vaxt lazımdır.</td>
+</tr>
+      <tr>
+<td>
+<b>qəbul aktı</b>
+</td>
+<td>“Təhvil verən verdi, qəbul edən yoxlayıb qəbul etdi” sənədi.</td>
+</tr>
+      <tr>
+<td>
+<b>runbook</b>
+</td>
+<td>Təcili halda hansı əmrin işlədiləcəyini yazılı izah edən qısa təlimat.</td>
+</tr>
+      <tr>
+<td>
+<b>təcili hal</b>
+</td>
+<td>Xidmətin dayanması, 502 xətası, disk dolması kimi hadisə.</td>
+</tr>
+      <tr>
+<td>
+<b>test bazası</b>
+</td>
+<td>Bərpa sınağı üçün yaradılan müvəqqəti DB; istehsal bazasına toxunmuruq.</td>
+</tr>
+      <tr>
+<td>
+<b>checksum (sha256)</b>
+</td>
+<td>Faylın bütövlüyünü təsdiqləyən barmaq izi; iki hash eyni olsa, fayl dəyişməyib.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Təhvildə 3 qızıl qayda</span>
+    <ol>
+      <li>
+<b>Yoxlanmamış ehtiyat ehtiyat deyil.</b> Bərpa sınağı mütləqdir.</li>
+      <li>
+<b>Test bazası ayrı olmalıdır.</b> Canlı <code>mekteb_erp</code> bazasına bərpa sınağı etmək olmaz.</li>
+      <li>
+<b>Bilgi tək adamda qalmamalıdır.</b> Sənəd, runbook və təlim olmadan təhvil tamamlanmır.</li>
+    </ol>
+  </div>
+  <div class="callout note">
+<span class="label">Terminal adları</span>
+    <p>Bu dərsdə əsas işlər <b>Mac terminalında</b> aparılır: bərpa sınağı, monitorinq
+    skripti. <b>VM I terminalı</b> isə VM-də ehtiyat yaratmaq və servislərə baxmaq
+    üçün lazımdır. Hər kod blokunun başında hansı terminal olduğu yazılıb;
+    bu dəfə VM II terminalı lazım deyil.</p>
+</div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Təhvil paketi: nəyi veririk?</h2>
+  <p class="lead-sm">
+    Təhvil paketi — sistemin “hər şeyini” sadalayan siyahıdır: kod,
+    tətbiq, baza, server, sertifikat, sənədlər və giriş məlumatları.
+    Bu siyahı olmasa qəbul edən nəyin mövcud olduğunu və nəyi
+    yoxlayacağını bilməz. Siyahını bir dəfə yazırıq, sonra qəbul aktı
+    həmin bəndləri təsdiqləyir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · layihənin mənbəyi və sənədləri</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git log --oneline --decorate -3
+git remote -v
+ls docs
+ls -l deploy
+ls -l scripts/d07_* scripts/d08_*</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci sətir layihə qovluğuna keçir.
+  Sonra <code>git log</code> ən son commit-ləri, <code>git remote</code>
+  repository-nin ünvanını göstərir. <code>ls docs</code> və
+  <code>ls deploy</code> isə təhvil sənədləri ilə konfiqurasiya
+  fayllarının yerində olduğunu təsdiqləyir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  <code>origin</code> → <code>github.com/Ttariyel-1954/mekteb-erp-v2.git</code>.
+  <code>docs</code> içində <code>ders02…</code>, <code>ders05…</code>,
+  <code>ders06…</code>, <code>ders07…</code>, <code>ders08…</code> sənədləri;
+  <code>deploy</code> içində 4 fayl; <code>scripts</code>-də <code>d07_</code>
+  və <code>d08_</code> ilə başlayan skriptlər görünməlidir.
+  <b>Necə yoxlayım:</b> yuxarıdakı əmrin çıxışında bu adları tapın.
+  <b>Olmadısa:</b> <code>git pull --ff-only</code> edin; hələ də yoxdursa,
+  repo-nun səhv qovluquerya baxdığını yoxlayın.</div>
+  <div class="callout decision">
+<span class="label">Təhvil paketinin siyahısı</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Bənd</th>
+<th>Harada / nədir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>Kod və tarixçə</td>
+<td>
+<code>github.com/Ttariyel-1954/mekteb-erp-v2</code>, son commit</td>
+</tr>
+        <tr>
+<td>Tətbiq</td>
+<td>
+<code>/home/tariyel/mekteb-erp</code>, 19 route, 6 blueprint</td>
+</tr>
+        <tr>
+<td>Servis</td>
+<td>
+<code>mekteb-erp.service</code> (Gunicorn, 2 worker)</td>
+</tr>
+        <tr>
+<td>Veb server</td>
+<td>
+<code>nginx</code>: 80 → 301, 443 TLS reverse proxy</td>
+</tr>
+        <tr>
+<td>Baza</td>
+<td>PostgreSQL <code>mekteb_erp</code>, 1000 şagird</td>
+</tr>
+        <tr>
+<td>Ehtiyat</td>
+<td>
+<code>~/backups/d07-.../mekteb_erp.dump</code>
+</td>
+</tr>
+        <tr>
+<td>Sənəd</td>
+<td>
+<code>docs/ders07_vm_deploy.md</code>, bu D08 sənədi</td>
+</tr>
+        <tr>
+<td>Təlim</td>
+<td>admin və müəllim üçün qısa təlimat</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>Təhvil nədir?</li>
+    <li>Nə üçün təhvil paketi siyahı olunur?</li>
+    <li>Təhvil paketində hansı 5 əsas bənd var?</li>
+    <li>Kod repository-nin ünvanı nədir?</li>
+    <li>Təhvil qəbul aktı ilə necə bağlıdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Tətbiq, baza, server, sənəd və məsuliyyətin rəsmi ötürülməsi/qəbulu.</li>
+    <li>Qəbul edən nəyin mövcud olduğunu, nəyi yoxlayacağını bilsin.</li>
+    <li>Kod, tətbiq, servis, baza, ehtiyat, sənəd, təlim — hər hansı beşi.</li>
+    <li>
+<code>github.com/Ttariyel-1954/mekteb-erp-v2</code>.</li>
+    <li>Qəbul aktı həmin siyahıdakı bəndləri yoxlayıb təsdiqləyir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>docs</code> içində D08 sənədi yoxdursa: <code>git pull --ff-only</code>.</li>
+    <li>
+<code>ls deploy</code> boşdursa: köhnə commit-dəsiniz: <code>git log -1</code> və <code>git status</code>.</li>
+    <li>Dizayn görünmürsə: <code>dersler/assets/ders.css</code> faylının olduğunu yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — Monitorinq: gündəlik sağlamlıq yoxlaması</h2>
+  <p class="lead-sm">
+    Monitorinq — sistemin “nəbzinə” müntəzəm baxmaqdır: servis işləyirmi,
+    Nginx aktivdirmi, HTTPS health cavabı nədir, disk dolurmu, son
+    ehtiyat varmı? Bu yoxlamaları əl ilə hər gün etmək yorucudur;
+    ona görə bir skriptdə saxlayırıq: <code>scripts/d08_saglamliq.sh</code>.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · monitorinq skriptini işlət</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d08_saglamliq.sh</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Skript SSH ilə VM-ə girir, sonra beş yoxlama
+  aparır: <code>mekteb-erp.service</code> aktivmi, <code>nginx</code>
+  aktivmi, HTTPS <code>/health</code> cavabı nədir, disk nə qədər dolub
+  və son DB dump yerdədir. Hər yoxlama <code>[OK]</code> və ya
+  <code>[FAIL]</code> ilə çap olunur. Sonda ümumi <code>NƏTİCƏ</code> yazılır;
+  bir uğursuzluq varsa skript 1 kodu ilə bitir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə (real VM-dən):</b>
+  <code>[OK] mekteb-erp.service active</code>; <code>[OK] nginx active</code>;
+  <code>[OK] HTTPS /health: {"db":true,"status":"ok"}</code>;
+  <code>[OK] disk istifadəsi: 30%</code>;
+  <code>[OK] son dump: /home/tariyel/backups/d07-.../mekteb_erp.dump</code>;
+  <code>NƏTİCƏ: hər şey qaydasındadır</code>.
+  <b>Necə yoxlayım:</b> çıxışda beş <code>[OK]</code> sətri olsun.
+  <b>Olmadısa:</b> <code>[FAIL]</code> olan sətrə baxın — aşağıdakı bölmə hansı əmri izah edir.</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>FAIL nə deyir?</th>
+<th>Nə etməli?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>mekteb-erp.service</code> inactive</td>
+<td>VM-də: <code>sudo systemctl restart mekteb-erp.service</code>; sonra <code>journalctl -u mekteb-erp -n 30 --no-pager</code>.</td>
+</tr>
+      <tr>
+<td>
+<code>nginx</code> inactive</td>
+<td>VM-də: <code>sudo nginx -t</code>, sonra <code>sudo systemctl restart nginx</code>.</td>
+</tr>
+      <tr>
+<td>HTTPS /health uğursuz</td>
+<td>VM-də <code>curl -ksS https://127.0.0.1/health</code>; 502-dirsə Gunicorn xətası, 000-dırsa Nginx/sertifikat.</td>
+</tr>
+      <tr>
+<td>disk 85%-dən çox</td>
+<td>
+<code>df -h /</code>, <code>du -sh ~/backups</code>; lazımsız köhnə dump-ları arxivləşdirin.</td>
+</tr>
+      <tr>
+<td>son dump tapılmadı</td>
+<td>VM I-də <code>bash scripts/d07_dump.sh</code>.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Nəyi yoxlamır?</span>
+    <p>Bu skript məzmun yoxlaması etmir: “1000 şagird” düzgündürmü, dərs
+    cədvəli 1131-dirmi — bunu bərpa sınağındakı say yoxlaması edir.
+    Monitorinq “xidmət canlıdır?” sualına cavab verir, “məlumat doğrudur?”
+    sualına yox. Ona görə yalnız monitorinqlə kifayətlənmək olmaz.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>Monitorinq nədir?</li>
+    <li>d08_saglamliq.sh neçə yoxlama aparır?</li>
+    <li>Skript bir yoxlama uğursuz olsa nə edir?</li>
+    <li>HTTPS /health cavabı necə olmalıdır?</li>
+    <li>Monitorinq bərpa sınağını əvəz edirmi?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Xidmətin vəziyyətini müntəzəm yoxlamaq.</li>
+    <li>Beş: servis, nginx, HTTPS health, disk, son dump.</li>
+    <li>
+<code>[FAIL]</code> yazır, sonda 1 kodu ilə bitir.</li>
+    <li>
+<code>{"db":true,"status":"ok"}</code>.</li>
+    <li>Xeyr; monitorinq canlılığı, bərpa sınağı isə məlumatın düzgünlüyünü yoxlayır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>ssh: connect ... timed out</code>: VM işləyirmi? UTM-də Teze-VM başladın.</li>
+    <li>Bütün [FAIL]-lər eyni anda: SSH açarı/ünvanı dəyişib? <code>ls -l backups/ssh/mekteb_vm_d02</code>.</li>
+    <li>
+<code>Permission denied (publickey)</code>: <code>chmod 600</code> açar faylı; VM-in <code>authorized_keys</code> içində açarı yoxlayın.</li>
+    <li>
+<code>curl: command not found</code> Mac/VM-də: macOS-da var; VM-də <code>curl --version</code>.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — Gündəlik baxış: log, disk, proses</h2>
+  <p class="lead-sm">
+    Monitorinq skripti “normal” sualına cavab verir. Bir şey qeyri-adi
+    görünəndə isə əl ilə üç yerə baxırıq: xidmətin statusu,
+    jurnalın son sətirləri və disk istifadəsi. Bu addımda bunu
+    VM I terminalında bir dəst əmrlə toplayırıq.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · gündəlik baxış</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>systemctl status mekteb-erp.service --no-pager --lines=5
+journalctl -u mekteb-erp.service -n 15 --no-pager
+df -h /
+du -sh ~/backups
+pgrep -fl 'gunicorn.*wsgi:application' | head -5</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>systemctl status</code> xidmətin hazırkı
+  vəziyyətini və son bir neçə sətrini göstərir. <code>journalctl</code>
+  ayrıca jurnalın son 15 sətrini verir. <code>df -h /</code> disk
+  istifadəsini, <code>du -sh ~/backups</code> ehtiyatların nə qədər yer
+  tutduğunu göstərir. <code>pgrep</code> isə Gunicorn master və
+  worker-lərinin işlədiyini təsdiqləyir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  <code>Active: active (running)</code>; jurnalda son sorğular
+  <code>GET /health</code> 200, <code>GET /</code> 200/302 kimi görünür.
+  <code>df</code>-də istifadə 85%-dən az; <code>du</code> backups
+  qovluğunun ölçüsünü göstərir. <code>pgrep</code> master + 2 worker
+  sətri verməlidir. <b>Necə yoxlayım:</b> yuxarıdakı dəyərləri
+  skriptin <code>[OK]</code> nəticələri ilə müqayisə edin.
+  <b>Olmadısa:</b> jurnalın ilk <code>Traceback</code> sətrini oxuyun.</div>
+  <div class="callout tip">
+<span class="label">Jurnalda nə “normal”dır?</span>
+    <p>
+<code>journalctl</code> yalnız xəta yazmır: Gunicorn-un başlanğıc
+    xəbərləri, hər HTTP sorğusu (access log) və systemd-in restart
+    bildirişləri də oradadır. Deyək ki, siz 100 sətirdə 90 nəqliyyat,
+    10 nəqliyyat xətası görürsünüz — bu normaldır. Anormal olan:
+    ardıcıl <code>Traceback</code>, <code>OperationalError</code> və ya
+    <code>Restarting</code> sətirlərinin sürətli təkrarı.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · son 24 saatın xəta axtarışı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>journalctl -u mekteb-erp.service --since '24 hours ago' --no-pager | grep -Ei 'error|traceback|exception' | tail -20 || true</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Son 24 saatın jurnalından <code>error</code>,
+  <code>traceback</code>, <code>exception</code> sözləri olan sətirləri
+  süzgəcdən keçirir. <code>grep</code> uyğunluq tapmasa 1 kodu ilə
+  çıxır; ona görə sonunda <code>|| true</code> yazılmışdır.
+  <code>tail -20</code> isə yalnız ən son 20-ni göstərir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> Heç nə çıxmasa da normaldır —
+  24 saatda xəta yoxdur. Yalnız köhnə/azsaylı sətirlər görünə bilər.
+  <b>Necə yoxlayım:</b> <code>grep</code> sətirlərini oxuyun.
+  <b>Olmadısa:</b> <code>journalctl -u mekteb-erp.service -n 50 --no-pager</code>
+  ilə kontekstə baxın; hər xəta həqiqi problem deyil.</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>Gündəlik baxışda hansı üç yerə baxırıq?</li>
+    <li>
+<code>df -h /</code> nə göstərir?</li>
+    <li>
+<code>du -sh ~/backups</code> nə üçündür?</li>
+    <li>Jurnalda hansı sətirlər anormal sayılır?</li>
+    <li>
+<code>|| true</code> nə üçün yazılmışdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Xidmət statusu, jurnal, disk/ehtiyat istifadəsi.</li>
+    <li>Kök fayl sisteminin nə qədər dolu olduğunu.</li>
+    <li>Ehtiyat qovluğunun nə qədər yer tutduğunu.</li>
+    <li>Ardıcıl Traceback, OperationalError, tez-tez restart.</li>
+    <li>grep heç nə tapmayanda çıxış kodunun 1 olmasını problem etməmək üçün.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>Unit mekteb-erp.service could not be found</code>: VM-də yanlış qovluqdasınız? <code>ls /etc/systemd/system/mekteb-erp.service</code>.</li>
+    <li>Jurnal boşdursa: <code>systemctl status</code> göstərir; <code>journalctl --no-pager -n 20</code>.</li>
+    <li>
+<code>df</code> 85%+ göstərirsə: <code>du -sh ~/backups/* | sort -h | tail</code> ilə böyük qovluğu tapın.</li>
+    <li>
+<code>pgrep</code> boşdursa: xidmət dayanıb — <code>systemctl status mekteb-erp</code> və jurnal.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — Ehtiyat nüsxəsi: dump, yoxlama, saxlanma qaydası</h2>
+  <p class="lead-sm">
+    Ehtiyat — məlumatın bərpa üçün ayrıca saxlanılan nüsxəsidir. Bizim
+    əsas ehtiyatımız PostgreSQL-in <code>pg_dump --format=custom</code>
+    ilə yaratdığı fayldır. Bu fayl həm cədvəl məlumatını, həm də
+    indeks, trigger, view kimi digər obyektləri saxlayır. Ehtiyatı yaratmaq
+    kifayət deyil — onun bütövlüyünü və bərpa oluna bilməsini də yoxlayırıq.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · yeni DB dump yarat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d07_dump.sh</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>d07_dump.sh</code> tarixli yeni qovluq
+  yaradır, <code>.env</code>-dəki parolla <code>pg_dump</code> işlədir
+  və parolu sonda <code>unset</code> edir. Sonda <code>pg_restore --list</code>
+  ilə dump-ın siyahısını çap edir, <code>DUMP=...</code> yolunu göstərir.
+  <code>date</code> ilə alınan qovluq adı təkrar olunmaz — ehtiyatlar
+  bir-birini əvəz etmir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə (real VM-dən):</b>
+  <code>412K</code> (və ya <code>421473</code> bayt), <code>TOC Entries: 725</code>,
+  <code>Compression: gzip</code>, <code>DUMP=/home/tariyel/backups/d07-.../mekteb_erp.dump</code>.
+  <b>Necə yoxlayım:</b> çıxışda bu üç rəqəmi yoxlayın.
+  <b>Olmadısa:</b> <code>bash scripts/d07_dump.sh</code>-in xəta sətrini oxuyun;
+  <code>pg_dump</code>, <code>pg_restore</code> qurulubmu? <code>which pg_dump</code>.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · dump-ın bütövlüyünü checksum ilə yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>ls -lt ~/backups/d07-*/mekteb_erp.dump | head -3
+D=$(ls -t ~/backups/d07-*/mekteb_erp.dump | head -1)
+echo "Dump: $D"
+sha256sum "$D"
+pg_restore --list "$D" | grep -c 'TABLE DATA'
+pg_restore --list "$D" | head -5</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>ls -lt</code> ehtiyatları ən yenidən köhnəyə
+  sıralayır; <code>ls -t | head -1</code> isə ən son dump-ın yolunu
+  dəyişənə yazır. <code>sha256sum</code> faylın barmaq izini hesablayır:
+  iki nüsxənin hashi eynidirsə, fayllar eynidir. <code>pg_restore --list</code>
+  faylın tanındığını göstərir; <code>TABLE DATA</code> sətirlərinin sayı
+  55 olmalıdır. Son sətir arxivin başlığını — 725 TOC entries — göstərir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  siyahıda ən azı üç <code>mekteb_erp.dump</code>; bir SHA-256 sətri;
+  <code>55</code>; <code>Archive created at ...</code>, <code>dbname: mekteb_erp</code>,
+  <code>TOC Entries: 725</code>, <code>Compression: gzip</code>.
+  <b>Necə yoxlayım:</b> <code>55</code> rəqəmi görünməsə bərpa sınağına
+  keçməyin. <b>Olmadısa:</b> ən son dump zədəli ola bilər — əvvəlki
+  dump-la sınayın: <code>ls -t ... | sed -n '2p'</code>.</div>
+  <div class="callout decision">
+<span class="label">Ehtiyatı harada saxlayırıq?</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Yer</th>
+<th>Nə üçün?</th>
+<th>Həqiqətdə</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>VM <code>~/backups/d07-.../</code>
+</td>
+<td>Gündəlik sürətli nüsxə</td>
+<td>Var (5+ fayl)</td>
+</tr>
+        <tr>
+<td>Mac <code>backups/vm/</code>
+</td>
+<td>VM-dən ayrı nüsxə</td>
+<td>Dərs 02 dump-u</td>
+</tr>
+        <tr>
+<td>Xarici disk / bulud</td>
+<td>“3-2-1” qaydası: 3 nüsxə, 2 mühit, 1 xaricdə</td>
+<td>Gələcək tövsiyə</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+    <p>Ən azı iki yerdə saxlayın: VM-də və Mac-da. VM itəndə (səhvən silinmə,
+    disk xətası) Mac-dakı nüsxə qalır. “Backup var” deməzdən əvvəl onu
+    bir dəfə bərpa edib yoxlayın — yoxlanmamış ehtiyat ehtiyat deyil.</p>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>pg_dump --format=custom nə saxlayır?</li>
+    <li>
+<code>ls -t | head -1</code> nə üçündür?</li>
+    <li>sha256 nə üçün lazımdır?</li>
+    <li>Dump-da neçə <code>TABLE DATA</code> sətri olmalıdır?</li>
+    <li>Ehtiyatı niyə yalnız VM-də saxlamaq kifayət deyil?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Cədvəl məlumatını və indeks, trigger, view kimi obyektləri.</li>
+    <li>Ən son yaradılan dump-ın yolunu götürmək üçün.</li>
+    <li>Faylın iki nüsxəsinin eyni olduğunu təsdiqləmək / bütövlüyünü yoxlamaq.</li>
+    <li>55.</li>
+    <li>VM itəndə yerli nüsxə də gedər; Mac-dakı ayrı nüsxə qalmalıdır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>pg_dump: error ... password authentication failed</code>: skripti işlədin, əl ilə parol yazmayın; <code>sed -n 's/^DB_PASSWORD=//p' .env</code> skriptdə var.</li>
+    <li>
+<code>pg_restore: error: input file is too short</code>: 0 baytlıq dump-ı silin, yenisini yaradın: <code>find ~/backups/d07-* -type f -size 0 -name '*.dump' -delete</code>.</li>
+    <li>
+<code>55</code> əvəzinə fərqli rəqəm: farklı dump ola bilər — ən sonuncunu deyil, doğru olanı seçin.</li>
+    <li>
+<code>sha256sum: command not found</code>: macOS-da <code>shasum -a 256</code> işlədin.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — Bərpa sınağı: dump-ı test bazasına qaytar</h2>
+  <p class="lead-sm">
+    Ehtiyatın işlək olduğunu yalnız bərpa edəndə bilirsiniz. Canlı
+    <code>mekteb_erp</code> bazasının üzərinə bərpa etmək olmaz — ona görə
+    Mac-da <b>müvəqqəti test bazası</b> yaradır, dump-ı oraya bərpa edir,
+    sayları yoxlayır və test bazasını silirik. Bu işi
+    <code>scripts/d08_restore_test.sh</code> skripti bir əmrdə görür.
+  </p>
+  <div class="callout warn">
+<span class="label">Nə üçün Mac-da?</span>
+    <p>VM-də <code>mekteb_app</code> və <code>ttm_admin</code> rollarının
+    <code>CREATEDB</code> hüququ yoxdur (yoxlanılıb). Mac-dakı
+    <code>deepseek_admin</code> isə test bazası yarada bilir. Buna görə
+    bərpa sınağı Mac-da aparılır, VM-dəki canlı bazaya heç toxunulmur.
+    Bu, təsadüfi əməliyyatla istehsal məlumatını əzəmək riskini aradan qaldırır.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · ən son dump-ı VM-dən götür</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+DUMP_REMOTE=$(ssh -i backups/ssh/mekteb_vm_d02 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tariyel@192.168.252.7 'ls -t ~/backups/d07-*/mekteb_erp.dump | head -1')
+echo "$DUMP_REMOTE"
+scp -q -i backups/ssh/mekteb_vm_d02 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "tariyel@192.168.252.7:$DUMP_REMOTE" /tmp/mekteb_d08_restore.dump
+ls -lh /tmp/mekteb_d08_restore.dump</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci sətir VM-də ən son dump-ın tam
+  yolunu götürüb <code>DUMP_REMOTE</code> dəyişəninə yazır.
+  <code>echo</code> həmin yolu göstərir. <code>scp</code> faylı Mac-a
+  <code>/tmp/mekteb_d08_restore.dump</code> adı ilə köçürür.
+  <code>ls -lh</code> isə faylın ölçüsünü təsdiqləyir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>echo</code> sətri
+  <code>/home/tariyel/backups/d07-.../mekteb_erp.dump</code> göstərir;
+  <code>ls -lh</code> <code>-rw------- ... 412K ... /tmp/mekteb_d08_restore.dump</code>
+  kimi sətir verir. <b>Necə yoxlayım:</b> fayl ölçüsünün 0 olmadığını yoxlayın.
+  <b>Olmadısa:</b> <code>ssh ...</code> bağlantısını yoxlayın; VM-də dump yoxdursa
+  əvvəl Mərhələ 3-ü icra edin.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · bərpa sınağını işlət</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d08_restore_test.sh /tmp/mekteb_d08_restore.dump</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Skript əvvəlcə dump-ın içində 55
+  <code>TABLE DATA</code> yazısı olduğunu yoxlayır. Sonra
+  <code>mekteb_d08_restore_test_&lt;tarix&gt;_&lt;pid&gt;</code> adlı
+  müvəqqəti baza yaradır, <code>pg_restore --exit-on-error</code> ilə
+  onu bərpa edir, sayları sorğulayır. Sonda <code>trap</code> ilə test
+  bazasını <code>dropdb</code> edir. Yəni canlı <code>mekteb_erp</code>
+  bazasına heç vaxt toxunulmur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə (real işə buraxmadan):</b>
+  <code>Test bazası: mekteb_d08_restore_test_...</code>;
+  <code>students|timetable|teachers|classes = 1000|1131|64|40</code>;
+  <code>BƏRPA TESTİ UĞURLUDUR — test bazası sonda silinəcək.</code>
+  <b>Necə yoxlayım:</b> bu üç sətir görünməlidir.
+  <b>Olmadısa:</b> <code>pg_restore: error...</code> sətrini oxuyun;
+  <code>createdb: ... already exists</code> olsa, köhnə test bazası qalıb:
+  <code>psql -h localhost -U deepseek_admin -d postgres -c "select datname from pg_database where datname like 'mekteb_d08_restore_test_%';"</code>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · test bazası qalmadığını yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>psql -Xw -h localhost -U deepseek_admin -d postgres -Atc "SELECT datname FROM pg_database WHERE datname LIKE 'mekteb_d08_restore_test_%';"</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> PostgreSQL-in bazalar siyahısından adı
+  bizim test prefiksi ilə başlayanları seçir. Boş nəticə o deməkdir ki,
+  bərpa sınağından sonra heç bir test bazası qalmamışdır. Bir sətir
+  görünsə, həmin test bazası hələ yerindədir və təmizlənməlidir.
+  Bu yoxlama təmizliyin sübutudur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> heç nə çıxmır (boş nəticə).
+  <b>Necə yoxlayım:</b> çıxışda heç bir sətir olmamalıdır.
+  <b>Olmadısa:</b> görünən <code>mekteb_d08_restore_test_...</code> adını
+  <code>dropdb -h localhost -U deepseek_admin ADI</code> ilə silin.</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>Bərpa sınağı niyə canlı DB-də deyil, test bazasında aparılır?</li>
+    <li>Skript test bazasının adını necə yaradır?</li>
+    <li>
+<code>pg_restore --exit-on-error</code> nə edir?</li>
+    <li>Test bazası nə vaxt silinir?</li>
+    <li>Test bazası qalıbsa nə etməli?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Canlı məlumatı riskə atmamaq üçün.</li>
+    <li>
+<code>mekteb_d08_restore_test_&lt;tarix&gt;_&lt;pid&gt;</code>.</li>
+    <li>İlk xətada bərpanı dayandırıb xəta kodu ilə çıxır.</li>
+    <li>Skriptin <code>trap cleanup EXIT</code> hissəsi ilə sonda, xəta olsa belə.</li>
+    <li>
+<code>dropdb -h localhost -U deepseek_admin ADI</code> ilə silin.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>createdb: permission denied</code>: Mac-da <code>deepseek_admin</code> ilə işlədin; VM-də bu hüquq yoxdur.</li>
+    <li>
+<code>pg_restore: error: role "mekteb_owner" does not exist</code>: Mac-da Dərs 02 rolları bərpa olunmayıb — <code>psql ... -c "\\du"</code> ilə yoxlayın.</li>
+    <li>
+<code>BƏRPA SAYLARI GÖZLƏNİLƏN DEYİL</code>: dump başqa tarixdəndir; ən sonuncu dump ilə sınayın və fərqi qeyd edin.</li>
+    <li>
+<code>command not found: createdb</code>: <code>export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"</code>.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — Bərpanı təsdiqlə: saylar və nəticə</h2>
+  <p class="lead-sm">
+    “Bərpa uğurludur” demək üçün bərpa xəta verməməsi azdır — məlumatın
+    düzgün gəlib-gəlmədiyini də yoxlamaq lazımdır. Bizim sabit
+    göstəricilərimiz: 1000 şagird, 1131 dərs yazısı, 64 müəllim,
+    40 sinif. Bu dörd rəqəm eyni olsa, dump yəqin sağlamdır. Rəqəm
+    fərqlidirsə, bərpa “qismən” ola bilər və ya köhnə dump seçilmişdir.
+  </p>
+  <div class="callout note">
+<span class="label">Nə yoxlanıldı, nə yox?</span>
+    <p>Bərpa sınağı <b>55 cədvəl</b> olduğunu, <b>1000 şagird</b>,
+    <b>1131 cədvəl yazısı</b>, <b>64 müəllim</b> və <b>40 sinif</b> geri
+    qayıtdığını təsdiqlədi. Bu, məlumatın həcminin bütöv olduğunu göstərir.
+    Hər sətrin məzmununun dəyişmədiyini isə yalnız tam yoxlama (checksum/
+    bütün cədvəllərin hash-i) göstərə bilər. Dərslik səviyyəsində biz
+    əsas sayları yoxlayırıq.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · gözlənilən sayların mənası</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>echo '1000 şagird | 1131 cədvəl yazısı | 64 müəllim | 40 sinif'
+echo '55 cədvəl DATA bloku (pg_restore --list | grep -c "TABLE DATA")'</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Bu, sadəcə gözlənilən dəyərləri bir yerdə
+  xatırlatmaqdır: yuxarıdakı dörd say bərpa sınağının çap etdiyi sətirlə
+  eyni olmalıdır. <code>55</code> isə arxivdəki <code>TABLE DATA</code>
+  sətirlərinin sayıdır. Bu blok heç nəyi dəyişmir, yalnız
+  qarşılaşdırma üçün etalondur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> iki sətir: sayğaclar və
+  55 cədvəl qeydi. <b>Necə yoxlayım:</b> bərpa skriptinin çıxışındakı
+  dörd rəqəmi bu sətirlə müqayisə edin. <b>Olmadısa:</b> fərq barədə
+  qeyd yazın, dərhal “təhvil qəbul olundu” deməyin.</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Gözlənilən</th>
+<th>Bərpa sınağında gördük</th>
+<th>Mənası</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>55</td>
+<td>55</td>
+<td>Bütün cədvəl data blokları arxivdə var</td>
+</tr>
+      <tr>
+<td>1000</td>
+<td>1000</td>
+<td>Şagird sayı tamdır</td>
+</tr>
+      <tr>
+<td>1131</td>
+<td>1131</td>
+<td>Dərs cədvəli tamdır</td>
+</tr>
+      <tr>
+<td>64</td>
+<td>64</td>
+<td>Müəllim sayı tamdır</td>
+</tr>
+      <tr>
+<td>40</td>
+<td>40</td>
+<td>Sinif sayı tamdır</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">Bərpa nəticəsini qeyd et</span>
+    <p>Sınağın nəticəsini sənədə yazın: tarix, dump faylının adı və
+    SHA-256-sı, bərpa sayları, nəticə. Bu qeyd olmadan növbəti səfər
+    “bərpa edə bilərik?” sualına cavab vermək çətin olur. Nümunə:</p>
+    <div class="codeblock"><pre><code>Tarix: 2026-12-26
+Dump: mekteb_erp.dump (725 TOC, 55 TABLE DATA)
+Bərpa: 1000 şagird, 1131 cədvəl, 64 müəllim, 40 sinif
+Nəticə: UĞURLUDUR</code></pre></div>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>Bərpa uğurlu sayılmaq üçün nə lazımdır?</li>
+    <li>Dörd əsas say nədir?</li>
+    <li>Saylar fərqlidirsə nə etməli?</li>
+    <li>Bərpa nəticəsi harada qeyd olunur?</li>
+    <li>Bu say yoxlaması nəyi təsdiqləmir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Bərpanın xətasız keçməsi və məlumat saylarının gözlənilənə uyğun olması.</li>
+    <li>1000 şagird, 1131 cədvəl yazısı, 64 müəllim, 40 sinif.</li>
+    <li>Fərqi qeyd etmək, başqa dump ilə yoxlamaq, “qəbul” deməmək.</li>
+    <li>Bərpa sınağı qeydlərində (tarix, dump, hash, saylar, nəticə).</li>
+    <li>Hər sətrin məzmununun eyni qaldığını — bunun üçün ayrıca checksum lazımdır.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — İstifadəçi təlimi: admin və müəllim nə bilməlidir?</h2>
+  <p class="lead-sm">
+    Təhvil təkcə serveri deyil, insanları da əhatə edir. Sistemin gündəlik
+    istifadəçiləri — admin, müəllimlər, direktor — nəyi necə edəcəklərini
+    bilməlidirlər. Təlim çox uzun olmamalıdır: biri 15–20 dəqiqəlik
+    göstərmə, sonra hər kəsin öz əli ilə təkrar etməsi kifayətdir.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Rol</th>
+<th>Gündəlik iş</th>
+<th>Etməməli</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Admin</td>
+<td>Şagird əlavə/redaktə, dərs cədvəli, nəzarət</td>
+<td>Parolu paylaşmaq, <code>.env</code>ı açıb göstərmək</td>
+</tr>
+      <tr>
+<td>Müəllim</td>
+<td>Öz dərslərini, sinif siyahılarını görmək</td>
+<td>Cədvəli dəyişməyə çalışmaq (icazəsi yoxdur)</td>
+</tr>
+      <tr>
+<td>Qəbul edən məsul şəxs</td>
+<td>Monitorinq, ehtiyat, bərpa sınağı</td>
+<td>Tək başına canlı bazada təcrübə etmək</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təlim üçün kilidli yoxlama</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_04.py | tail -2
+.venv/bin/python scripts/yoxlama_07.py | tail -2</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Təlimdən əvvəl sistemin həqiqətən
+  “göstərdiyimiz kimi” işlədiyini təsdiqləyir: Dərs 04 validatoru
+  sayt funksiyalarını, Dərs 07 validatoru deploy konfiqlərini yoxlayır.
+  Bu skriptlər DB-də test əməliyyatları edə bilər, amma sonda
+  məlumatı geri qaytarır. Nəticədə iki <code>0 FAIL</code> görünməlidir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> Dərs 04 → 76 PASS, 0 FAIL;
+  Dərs 07 → 103 PASS, 0 FAIL. <b>Necə yoxlayım:</b> yuxarıdakı iki
+  sətri oxuyun. <b>Olmadısa:</b> təlimdən əvvəl həmin validatorun
+  <code>[FAIL]</code> sətrini tapıb düzəldin.</div>
+  <div class="callout note">
+<span class="label">Təlimdə göstəriləcək 5 əməliyyat</span>
+    <ol>
+      <li>
+<b>Login:</b> ünvanda admin hesabı ilə daxil olmaq.</li>
+      <li>
+<b>Şagird axtarışı:</b> <code>Məmməd</code> yazanda 50 nəticə görmək.</li>
+      <li>
+<b>7D cədvəli:</b> sinif 7D, gün cümə → Plan 26 / Cədvəldə 26 / Boş 14.</li>
+      <li>
+<b>Müəllim hüququ:</b> <code>muellim01</code> ilə girəndə “Yeni dərs” düyməsinin olmaması.</li>
+      <li>
+<b>Çıxış:</b> <code>Çıxış</code> düyməsi ilə sessiyanı bağlamaq.</li>
+    </ol>
+    <p>Təlimdən sonra hər iştirakçı bu əməliyyatları özü təkrar etsin.
+    “Bəli, anladım” demək kifayət deyil — öz əli ilə etməlidir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>İstifadəçi təliminin məqsədi nədir?</li>
+    <li>Adminin gündəlik işləri hansılardır?</li>
+    <li>Müəllim nəyi edə bilməz?</li>
+    <li>Təlimdən əvvəl hansı iki validator işlədilir?</li>
+    <li>“Anladım” demək təlim üçün kifayətdirmi?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Sistemin gündəlik işləməsini insanların təhlükəsiz idarə etməsini təmin etmək.</li>
+    <li>Şagird əlavə/redaktə, dərs cədvəli, nəzarət.</li>
+    <li>Dərs cədvəlini dəyişmək (timetable.edit icazəsi yoxdur).</li>
+    <li>Dərs 04 (76 PASS) və Dərs 07 (103 PASS).</li>
+    <li>Xeyr; hər iştirakçı əməliyyatı öz əli ilə təkrar etməlidir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Validator FAIL verirsə: təlimi başlamazdan əvvəl düzəldin. Müəllim “Yeni dərs” görürsə, icazə səhvdir.</li>
+    <li>Tələbə hesabı yoxsa: Dərs 01/02-də yaradılan hesabları yoxlayın.</li>
+    <li>“500/404” sayt xətası: server/nginx vəziyyətinə baxın — m1 monitorinq.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — Qəbul aktı: yoxlanılan şeyi sənədə yaz</h2>
+  <p class="lead-sm">
+    Təhvil-qəbul aktı “danışdıq, razılaşdıq” deməyin sənədli sübutudur.
+    Qəbul edən aktda hansı yoxlamaları etdiyini, hansı nəticəni
+    aldığını və tarixi qeyd edir. Akt olmasa, bir neçə ay sonra
+    “bu sistemin vəziyyəti belə deyildi” mübahisəsi başlaya bilər.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · akt üçün son vəziyyəti götür</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git rev-parse HEAD
+git status -sb
+sed -n '1,40p' docs/ders08_qebul_akti.md</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>git rev-parse HEAD</code> təhvil verilən
+  commit-in tam hash-ini göstərir — aktda məhz bu hash yazılmalıdır.
+  <code>git status -sb</code> işçi qovluğun təmiz olub-olmadığını deyir;
+  əgər “M” ilə fayl varsa, aktdan əvvəl hazırlanmalıdır.
+  <code>sed</code> akt şablonunun ilk hissəsini ekranda göstərir.
+  Bu üç məlumat aktın “Layihə / Commit” sətirlərinə yazılır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  <code>git rev-parse HEAD</code> 40 simvollu hash; <code>git status -sb</code>
+  ideal halda <code>## main...origin/main</code>; akt şablonunda
+  “Təhvil verən”, “Qəbul edən”, “Yoxlama siyahısı” başlıqları.
+  <b>Necə yoxlayım:</b> hash-i aktdakı boş xanaya yazın.
+  <b>Olmadısa:</b> <code>git status</code>-da <code>M</code> görünürsə,
+  əvvəlcə həmin dəyişikliyin sahibinə sual verin; təsadüfən commit etməyin.</div>
+  <div class="callout decision">
+<span class="label">Aktın doldurulması qaydası</span>
+    <ol>
+      <li>Tarix <b>real gün</b> olsun; “bugün” yazmayın.</li>
+      <li>
+<code>Commit</code> xanasına <code>git rev-parse HEAD</code> nəticəsini yazın.</li>
+      <li>Hər checkbox yalnız özünüz yoxladığınız bənd üçün işarələnsin.</li>
+      <li>Nəticə sətirlərindən biri seçilsin: qəbul / şərtlərlə / rədd.</li>
+      <li>Hər iki tərəf imza və tarix yazsın.</li>
+    </ol>
+    <p>Şablon: <a href="../docs/ders08_qebul_akti.md">
+<code>docs/ders08_qebul_akti.md</code>
+</a>.
+    Onu “imzalanmış” adı ilə kopyalayıb doldurun; orijinal şablonu dəyişməyin.</p>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · doldurulmuş aktın nüsxəsi</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+DATE=$(date +%Y%m%d)
+cp docs/ders08_qebul_akti.md "/tmp/ders08_qebul_akti_$DATE.md"
+ls -l "/tmp/ders08_qebul_akti_$DATE.md"</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>cp</code> şablonun surətini
+  <code>/tmp/ders08_qebul_akti_YYYYMMDD.md</code> adı ilə yaradır.
+  Şablonun özü dəyişmir; imzalanacaq nüsxə ayrıca fayl olur.
+  <code>ls -l</code> faylın yarandığını təsdiqləyir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>ls -l</code> sətri
+  həmin faylı göstərir; faylın ölçüsü təxminən 1.9 KB-dır.
+  <b>Necə yoxlayım:</b> <code>ls</code> çıxışında fayl adı olsun.
+  <b>Olmadısa:</b> <code>date</code> dəyəri fərqli ola bilər; <code>ls /tmp/ders08_qebul_akti_*.md</code>.</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>Təhvil-qəbul aktı nə üçündür?</li>
+    <li>Aktda hansı commit göstərilir?</li>
+    <li>Nə üçün aktın ayrıca nüsxəsi götürülür?</li>
+    <li>Checkbox nə vaxt işarələnməlidir?</li>
+    <li>Aktın nəticə seçimləri hansılardır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Təhvildə yoxlamaların və qəbulun sənədli sübutu üçün.</li>
+    <li>
+<code>git rev-parse HEAD</code> ilə alınan tam hash.</li>
+    <li>Şablon dəyişməsin və hər təhvil üçün ayrıca tarixli nüsxə qalsın.</li>
+    <li>Yalnız özünüz həqiqətən yoxladığınız bənd üçün.</li>
+    <li>Qəbul edildi / şərtlərlə qəbul edildi / rədd edildi.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>docs/ders08_qebul_akti.md: No such file</code>: <code>git pull --ff-only</code> və ya repo-nun səhv köhnə versiyasındadır.</li>
+    <li>
+<code>git status</code> təmiz deyil: aktı imzalamazdan əvvəl <code>git status</code> sətrini qeyd edin; <code>M Kodlar</code> kimi şəxsi faylınızı commit etməyin.</li>
+    <li>Commit hash 40 simvol deyilsə: <code>git rev-parse HEAD</code> səhvini yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — Təcili hallar: 502, xidmət, disk, DB</h2>
+  <p class="lead-sm">
+    Təcili hal — xidmətin dayanması, 502 Bad Gateway, disk dolması
+    və ya DB nasazlığıdır. Panikaya düşmək əvəzinə aşağıdakı qısa
+    ardıcıllıqla hərəkət edirik: əvvəl yoxla, sonra oxu, yalnız sonra
+    müdaxilə et. Bu runbook qəbul edənin gündəlik “plan B”sidir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · təcili halda ilk üç yoxlama</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>systemctl is-active mekteb-erp.service nginx
+curl -ksS -o /dev/null -w 'https health %{http_code}\n' https://127.0.0.1/health
+curl -sS -o /dev/null -w 'http health %{http_code}\n' http://127.0.0.1:8000/health</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci sətir iki servisin aktiv olub-olmadığını
+  qısaca göstərir. İkinci sətir Nginx+HTTPS yolunun cavabını ölçür;
+  üçüncü sətir isə birbaşa Gunicorn-un cavabını yoxlayır. Bu iki kodu
+  müqayisə etməklə problem kimdədir — Nginx-də, yoxsa Gunicorn-da —
+  dərhal anlamaq olar.</p>
+  <div class="verify">
+<b>Gözlənilən normal nəticə:</b>
+  <code>active</code>, <code>active</code>; <code>https health 200</code>;
+  <code>http health 200</code>. <b>Necə yoxlayım:</b> 200 gözlənilir.
+  <b>Olmadısa:</b> <code>active</code> deyilsə növbəti bloka keçin;
+  HTTPS 502, amma 8000 200-dürsə — Nginx/sertifikat problemi.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · xidmət nasazlığı: status və jurnal</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>sudo systemctl status mekteb-erp.service nginx --no-pager --lines=5
+journalctl -u mekteb-erp.service -n 40 --no-pager
+sudo nginx -t</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>systemctl status</code> xidmətin son
+  vəziyyətini və son 5 jurnal sətrini göstərir. <code>journalctl</code>
+  problem yaranan anın ətrafındakı 40 sətri oxðmaq üçündür.
+  <code>nginx -t</code> isə veb server konfiqurasiyasının sintaksisini
+  yoxlayır: xəta varsa, reload/restart etməzdən əvvəl bilirik.
+  Bu üç əmr müdaxilə deyil, diaqnozdur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> statusda “active (running)”
+  və ya “failed” səbəbi; jurnalda məsələn
+  <code>Address already in use</code>, <code>OperationalError</code> və ya
+  <code>Traceback</code>; <code>nginx -t</code> “syntax is ok / test is successful”.
+  <b>Necə yoxlayım:</b> ilk <code>Traceback</code> sətrini tapın.
+  <b>Olmadısa:</b> <code>sudo systemctl restart mekteb-erp.service</code>
+  etməzdən əvvəl jurnalı qeyd edin (nəyin düzəldiyini bilmək üçün).</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · qısaca bərpa cəhdi və təsdiq</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>sudo nginx -t &amp;&amp; sudo systemctl restart mekteb-erp.service
+sleep 1
+systemctl is-active mekteb-erp.service
+curl -ksS -o /dev/null -w 'https health %{http_code}\n' https://127.0.0.1/health</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Nginx konfiqurasiyası düzgündürsə (sintaksis
+  testi keçirsə) Gunicorn xidmətini yenidən başladır. Bir saniyə
+  gözləyib xidmətin aktivliyini və HTTPS health-i yoxlayır.
+  <code>&amp;&amp;</code> deməkdir: <code>nginx -t</code> uğursuz olsa,
+  restart heç çağırılmır. Bu, “əvvəl yoxla, sonra dəyiş” prinsipidir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>active</code> və
+  <code>https health 200</code>. <b>Necə yoxlayım:</b> yenə 200 gəlməlidir.
+  <b>Olmadısa:</b> jurnal xətası qalırsa, xidməti bir daha restart etməyin —
+  səbəbi tapmadan eyni nəticəni alacaqsınız.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM I terminalı</b> · disk dolanda ilk baxış</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>df -h /
+du -sh ~/backups/* 2>/dev/null | sort -h | tail -5
+ls -lt ~/backups/d07-*/mekteb_erp.dump | head -5</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>df -h /</code> kök diskin dolu faizini
+  göstərir. <code>du -sh ~/backups/* | sort -h | tail -5</code> ehtiyat
+  qovluqlarındakı ən böyük beş şeyi tapır. <code>ls -lt</code> isə
+  dump-ları tarixə görə sıralayır. Beləliklə, “yer bitdi” zamanı
+  nəyin çox yer tutduğunu və son dump-ın hansı olduğunu tapa bilirik.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>df -h</code>
+  istifadə faizini (bizdə 30%), <code>du</code> ən böyük backups
+  qovluqlarını göstərir. <b>Necə yoxlayım:</b> 85%-dən yuxarısı riskdir.
+  <b>Olmadısa:</b> köhnə dump-ları silməzdən əvvəl Mac-dakı nüsxəni
+  yoxlayın; son sağlam dump-ı saxlayın.</div>
+  <div class="callout warn">
+<span class="label">Canlı DB-ni bərpa etməzdən əvvəl</span>
+    <p>“Bazanı dump-dan qaytarım” — ən son çarədir. Canlı
+    <code>mekteb_erp</code> üzərinə <code>pg_restore</code> etmək
+    mövcud məlumatı əvəz edə bilər. Ona görə əvvəl:
+    (1) dump-ın sağlamlığını test bazasında yoxlayın (Dərsin m4 addımı);
+    (2) təhvil verənlə razılaşın; (3) canlı bazadan yeni dump alın.
+    Bu addımlar olmadan təkbaşına bərpa etməyin.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Təcili halda ilk üç yoxlama nədir?</li>
+    <li>HTTPS 502, amma 8000/health 200-dürsə problem harada ola bilər?</li>
+    <li>
+<code>nginx -t</code> nə yoxlayır?</li>
+    <li>Xidməti restart etməzdən əvvəl nə qeydə almaq lazımdır?</li>
+    <li>Canlı DB-yə dump bərpa etməzdən əvvəl nələr olmalıdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Servis statusu, HTTPS health, birbaşa 8000 health.</li>
+    <li>Nginx və ya sertifikat qatında.</li>
+    <li>Nginx konfiqurasiyasının sintaksisini.</li>
+    <li>Jurnalın son xətasını / Traceback-i.</li>
+    <li>Dump-ın test bazasında yoxlanması, razılıq, canlıdan yeni dump.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Heç bir şey işləmir: əvvəl SSH-ın işlədiyini yoxlayın (<code>ssh ... hostname</code>); VM söndürülübsə UTM-də başladın.</li>
+    <li>Database xətası: <code>systemctl is-active postgresql</code>; <code>pg_isready</code>.</li>
+    <li>
+<code>502</code>: <code>curl -sS http://127.0.0.1:8000/health</code> — 000-dırsa Gunicorn yoxdur; jurnalı oxuyun.</li>
+    <li>Həll olunmursa: təhvil verən / məsul şəxslə əlaqə saxlayın, özbaşına silmə/restore etməyin.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun təslim: imza, arxiv, növbəti yol</h2>
+  <p class="lead-sm">
+    Dərs 08-in sonunda sistem təhvilə hazırdır: monitorinq işləyir,
+    ehtiyat yoxlanılıb, bərpa sınağı keçib, təlim və qəbul aktı var.
+    İndi son yoxlamaları işlədib nəticəni qeyd edirik. Bu, əsas
+    Mac-first kursun son addımıdır; bundan sonra sistem müstəqil
+    işləyə və başqa şəxs tərəfindən idarə oluna bilər.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · son yoxlama paketi</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_08.py | tail -4
+bash scripts/d08_saglamliq.sh
+git status -sb
+git log --oneline --decorate -3</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>yoxlama_08.py</code> D08-in sənəd
+  strukturunu, skriptləri və səhifəni yoxlayır. <code>d08_saglamliq.sh</code>
+  isə VM-i yenidən real olaraq yoxlayır. <code>git status</code> işçi
+  qovluğun təmizliyini, <code>git log</code> isə ən son commit-ləri
+  göstərir. Bu dörd nəticə təslim qeydinə əlavə olunur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> validator
+  <code>YEKUN NƏTİCƏ: ... PASS, 0 FAIL</code>; monitorinq
+  <code>NƏTİCƏ: hər şey qaydasındadır</code>; <code>git status</code>
+  təmiz; son commit Dərs 08-dir. <b>Necə yoxlayım:</b> hər dördünü
+  yoxlayın. <b>Olmadısa:</b> <code>[FAIL]</code> sətrinə uyğun
+  əvvəlki mərhələyə qayıdın.</div>
+  <div class="callout decision">
+<span class="label">Təslim qəbulunun 5 şərti</span>
+    <ol>
+      <li>Dərs 01–07 validatorları qəbul edilib.</li>
+      <li>Monitorinq skripti “hər şey qaydasındadır” deyir.</li>
+      <li>Bərpa sınağı: 1000 / 1131 / 64 / 40.</li>
+      <li>Təlim keçirilib, istifadəçi bələdçisi verilib.</li>
+      <li>Qəbul aktı imzalanıb (tarix + commit + nəticə).</li>
+    </ol>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təhvil etiketi (release)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git tag -a v1.0.0 -m "Məktəb ERP — təhvil versiyası"
+git push origin v1.0.0
+git tag -n | tail -3</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>git tag -a</code> hazırkı commit-ə
+  annotasiyalı <code>v1.0.0</code> nişanı qoyur; bu, təhvil verilən
+  versiyanı bir adla işarələyir. <code>git push origin v1.0.0</code>
+  nişanı GitHub-a göndərir. Sonda <code>git tag -n</code> tag-in
+  mövcudluğunu göstərir. Bu, gələcək dəyişikliklərdən asılı olmayan
+  sabit “təhvil nöqtəsi”dir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>v1.0.0</code> tag-i
+  yaradılır, push uğurlu olur, <code>git tag -n</code> onu göstərir.
+  <b>Necə yoxlayım:</b> <code>git tag -n | tail -3</code>.
+  <b>Olmadısa:</b> “tag already exists” olsa, mümkün ki artıq
+  yaradılıb: <code>git tag -n</code> ilə baxın; silib yenidən yaratmaq
+  lazımdırsa <code>git tag -d v1.0.0</code>.</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>Yekun təslimdə hansı dörd yoxlama aparılır?</li>
+    <li>Təslim qəbulunun 5 şərti hansılardır?</li>
+    <li>v1.0.0 tag-i nə deməkdir?</li>
+    <li>Tag-i GitHub-a necə göndəririk?</li>
+    <li>Dərs 08-dən sonra sistem nə vəziyyətdədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstərin</summary>
+<ol>
+    <li>yoxlama_08, saglamliq, git status, git log.</li>
+    <li>Validatorlar, monitorinq, bərpa sınağı, təlim, qəbul aktı.</li>
+    <li>Təhvil verilən sabit versiya nişanı.</li>
+    <li>
+<code>git push origin v1.0.0</code>.</li>
+    <li>Təhvilə hazır, sənədləşmiş, monitorinqli, bərpası sınanmış sistem.</li>
+  </ol>
+</details>
+</div>
+  <div class="callout note">
+<span class="label">Kurs tamamlandı</span>
+    <p>Artıq sizin sisteminiz yalnız “işləyən kod” deyil — təhvil verilə, monitorinq
+    edilə, bərpa oluna bilən bir məhsuldur. Növbəti inkişaf istiqamətləri:
+    bulud ehtiyatı, avtomatik gündəlik backup, HTTPS-in real CA ilə dəyişdirilməsi
+    və daha çox istifadəçi rolu. Amma indiki təhvil paketi tamdır.</p>
+</div>
+</section>
+
+
+<section class="section" id="elave-a">
+  <h2><span class="reqem">Ə</span> Əlavə A — Dərs 08 skriptləri və sənədləri (tam kod)</h2>
+  <p class="lead-sm">Bu fayllar repo-da artıq var. Bloklar faylın məzmununu göstərir: onları əl ilə kopyalamaq lazım deyil. Terminala yapışdırmaq əvəzinə faylı çağırın.</p>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>d08_saglamliq.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 08 — Mac-dan VM-in sağlamlıq yoxlaması.
+# İstifadə: cd ~/mekteb-erp &amp;&amp; bash scripts/d08_saglamliq.sh
+set -uo pipefail
+cd &quot;$HOME/mekteb-erp&quot; || exit 2
+KEY=&quot;$HOME/mekteb-erp/backups/ssh/mekteb_vm_d02&quot;
+SSH=(ssh -i &quot;$KEY&quot; -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=8 tariyel@192.168.252.7)
+fail=0
+
+svc=$(&quot;${SSH[@]}&quot; &#x27;systemctl is-active mekteb-erp.service&#x27; 2&gt;/dev/null || true)
+if [ &quot;$svc&quot; = active ]; then echo &quot;[OK] mekteb-erp.service active&quot;; else echo &quot;[FAIL] mekteb-erp.service: ${svc:-əlaqə yoxdur}&quot;; fail=1; fi
+
+ngx=$(&quot;${SSH[@]}&quot; &#x27;systemctl is-active nginx&#x27; 2&gt;/dev/null || true)
+if [ &quot;$ngx&quot; = active ]; then echo &quot;[OK] nginx active&quot;; else echo &quot;[FAIL] nginx: ${ngx:-əlaqə yoxdur}&quot;; fail=1; fi
+
+health=$(&quot;${SSH[@]}&quot; &#x27;curl -ksS --max-time 5 https://127.0.0.1/health&#x27; 2&gt;/dev/null || true)
+if [[ &quot;$health&quot; == *&#x27;&quot;status&quot;:&quot;ok&quot;&#x27;* &amp;&amp; &quot;$health&quot; == *&#x27;&quot;db&quot;:true&#x27;* ]]; then
+  echo &quot;[OK] HTTPS /health: $health&quot;
+else
+  echo &quot;[FAIL] HTTPS /health: ${health:-cavab yoxdur}&quot;; fail=1
+fi
+
+disk=$(&quot;${SSH[@]}&quot; &quot;df --output=pcent / | tail -1 | tr -dc &#x27;0-9&#x27;&quot; 2&gt;/dev/null || true)
+if [ -n &quot;$disk&quot; ] &amp;&amp; [ &quot;$disk&quot; -lt 85 ]; then echo &quot;[OK] disk istifadəsi: ${disk}%&quot;; else echo &quot;[FAIL] disk istifadəsi: ${disk:-ölçülmədi}%&quot;; fail=1; fi
+
+latest=$(&quot;${SSH[@]}&quot; &#x27;ls -t ~/backups/d07-*/mekteb_erp.dump 2&gt;/dev/null | head -1&#x27; 2&gt;/dev/null || true)
+if [ -n &quot;$latest&quot; ]; then echo &quot;[OK] son dump: $latest&quot;; else echo &quot;[FAIL] dump tapılmadı&quot;; fail=1; fi
+
+if [ &quot;$fail&quot; -eq 0 ]; then echo &quot;NƏTİCƏ: hər şey qaydasındadır&quot;; exit 0; else echo &quot;NƏTİCƏ: $fail yoxlama uğursuzdur&quot;; exit 1; fi</code></pre></div>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>d08_restore_test.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 08 — bərpa sınağı: dump-ı müvəqqəti test bazasına bərpa edir, sonra silir.
+# İstifadə: bash scripts/d08_restore_test.sh /yol/mekteb_erp.dump
+set -euo pipefail
+cd &quot;$HOME/mekteb-erp&quot;
+DUMP=&quot;${1:-}&quot;
+if [[ -z &quot;$DUMP&quot; || ! -s &quot;$DUMP&quot; ]]; then
+  echo &quot;İstifadə: bash scripts/d08_restore_test.sh DUMP_FAYLI&quot;
+  echo &quot;Dump yoxdursa və ya boşdursa davam etmirik.&quot;
+  exit 2
+fi
+
+rows=$(pg_restore --list &quot;$DUMP&quot; | grep -c &#x27;TABLE DATA&#x27; || true)
+if [[ &quot;$rows&quot; -ne 55 ]]; then
+  echo &quot;GÖZLƏNİLƏN 55 TABLE DATA, FAKTİKİ $rows — davam etmirik.&quot;
+  exit 1
+fi
+
+TESTDB=&quot;mekteb_d08_restore_test_$(date +%s)_$$&quot;
+echo &quot;Test bazası: $TESTDB&quot;
+cleanup() {
+  dropdb -h localhost -U deepseek_admin --if-exists &quot;$TESTDB&quot; &gt;/dev/null 2&gt;&amp;1 || true
+}
+trap cleanup EXIT
+
+createdb -h localhost -U deepseek_admin &quot;$TESTDB&quot;
+pg_restore -h localhost -U deepseek_admin -d &quot;$TESTDB&quot; --exit-on-error --no-owner &quot;$DUMP&quot;
+row=$(psql -Xw -h localhost -U deepseek_admin -d &quot;$TESTDB&quot; -At -F &#x27;|&#x27; -c &quot;SELECT (SELECT count(*) FROM mekteb.students), (SELECT count(*) FROM mekteb.timetable_entries), (SELECT count(*) FROM mekteb.teachers), (SELECT count(*) FROM mekteb.classes);&quot;)
+echo &quot;students|timetable|teachers|classes = $row&quot;
+if [[ &quot;$row&quot; != &quot;1000|1131|64|40&quot; ]]; then
+  echo &quot;BƏRPA SAYLARI GÖZLƏNİLƏN DEYİL — TEST UĞURSUZDUR.&quot;
+  exit 1
+fi
+echo &quot;BƏRPA TESTİ UĞURLUDUR — test bazası sonda silinəcək.&quot;</code></pre></div>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>yoxlama_08.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 08 — Təhvil və bərpa validatoru.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_08.py
+
+Skript lokal sənədləri yoxlayır, d08_saglamliq.sh vasitəsilə VM-in
+sağlamlığını real yoxlayır və d08_restore_test.sh ilə ehtiyatı
+müvəqqəti test bazasına bərpa edir. Sonda test bazası silinir.
+&quot;&quot;&quot;
+from pathlib import Path
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(cond, msg):
+    global passed, failed
+    if cond:
+        passed += 1
+        print(f&quot;  [PASS] {msg}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {msg}&quot;)
+    return bool(cond)
+
+
+def run(args):
+    return subprocess.run(args, cwd=ROOT, text=True, capture_output=True)
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 08 YOXLAMASI (Təhvil və bərpa)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR VƏ SƏHİFƏ STRUKTURU&quot;)
+files = [
+    &quot;dersler/ders_08.html&quot;, &quot;scripts/yoxlama_08.py&quot;,
+    &quot;scripts/tam_yukleme_yoxlama_08.sh&quot;, &quot;scripts/d08_saglamliq.sh&quot;,
+    &quot;scripts/d08_restore_test.sh&quot;, &quot;docs/ders08_qebul_akti.md&quot;,
+    &quot;docs/ders08_istifadeci_qellavuzu.md&quot;, &quot;docs/ders08_berpa_sinagi.md&quot;,
+]
+for f in files:
+    check((ROOT / f).is_file(), f&quot;fayl var: {f}&quot;)
+
+page = (ROOT / &quot;dersler/ders_08.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+count = len(page.splitlines())
+check(count &gt;= 1700, f&quot;Dərs 08 səhifəsi 1700+ sətir (faktiki {count})&quot;)
+for sid in [&quot;giris&quot;, &quot;qaydalar&quot;] + [f&quot;m{i}&quot; for i in range(10)] + [&quot;sozluk&quot;]:
+    check(f&#x27;id=&quot;{sid}&quot;&#x27; in page, f&quot;bölmə var: {sid}&quot;)
+check(page.count(&#x27;class=&quot;tests&quot;&#x27;) == 10, &quot;10 test bloku var&quot;)
+qc = [len(re.findall(r&quot;&lt;li&gt;&quot;, m.group(1).split(&quot;&lt;details&gt;&quot;)[0]))
+      for m in re.finditer(r&#x27;&lt;div class=&quot;tests&quot;&gt;(.*?)&lt;/div&gt;&#x27;, page, re.S)]
+check(len(qc) == 10 and all(n == 5 for n in qc), f&quot;10×5 = 50 sual (faktiki {sum(qc)})&quot;)
+for term in [&quot;monitorinq&quot;, &quot;bərpa sınağı&quot;, &quot;qəbul aktı&quot;, &quot;1000&quot;, &quot;1131&quot;]:
+    check(term.lower() in page.lower(), f&quot;səhifədə mövzu: {term}&quot;)
+
+bad = []
+for value in re.findall(r&#x27;(?:href|src)=&quot;([^&quot;]+)&quot;&#x27;, page):
+    if value.startswith((&quot;http&quot;, &quot;#&quot;, &quot;mailto:&quot;)):
+        continue
+    if not (ROOT / &quot;dersler&quot; / value).exists():
+        bad.append(value)
+check(not bad, f&quot;nisbi linklər mövcuddur ({len(bad)} sınıq)&quot;)
+for v in bad:
+    print(&quot;    yoxdur:&quot;, v)
+
+idx = (ROOT / &quot;dersler/index.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_08.html&quot;&#x27; in idx and &quot;Dərs 08 · hazır&quot; in idx,
+      &quot;index-də Dərs 08 kartı hazırdır&quot;)
+d7 = (ROOT / &quot;dersler/ders_07.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_08.html&quot;&#x27; in d7, &quot;Dərs 07-dən Dərs 08-ə link var&quot;)
+readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;Dərs 08&quot; in readme, &quot;README Dərs 08-i qeyd edir&quot;)
+
+section(&quot;2. SƏNƏDLƏR&quot;)
+akti = (ROOT / &quot;docs/ders08_qebul_akti.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;Yoxlama siyahısı&quot;, &quot;Commit&quot;, &quot;Qəbul edildi&quot;, &quot;İmzalar&quot;,
+              &quot;Təhvil verən&quot;, &quot;Qəbul edən&quot;, &quot;1000&quot;]:
+    check(token in akti, f&quot;qəbul aktında var: {token}&quot;)
+qolu = (ROOT / &quot;docs/ders08_istifadeci_qellavuzu.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;admin&quot;, &quot;muellim01&quot;, &quot;Dərs cədvəli&quot;, &quot;Çıxış&quot;, &quot;.env&quot;]:
+    check(token in qolu, f&quot;istifadəçi bələdçisində var: {token}&quot;)
+bs = (ROOT / &quot;docs/ders08_berpa_sinagi.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;1000&quot;, &quot;1131&quot;, &quot;64&quot;, &quot;40&quot;, &quot;55&quot;, &quot;SHA-256&quot;, &quot;test bazası&quot;]:
+    check(token.lower() in bs.lower(), f&quot;bərpa qeydində var: {token}&quot;)
+
+section(&quot;3. SKRİPT MƏZMUNU&quot;)
+mon = (ROOT / &quot;scripts/d08_saglamliq.sh&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;systemctl is-active mekteb-erp.service&quot;, &quot;nginx&quot;,
+              &quot;https://127.0.0.1/health&quot;, &quot;df --output=pcent&quot;, &quot;d07-&quot;, &quot;NƏTİCƏ&quot;]:
+    check(token in mon, f&quot;monitorinq skriptində var: {token}&quot;)
+rs = (ROOT / &quot;scripts/d08_restore_test.sh&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;pg_restore --list&quot;, &quot;TABLE DATA&quot;, &quot;createdb&quot;, &quot;pg_restore&quot;,
+              &quot;trap cleanup EXIT&quot;, &quot;dropdb&quot;, &quot;1000|1131|64|40&quot;, &quot;TABLE DATA&quot;]:
+    check(token in rs, f&quot;bərpa skriptində var: {token}&quot;)
+for f in [&quot;scripts/d08_saglamliq.sh&quot;, &quot;scripts/d08_restore_test.sh&quot;,
+          &quot;scripts/tam_yukleme_yoxlama_08.sh&quot;]:
+    check(os.access(ROOT / f, os.X_OK), f&quot;icra olunandır: {f}&quot;)
+    r = run([&quot;bash&quot;, &quot;-n&quot;, f])
+    check(r.returncode == 0, f&quot;bash -n uğurludur: {f}&quot;)
+r = run([sys.executable, &quot;-m&quot;, &quot;py_compile&quot;, &quot;scripts/yoxlama_08.py&quot;])
+check(r.returncode == 0, &quot;yoxlama_08.py py_compile uğurludur&quot;)
+
+section(&quot;4. REAL MONİTORİNQ&quot;)
+r = run([&quot;bash&quot;, &quot;scripts/d08_saglamliq.sh&quot;])
+check(r.returncode == 0, &quot;d08_saglamliq.sh 0 kodu ilə bitdi&quot;)
+check(r.stdout.count(&quot;[OK]&quot;) &gt;= 5, f&quot;monitorinqdə ən azı 5 [OK] (faktiki {r.stdout.count(&#x27;[OK]&#x27;)})&quot;)
+check(&quot;NƏTİCƏ: hər şey qaydasındadır&quot; in r.stdout, &quot;monitorinq uğurlu nəticə verdi&quot;)
+print(r.stdout.rstrip())
+if r.stderr.strip():
+    print(&quot;stderr:&quot;, r.stderr[:500])
+
+section(&quot;5. REAL BƏRPA SINAĞI&quot;)
+dump = ROOT / &quot;backups/vm/mekteb_erp.dump&quot;
+check(dump.is_file() and dump.stat().st_size &gt; 100000, &quot;backup/vm/mekteb_erp.dump mövcuddur&quot;)
+r = run([&quot;bash&quot;, &quot;scripts/d08_restore_test.sh&quot;, str(dump)])
+check(r.returncode == 0, &quot;d08_restore_test.sh 0 kodu ilə bitdi&quot;)
+check(&quot;students|timetable|teachers|classes = 1000|1131|64|40&quot; in r.stdout,
+      &quot;bərpa nəticəsi 1000|1131|64|40&quot;)
+check(&quot;BƏRPA TESTİ UĞURLUDUR&quot; in r.stdout, &quot;bərpa sınağı uğurludur&quot;)
+print(r.stdout.rstrip())
+if r.stderr.strip():
+    print(&quot;stderr:&quot;, r.stderr[:500])
+left = run([&quot;psql&quot;, &quot;-Xw&quot;, &quot;-h&quot;, &quot;localhost&quot;, &quot;-U&quot;, &quot;deepseek_admin&quot;, &quot;-d&quot;, &quot;postgres&quot;,
+            &quot;-Atc&quot;, &quot;SELECT datname FROM pg_database WHERE datname LIKE &#x27;mekteb_d08_restore_test_%&#x27;;&quot;])
+check(left.returncode == 0 and not left.stdout.strip(),
+      &quot;test bazası qalmadı (mekteb_d08_restore_test_% boşdur)&quot;)
+
+section(&quot;6. YEKUN&quot;)
+check(&quot;VM I terminalı&quot; in page and &quot;Mac terminalı&quot; in page,
+      &quot;səhifədə terminal etiketləri var&quot;)
+check(&quot;bash scripts/d08_saglamliq.sh&quot; in page and
+      &quot;bash scripts/d08_restore_test.sh&quot; in page,
+      &quot;səhifə iki əsas yoxlama skriptini göstərir&quot;)
+check(&quot;v1.0.0&quot; in page, &quot;təhvil etiketi (v1.0.0) sənəddə var&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 08 — təhvil və bərpa yoxlanılıb.&quot;)
+sys.exit(0)</code></pre></div>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>docs/ders08_qebul_akti.md</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Dərs 08 — Təhvil-qəbul aktı (şablon)
+
+Bu akt Dərs 08-dəki yoxlamaların nəticəsini təsdiqləmək üçün doldurulur.
+Blank xanaları təhvil verən və qəbul edən birlikdə doldurur.
+
+| Sahə | Dəyər |
+|---|---|
+| Təhvil verən | ______________________ |
+| Qəbul edən | ______________________ |
+| Tarix | ______________________ |
+| Layihə | Məktəb ERP |
+| Repo | `github.com/Ttariyel-1954/mekteb-erp-v2` |
+| Commit (`git rev-parse HEAD`) | ______________________ |
+| VM / IP | linux-lab / 192.168.252.7 |
+| Xidmət | `mekteb-erp.service` (Gunicorn, 2 worker) |
+| Veb server | Nginx 80 → 301, 443 → 127.0.0.1:8000 |
+| Baza | PostgreSQL `mekteb_erp` |
+
+## Yoxlama siyahısı
+
+- [ ] Dərs 01–07 validatorları 0 FAIL verir.
+- [ ] `bash scripts/d08_saglamliq.sh` → &quot;NƏTİCƏ: hər şey qaydasındadır&quot;.
+- [ ] `bash scripts/d08_restore_test.sh DUMP` → `1000|1131|64|40`.
+- [ ] Test bazası qalmayıb: `mekteb_d08_restore_test_%` sorğusu boşdur.
+- [ ] `d07_dump.sh` ilə dump yaradılıb, `pg_restore --list` 725 TOC göstərir.
+- [ ] Sənədlər: Dərs 07 deploy qeydləri, Dərs 08 qəbul aktı, istifadəçi bələdçisi.
+- [ ] Admin təlimi: login, axtarış, 7D cədvəli, müəllim hüquqları, çıxış.
+- [ ] `.env` buraxdır, `chmod 600`; `SECRET_KEY`, DB parolu paylaşılmayıb.
+- [ ] Ehtiyat ən azı iki yerdə (VM və Mac) saxlanılır.
+- [ ] Təcili hal runbook-u qəbul edənə izah olunub.
+
+## Nəticə
+
+- [ ] Qəbul edildi
+- [ ] Şərtlərlə qəbul edildi: ______________________________________
+- [ ] Rədd edildi: _______________________________________________
+
+## İmzalar
+
+Təhvil verən: __________________ imza: ______________  Tarix: __________
+
+Qəbul edən: ____________________ imza: ______________  Tarix: __________
+
+&gt; Bu sənəd şablondur. Hər doldurulan akt ayrıca kopyada saxlanılır və
+&gt; repo-dakı şablon dəyişdirilmir.</code></pre></div>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>docs/ders08_istifadeci_qellavuzu.md</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Məktəb ERP — istifadəçi bələdçisi (Dərs 08)
+
+## Giriş
+
+- Ünvan: `https://mekteb-erp.local`
+- Admin hesabı: `admin` — parol Dərs 03-də təyin edilir. Parolu başqasına verməyin.
+- Müəllim hesabı: `muellim01` — yalnız baxış və icazəli səhifələr.
+- Çıxış: sağ yuxarıdakı `Çıxış` düyməsi.
+
+## Admin gündəlik işləri
+
+1. Dashboard-da 1000 şagird, 64 müəllim, 40 sinif rəqəmlərini gör.
+2. `Şagirdlər` → axtarış (məsələn `Məmməd`) → 50 nəticə.
+3. `Şagirdlər` → `Yeni şagird` → məcburi sahələri doldur → Yadda saxla.
+4. Şagird sətrində `Bax` → məlumat, valideynlər, davamiyyət, qiymətlər.
+5. `Dərs cədvəli` → Sinif 7D, Gün Cümə → Plan 26 / Cədvəldə 26 / Boş 14.
+6. `+ Yeni dərs` → fənn təyinatı, gün, saat, otaq seç → Yadda saxla.
+7. Dərsi `Redaktə` et və ya `Dərsi sil`.
+8. `Çıxış` → login səhifəsi.
+
+## Müəllim nə görür?
+
+- Dashboard, şagird siyahısı, müəllimlər, siniflər, dərs cədvəli.
+- Müəllim dərs cədvəlini görür, amma “Yeni dərs” düyməsini və
+  redaktə/silmə əməliyyatlarını görmür. Bu, rol icazəsidir.
+- Müəllim “Yeni şagird” və şagird redaktəsi edə bilməz.
+
+## Səhv olanda
+
+- “İstifadəçi adı və ya parol səhvdir” → yazını yoxla; Caps Lock;
+  admin/müəllim hesabını qarışdırmamaq.
+- 403 → bu əməliyyata icazəniz yoxdur.
+- 404 → ünvan səhvdir.
+- 500/502 → dərhal məsul şəxsə xəbər ver; özünüz DB-də dəyişiklik etməyin.
+
+## Təhlükəsizlik
+
+- Parolu kağızda, chat-da, README-də yazmayın.
+- `.env`, `SECRET_KEY`, DB parolu paylaşılmır.
+- Kompüterdən ayrılarkən `Çıxış` edin.</code></pre></div>
+<div class="codeblock"><div class="codehead"><span class="label"><b>Fayl:</b> <code>docs/ders08_berpa_sinagi.md</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Dərs 08 — bərpa sınağı nəticəsi
+
+- Tarix: 26 dekabr 2026
+- Mənbə dump (VM): `/home/tariyel/backups/d07-20261226-154605/mekteb_erp.dump`
+- Mac-dakı surət: `/tmp/mekteb_d08_restore.dump` (421473 bayt)
+- SHA-256: `e961fff1db8758593cc09fd23a7a9cb2be742f104bfde7e8a3ce6a64a795a713`
+- Arxiv: 725 TOC entries, 55 `TABLE DATA`, gzip
+- Test bazası: `mekteb_d08_restore_test_&lt;tarix&gt;_&lt;pid&gt;` (müvəqqəti, Mac-da)
+- Bərpa nəticəsi: **1000 şagird, 1131 cədvəl yazısı, 64 müəllim, 40 sinif**
+- Test bazası silindi: `mekteb_d08_restore_test_%` sorğusu boşdur.
+- Canlı `mekteb_erp` bazasına toxunulmadı.
+
+## Monitorinq nəticəsi
+
+- `mekteb-erp.service`: active
+- nginx: active
+- HTTPS `/health`: `{&quot;db&quot;:true,&quot;status&quot;:&quot;ok&quot;}`
+- Disk: 30%
+- Son dump: `/home/tariyel/backups/d07-20261226-154605/mekteb_erp.dump`
+- Nəticə: hər şey qaydasındadır</code></pre></div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 08</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>təhvil</td>
+<td>Sistemin və məsuliyyətin rəsmi ötürülməsi.</td>
+</tr>
+      <tr>
+<td>qəbul aktı</td>
+<td>Təhvilin yoxlanılıb qəbul edildiyini təsdiqləyən sənəd.</td>
+</tr>
+      <tr>
+<td>monitorinq</td>
+<td>Xidmətin sağlamlığını müntəzəm yoxlamaq.</td>
+</tr>
+      <tr>
+<td>health check</td>
+<td>
+<code>/health</code> endpointi; tətbiq + DB cavabı.</td>
+</tr>
+      <tr>
+<td>ehtiyat / backup</td>
+<td>Məlumatın bərpa üçün ayrıca nüsxəsi.</td>
+</tr>
+      <tr>
+<td>bərpa / restore</td>
+<td>Ehtiyatdan məlumatı geri qaytarmaq.</td>
+</tr>
+      <tr>
+<td>bərpa sınağı</td>
+<td>Ehtiyatı test bazasında bərpa edib yoxlamaq.</td>
+</tr>
+      <tr>
+<td>RPO</td>
+<td>Maksimum itirilə bilən məlumat müddəti.</td>
+</tr>
+      <tr>
+<td>RTO</td>
+<td>Bərpa üçün maksimum tələb olunan vaxt.</td>
+</tr>
+      <tr>
+<td>test bazası</td>
+<td>Bərpa sınağı üçün müvəqqəti DB.</td>
+</tr>
+      <tr>
+<td>runbook</td>
+<td>Təcili halda addım-addım təlimat.</td>
+</tr>
+      <tr>
+<td>təcili hal</td>
+<td>Xidmətin dayanması, 502, disk dolması və s.</td>
+</tr>
+      <tr>
+<td>checksum</td>
+<td>Dosyanın bütövlüyünü təsdiqləyən hash.</td>
+</tr>
+      <tr>
+<td>sha256</td>
+<td>256-bit SHA-2 hash ailesi.</td>
+</tr>
+      <tr>
+<td>pg_restore --list</td>
+<td>Custom dump-ın məzmununu siyahılamaq.</td>
+</tr>
+      <tr>
+<td>TABLE DATA</td>
+<td>Dump içində cədvəl məlumat bloku.</td>
+</tr>
+      <tr>
+<td>trap cleanup EXIT</td>
+<td>Skript bitəndə təmizləmə əmrini işlətmək.</td>
+</tr>
+      <tr>
+<td>təhvil etiketi</td>
+<td>Təhvil versiyasını işarələyən git tag: v1.0.0.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 08 — Təhvil və bərpa.</b> Məktəb ERP · Mac-first kurs · 26 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_07.html">Dərs 07</a> · <a href="ders_06.html">Dərs 06</a>.</p>
+  <p class="footnote">Bu dərslə əsas Mac-first kurs tamamlanır.</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

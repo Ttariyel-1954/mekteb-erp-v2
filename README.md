@@ -13,6 +13,7 @@ sonra VM-ə deploy et.**
 - **Dərs 05:** Git və GitHub: layihəni təhlükəsiz paylaş — validator `yoxlama_05.py`.
 - **Dərs 06:** Mac-da istehsal sınağı: wsgi.py, Gunicorn, curl — validator `yoxlama_06.py`.
 - **Dərs 07:** VM-ə deploy: systemd, Nginx, HTTPS — validator `yoxlama_07.py`.
+- **Dərs 08:** Təhvil və bərpa: monitorinq, ehtiyat, bərpa sınağı, qəbul aktı — validator `yoxlama_08.py` (84 PASS, 0 FAIL).
 
 ## Mühit
 
@@ -53,6 +54,7 @@ bash scripts/tam_yukleme_yoxlama_04.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_05.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_06.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
+bash scripts/tam_yukleme_yoxlama_08.sh --yoxla
 ```
 
 ## Təhlükəsizlik
@@ -61,4 +63,4 @@ bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
 - `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
 - `.venv/`, `backups/*.dump` Git-ə girmir.
 
-Növbəti dərs: **Dərs 08 — Təhvil və bərpa**.
+Əsas Mac-first kurs tamamlandı: **Dərs 08 — Təhvil və bərpa**.
