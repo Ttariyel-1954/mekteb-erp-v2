@@ -1118,10 +1118,14 @@ printf 'token uzunluğu: %s\n' "${#TOKEN}"</code></pre></div>
 <b>Terminal 2</b> · admin login (302)</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
-<pre><code>curl -sS -i -b "$JAR" -c "$JAR" -X POST "$BASE/login" \
+<pre><code>curl -sS -b "$JAR" -c "$JAR" -D /tmp/mekteb_login_headers.txt \
+  -o /tmp/mekteb_login_body.html -X POST "$BASE/login" \
   --data-urlencode "username=admin" \
   --data-urlencode "password=DemoPass123!" \
-  --data-urlencode "csrf_token=$TOKEN" | head -20</code></pre></div>
+  --data-urlencode "csrf_token=$TOKEN"
+head -20 /tmp/mekteb_login_headers.txt</code></pre></div>
+<div class="callout warn"><span class="label">Tələ: <code>curl ... | head -20</code> cookie jar-ı poza bilər</span>
+<p><code>curl</code> cavabı bütünlüklə emal etməlidir ki, sonda <code>-c "$JAR"</code> ilə cookie faylını yaza bilsin. <code>| head -20</code> boru bağlananda <code>curl</code> vaxtından əvvəl dayana bilər və login cookie-si jar-a yazılmır. Ona görə cavabı <code>-D</code> (başlıqlar) və <code>-o</code> (gövdə) ilə fayllara yazırıq, yalnız sonra <code>head</code> işlədirik.</p></div>
     <p>
 <b>Diqqət:</b> hər üç dəyəri <code>--data-urlencode</code> ilə
     göndəririk ki, xüsusi simvollar (boşluq, <code>@</code> və s.) düzgün
