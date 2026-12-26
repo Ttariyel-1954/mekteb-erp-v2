@@ -456,3 +456,5 @@ dl.row dd { color: #213a4e; }
   .timetable-grid { min-width: 0; }
   body { background: #fff; }
 }
+
+.auth-present-sep { color: #a9b7c2; margin: 0 7px; }

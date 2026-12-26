@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 09 — Müasir frontend: React · Vite · TypeScript | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 09: React 19, Vite 8 və TypeScript ilə tam idarəetmə interfeysi nümunəsi — komponentlər, state, CRUD modalları, cədvəl, tema, CSV, build.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 09 · Müasir frontend</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> SPA nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Terminlər və qaydalar</a>
+    <a href="#m0">
+<span class="n">01</span> Niyə React?</a>
+    <a href="#m1">
+<span class="n">02</span> Mühit və quraşdırma</a>
+    <a href="#m2">
+<span class="n">03</span> Fayl anatomiyası</a>
+    <a href="#m3">
+<span class="n">04</span> State və localStorage</a>
+    <a href="#m4">
+<span class="n">05</span> Dashboard və dizayn</a>
+    <a href="#m5">
+<span class="n">06</span> Şagird CRUD-u</a>
+    <a href="#m6">
+<span class="n">07</span> Dərs cədvəli</a>
+    <a href="#m7">
+<span class="n">08</span> Hesabat, CSV, tema</a>
+    <a href="#m8">
+<span class="n">09</span> Build və Flask-a qoşulma</a>
+    <a href="#m9">
+<span class="n">10</span> Yekun və validasiya</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — kod parçaları</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Terminal:</b> bu dərs Mac terminalında işləyir. VM lazım deyil. Hər komanda blokunun başında <b>Mac terminalı</b> yazılıb.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_08.html">
+<span class="n">08</span> Dərs 08 — Təhvil və bərpa</a>
+    <a href="ders_09.html">
+<span class="n">●</span> Dərs 09 — Müasir frontend</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 09 / <b>Müasir frontend</b>
+</div>
+  <div class="badge">Dərs 09 · React 19 · Vite 8 · TypeScript 7</div>
+  <h1>Müasir frontend: <em>bir backend, yeddi səhifə</em>
+</h1>
+  <p class="lead">
+    Shiny-də dashboard qurmaq rahat idi, amma hər klik serverdən cavab gözləyirdi.
+    İndi React + Vite + TypeScript ilə interfeysi brauzerin özündə qururuq:
+    yeddi səhifə, canlı axtarış, əlavə/redaktə/silmə modalları, həftəlik cədvəl,
+    CSV ixracı və qaranlıq tema. Nəticə: <b>/static/demo-app/index.html</b> ünvanında
+    işləyən real UI nümunəsi.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>7</b> səhifə</span>
+<span>
+<b>4</b> CRUD modulu</span>
+<span>
+<b>1</b> production build</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> SPA nədir və bu nümunə nəyi göstərir?</h2>
+  <p class="lead-sm">
+    <b>SPA</b> (single-page application) — bir HTML səhifəsi açılır, sonra səhifə
+    keçidləri brauzerin içində state dəyişməklə baş verir; serverdən hər dəfə
+    yeni HTML gəlmir. Bu dərsdə qurduğumuz nümunə tətbiq də məhz belədir:
+    sol menyu basılanda React uyğun komponenti göstərir, brauzer yenidən
+    yüklənmir. “Yeddi səhifə” dedikdə yeddi fərqli komponent nəzərdə tutulur.
+  </p>
+  <div class="callout decision">
+<span class="label">Bu nümunədə nə işləyir?</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Bölmə</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<b>Panel</b>
+</td>
+<td>4 KPI kartı, davamiyyət qrafiki, sürətli düymələr, bu günün dərsləri</td>
+</tr>
+        <tr>
+<td>
+<b>Şagirdlər</b>
+</td>
+<td>axtarış, sinif/status filtri, səhifələmə, bax, redaktə, sil, CSV</td>
+</tr>
+        <tr>
+<td>
+<b>Müəllimlər</b>
+</td>
+<td>kart siyahısı, axtarış, yeni müəllim, redaktə, sil</td>
+</tr>
+        <tr>
+<td>
+<b>Siniflər</b>
+</td>
+<td>tutum göstəriciləri, sinif əlavə/redaktə/silmə</td>
+</tr>
+        <tr>
+<td>
+<b>Dərs cədvəli</b>
+</td>
+<td>5 gün × 8 saat; boş xanaya klik → yeni dərs; dərsi klik → redaktə</td>
+</tr>
+        <tr>
+<td>
+<b>Hesabatlar</b>
+</td>
+<td>icmal kartları, top şagirdlər, CSV ixracı</td>
+</tr>
+        <tr>
+<td>
+<b>Parametrlər</b>
+</td>
+<td>işıqlı/qaranlıq tema, demo məlumatını sıfırlama</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="callout warn">
+<span class="label">Vacib fərq: bu nümunə real baza ilə işləmir</span>
+    <p>Bu dərsdəki React tətbiqi <b>UI nümunəsidir</b>: bütün şagird,
+    müəllim, sinif və dərs məlumatı <code>localStorage</code>-da saxlanılan
+    sintetik demo datadır. O, Flask-ın <code>mekteb_erp</code> bazasına
+    qoşulmur və ona heç bir zərər verə bilməz. Real API-yə qoşulma növbəti
+    addımdır (m9-da izah olunur); bu dərsin məqsədi müasir frontend-in
+    komponent, state, filtr, modal, build məntiqini əllə toxundurmaqdır.</p>
+  </div>
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>Niyə React?</td>
+<td>Shiny ilə müqayisə; arxitektura aydındır</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>Mühit və quraşdırma</td>
+<td>
+<code>pnpm install</code>, <code>pnpm dev</code> → 5173</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>Fayl anatomiyası</td>
+<td>hansı fayl nə işləyir</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>State və localStorage</td>
+<td>demo məlumatı brauzerdə qalır</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>Dashboard və dizayn</td>
+<td>KPI, qrafik, tema</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>Şagird CRUD-u</td>
+<td>axtarış, modal, yeni, redaktə, sil</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>Dərs cədvəli</td>
+<td>boş xana → modal; konflikt yoxlaması</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>Hesabat, CSV, tema</td>
+<td>fayl ixracı + qaranlıq tema</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>Build və Flask-a qoşulma</td>
+<td>
+<code>app/static/demo-app/index.html</code> → 200</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Yekun və validasiya</td>
+<td>
+<code>yoxlama_09.py</code> → 0 FAIL</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Bu dərsi yazarkən nəyi yoxladıq?</span>
+    <ul>
+      <li>
+<code>tsc --noEmit</code> → 0 xəta; <code>vite build</code> → uğurlu.</li>
+      <li>Chrome + Playwright smoke testi: 7 nav, 4 KPI, axtarış, yeni şagird, silmə, yeni dərs, yeni müəllim, yeni sinif, CSV, qaranlıq tema.</li>
+      <li>Build Flask-ın <code>/static/demo-app/index.html</code> ünvanından 200 ilə açılır.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Terminlər: React-i ilk dəfə oxuyan üçün</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Sadə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>SPA</b>
+</td>
+<td>Bir HTML, səhifə keçidləri brauzerdə state ilə; server yeni HTML göndərmir.</td>
+</tr>
+      <tr>
+<td>
+<b>komponent</b>
+</td>
+<td>UI-in müstəqil hissəsi (kart, modal, səhifə); JSX qaytarır.</td>
+</tr>
+      <tr>
+<td>
+<b>JSX</b>
+</td>
+<td>JavaScript içində HTML-ə oxşar sintaksis.</td>
+</tr>
+      <tr>
+<td>
+<b>props</b>
+</td>
+<td>Valideyn komponentin övladına ötürdüyü məlumat/funksiyalar.</td>
+</tr>
+      <tr>
+<td>
+<b>state</b>
+</td>
+<td>Komponentin yaddaşdaki dəyişən məlumatı; dəyişəndə UI yenilənir.</td>
+</tr>
+      <tr>
+<td>
+<b>hook</b>
+</td>
+<td>
+<code>useState</code>, <code>useEffect</code> kimi React funksiyaları.</td>
+</tr>
+      <tr>
+<td>
+<b>Vite</b>
+</td>
+<td>Sürətli dev server və production bundler; fayllar dəyişəndə HMR.</td>
+</tr>
+      <tr>
+<td>
+<b>HMR</b>
+</td>
+<td>Hot module replacement: səhifəni tam yeniləmədən dəyişikliyi göstərir.</td>
+</tr>
+      <tr>
+<td>
+<b>TypeScript</b>
+</td>
+<td>JavaScript-ə tip əlavəsi; səhvləri build-dan əvvəl tutur.</td>
+</tr>
+      <tr>
+<td>
+<b>bundle</b>
+</td>
+<td>Build zamanı bütün JS/CSS-in yığılmış versiyası.</td>
+</tr>
+      <tr>
+<td>
+<b>localStorage</b>
+</td>
+<td>Brauzerin kiçik key-value yaddaşı; səhifə bağlansa da qalır.</td>
+</tr>
+      <tr>
+<td>
+<b>modal</b>
+</td>
+<td>Üzərinə pərdə gələn dialoq pəncərəsi.</td>
+</tr>
+      <tr>
+<td>
+<b>toast</b>
+</td>
+<td>Qısa müddət görünən bildiriş (məsələn “Şagird əlavə edildi”).</td>
+</tr>
+      <tr>
+<td>
+<b>conditional rendering</b>
+</td>
+<td>Şərtə görə bu və ya digər JSX göstərmək: <code>{page === "students" &amp;&amp; ...}</code>.</td>
+</tr>
+      <tr>
+<td>
+<b>CSS variable</b>
+</td>
+<td>
+<code>--accent</code> kimi dəyişən; tema dəyişəndə bütün rənglər yenilənir.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">3 qızıl qayda</span>
+    <ol>
+      <li>
+<b>Kodu komponentə böl.</b> Hər səhifə və modal ayrıca fayl olsun.</li>
+      <li>
+<b>Vahid state mənbəyi saxla.</b> <code>students</code> siyahısı bir yerdə (App) saxlanır, uşaqlara prop ilə ötürülür.</li>
+      <li>
+<b>Hər “həssas” düyməni test et.</b> Axtarış boş nəticə verə bilər, silmə təsdiq istəyir, modal Esc ilə bağlanmalıdır.</li>
+    </ol>
+  </div>
+  <div class="callout note">
+<span class="label">Terminal adları</span>
+    <p>Bu dərsdə bütün əmrlər <b>Mac terminalında</b> işlədilir. VM I/II lazım deyil:
+    nümunə tamamilə Mac-dadır. Build-dan sonra onu eyni Flask tətbiqinin static
+    qovluğundan açırıq.</p>
+</div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Niyə React, niyə Vite, niyə TypeScript?</h2>
+  <p class="lead-sm">
+    RStudio-da Shiny ilə dashboard qurmaq mümkündür: R kodu, server və
+    hazır widget-lər. Shiny güclüdür, amma adətən hər klik serverə sorğu
+    göndərir və UI hissəsi R-in ətrafında formalaşır. React isə interfeysi
+    brauzerdə komponentlərlə qurur; server yalnız məlumat verə bilər.
+    Bu, daha çevik UI və daha çox nəzarət deməkdir — qarşılığında daha çox
+    JavaScript/TypeScript kodu yazmalı olursunuz.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Məsələ</th>
+<th>Shiny / RStudio</th>
+<th>React + Vite</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Dil</td>
+<td>R, server dövrəsi</td>
+<td>JavaScript/TypeScript, brauzer state</td>
+</tr>
+      <tr>
+<td>UI</td>
+<td>R widget-ləri</td>
+<td>komponentlər + istənilən CSS</td>
+</tr>
+      <tr>
+<td>Interaksiya</td>
+<td>Server raundu</td>
+<td>brauzerdə ani; API yalnız data üçün</td>
+</tr>
+      <tr>
+<td>Hətta gələcəkdə</td>
+<td>R ekosistemi</td>
+<td>böyük JS ekosistemi, amma seçim çoxdur</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout tip">
+<span class="label">Nə seçdik?</span>
+    <p>
+<b>React 19 + Vite 8 + TypeScript 7 + lucide-react</b>. CSS üçün ayrıca
+    framework əlavə etmədik: dəyişənlərlə sadə öz dizayn sistemimizi yazdıq.
+    Bu, nümunəni yüngül saxlayır və “komponent nədir?” sualını framework
+    sehrindən təmiz göstərir.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · layihə qovluğuna bax</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+ls
+ls src
+sed -n '1,40p' package.json</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci sətir frontend nümunəsinin qovluğuna
+  keçir. <code>ls</code> kökdə <code>package.json</code>,
+  <code>pnpm-lock.yaml</code>, <code>vite.config.ts</code>,
+  <code>src</code> işarələrini göstərir. <code>ls src</code> isə
+  <code>App.tsx</code>, <code>main.tsx</code>, <code>styles.css</code>,
+  <code>pages/</code> kimi faylları üzə çıxarır. <code>sed</code> nəticəsində
+  asılılıqları — react, react-dom, lucide-react, vite, typescript — görürsünüz.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>package.json</code>-da
+  <code>"react": "^19.3.1"</code>, <code>"vite": "^8.4.6"</code>,
+  <code>"typescript": "^7.1.2"</code> sətirləri; <code>src</code> içində
+  <code>App.tsx</code>, <code>main.tsx</code>, <code>pages</code>,
+  <code>styles.css</code>. <b>Necə yoxlayım:</b> sadalamada bu adları
+  sayın. <b>Olmadısa:</b> <code>cd ~/mekteb-erp/frontend_demo</code> işləmədiyini
+  deyirsə, qovluğun adını yoxlayın: <code>ls ~/mekteb-erp</code>.</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>SPA nədir?</li>
+    <li>Shiny ilə React-in əsas fərqi nədir?</li>
+    <li>Bu layihədə hansı 3 əsas texnologiya var?</li>
+    <li>Nə üçün CSS framework əlavə etmədik?</li>
+    <li>Bu nümunə real Flask bazasına qoşulurmu?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Bir HTML; səhifə keçidləri brauzerdə state ilə.</li>
+    <li>Shiny-də UI çox vaxt server raunduna bağlıdır; React-də UI state brauzerdədir.</li>
+    <li>React, Vite, TypeScript.</li>
+    <li>Yüngül qalmaq və komponent məntiqini təmiz göstərmək üçün.</li>
+    <li>Xeyr, syntax demo datadır və localStorage-dadır.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — Mühit, paketlər və `pnpm dev`</h2>
+  <p class="lead-sm">
+    Vite layihəsini işə salmaq üçün Node.js (20.19+), pnpm və layihə
+    qovluğu lazımdır. <code>pnpm install</code> bütün paketləri lock faylına
+    uyğun quraşdırır; <code>pnpm dev</code> isə 5173 portunda canlı inkişaf
+    serverini başladır. Bu mərhələdə əvvəlcə versiyaları yoxlayırıq, sonra
+    serverin həqiqətən açıldığını görürük.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Node və pnpm versiyalarını yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>node --version
+pnpm --version
+which node
+which pnpm</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>node --version</code> JavaScript mühitinin
+  versiyasını, <code>pnpm --version</code> paket menecerinin versiyasını
+  göstərir. <code>which</code> komandası isə hər birinin hansı fayldan
+  işlədiyini göstərir. Bizim yoxlanmış mühitdə: Node <b>v26.13.1</b>
+  (Homebrew), pnpm <b>12.8.1</b>.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> Node 20.19+ və ya
+  daha yeni (bizdə <code>v26.13.1</code>), pnpm 10+ (bizdə
+  <code>12.8.1</code>). <b>Necə yoxlayım:</b> birinci rəqəmi oxuyun.
+  <b>Olmadısa:</b> <code>node: command not found</code> olsa Homebrew ilə
+  quraşdırın: <code>brew install node pnpm</code>. Yükləməni
+  <code>/opt/homebrew/bin/node</code> ilə də sınaya bilərsiniz.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · asılılıqları quraşdır</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+pnpm install --frozen-lockfile</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>cd</code> artıq layihə qovluğunda olduğunuzu
+  təsdiqləyir. <code>pnpm install --frozen-lockfile</code> <code>package.json</code>
+  ilə <code>pnpm-lock.yaml</code>-ı dəyişmədən bütün paketləri quraşdırır.
+  <code>node_modules/</code> qovluğu yaranır (bu qovluq Git-ə getmir).
+  Əgər artıq quraşdırılıbsa, sürətli “Already up to date” görəcəksiniz.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> “Packages: …+” və ya
+  “Already up to date”, “Done”. <b>Necə yoxlayım:</b>
+  <code>ls node_modules/.bin/vite</code> faylının olduğunu yoxlayın.
+  <b>Olmadısa:</b> “ERR_PNPM_OUTDATED_LOCKFILE” olsa, <code>pnpm install</code>
+  (lockfile-siz) işlədin və nə dəyişdiyini <code>git diff -- pnpm-lock.yaml</code>
+  ilə yoxlayın.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · inkişaf serverini başlat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+pnpm dev</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Vite inkişaf serverini başladır. Terminalda
+  <code>Local: http://127.0.0.1:5173/</code> ünvanı görünəcək; brauzerdə
+  onu açın. Kodu dəyişdikcə Vite səhifəni avtomatik yeniləyir (HMR).
+  Bu əmr işləyən müddətdə terminal məşğul qalır; dayandırmaq üçün
+  <b>Ctrl+C</b> basın.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>VITE v8.4.6 ready</code>,
+  <code>Local: http://127.0.0.1:5173/</code>. Brauzerdə açanda tünd yaşıl
+  sidebar, “Xoş gəlmisiniz, Aysel xanım.” başlığı və 4 KPI kartı görünməlidir.
+  <b>Necə yoxlayım:</b> URL-i açıb başlığı oxuyun. <b>Olmadısa:</b>
+  <code>EADDRINUSE</code> olsa 5173 portu tutulub — köhnə dev serveri
+  Ctrl+C ilə dayandırın; ya da başqa portla <code>pnpm dev --port 5175</code>.
+  Build-də “different Team IDs” xətası görsəniz, Node-u Homebrew-dan
+  işlədin: <code>PATH="/opt/homebrew/bin:$PATH" pnpm dev</code>.</div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>Vite dev server hansı portda işləyir?</li>
+    <li>
+<code>pnpm install --frozen-lockfile</code> nə edir?</li>
+    <li>HMR nədir?</li>
+    <li>Dev serveri necə dayandırırıq?</li>
+    <li>Node 20.19-dan köhnədirsə nə etməli?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>5173.</li>
+    <li>Lock faylını dəyişmədən bütün asılılıqları quraşdırır.</li>
+    <li>Dəyişikliyin səhifəni tam yeniləmədən əks olunması.</li>
+    <li>Terminalda Ctrl+C.</li>
+    <li>Node-u yeniləmək (məs. <code>brew install node</code> və ya rəsmi quraşdırıcı).</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>node: command not found</code> → <code>brew install node</code>, sonra terminalı yenidən açın.</li>
+    <li>
+<code>ERR_PNPM_UNSUPPORTED_ENGINE</code> → Node-u yeniləyin.</li>
+    <li>
+<code>EACCES</code> → pnpm-ni sudo-suz, normal istifadəçi kimi işlədin; layihə qovluğunun icazəsini yoxlayın.</li>
+    <li>
+<code>dlopen(...different Team IDs)</code> → Node binary-si ilə binding uyğun deyil; <code>PATH="/opt/homebrew/bin:$PATH" pnpm ...</code> işlədin (bizdə yoxlanılıb).</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — Fayl anatomiyası: hansı fayl nə işləyir?</h2>
+  <p class="lead-sm">
+    React layihəsini anlamağın ən sürətli yolu faylların rolunu bilməkdir.
+    <code>main.tsx</code> tətbiqi başladır, <code>App.tsx</code>
+    naviqasiyanı və ümumi state-i saxlayır, <code>pages/</code> hər bölmənin
+    görünüşünü, <code>modals.tsx</code> isə formaları təmin edir.
+    <code>ui.tsx</code> və <code>styles.css</code> ortaq görünüşü verir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · layihə faylları</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+find src -maxdepth 2 -type f | sort
+wc -l src/App.tsx src/pages/*.tsx src/styles.css
+sed -n '1,32p' src/main.tsx</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>find</code> <code>src</code> içindəki
+  bütün faylları sıralayır: <code>main.tsx</code>, <code>App.tsx</code>,
+  <code>pages/*.tsx</code>, <code>modals.tsx</code>, <code>ui.tsx</code>,
+  <code>hooks.ts</code>, <code>types.ts</code>, <code>data.ts</code>,
+  <code>styles.css</code>. <code>wc -l</code> hər faylın nə qədər uzun
+  olduğunu göstərir. <code>sed</code> isə giriş nöqtəsinin ilk 32 sətrini
+  oxuyur: burada React, font və CSS importları var.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> siyahıda
+  <code>src/App.tsx</code>, <code>src/main.tsx</code>,
+  <code>src/styles.css</code>, <code>src/pages/Dashboard.tsx</code>,
+  <code>Students.tsx</code>, <code>Timetable.tsx</code> və s.;
+  <code>main.tsx</code> içində <code>createRoot(document.getElementById("root")!)</code>.
+  <b>Necə yoxlayım:</b> <code>src/pages/</code> altında 7 fayl olduğunu
+  sayın. <b>Olmadısa:</b> <code>git pull --ff-only</code> ilə layihəni
+  yeniləyin.</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Fayl</th>
+<th>Vəzifəsi</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>src/main.tsx</code>
+</td>
+<td>React-i başladır, şrift və CSS-i import edir, <code>&lt;App /&gt;</code> çəkir</td>
+</tr>
+      <tr>
+<td>
+<code>src/App.tsx</code>
+</td>
+<td>sidebar/topbar, səhifə seçimi, bütün state, CRUD funksiyaları, CSV, moderator</td>
+</tr>
+      <tr>
+<td>
+<code>src/pages/Dashboard.tsx</code>
+</td>
+<td>Panel: KPI, qrafik, sürətli əməliyyatlar</td>
+</tr>
+      <tr>
+<td>
+<code>src/pages/Students.tsx</code>
+</td>
+<td>Şagird cədvəli, axtarış, filtr, səhifələmə, profil modali</td>
+</tr>
+      <tr>
+<td>
+<code>src/pages/Teachers.tsx</code>, <code>Classes.tsx</code>
+</td>
+<td>Kart siyahıları və əməliyyat düymələri</td>
+</tr>
+      <tr>
+<td>
+<code>src/pages/Timetable.tsx</code>
+</td>
+<td>5×8 həftəlik cədvəl, boş xana və dərs düymələri</td>
+</tr>
+      <tr>
+<td>
+<code>src/pages/Reports.tsx</code>, <code>Settings.tsx</code>
+</td>
+<td>Hesabat/CSV, tema və reset</td>
+</tr>
+      <tr>
+<td>
+<code>src/modals.tsx</code>
+</td>
+<td>Şagird, müəllim, sinif, dərs formaları + silmə təsdiqi</td>
+</tr>
+      <tr>
+<td>
+<code>src/ui.tsx</code>
+</td>
+<td>Modal, toast, avatar, başlıq kimi ortaq parçalar</td>
+</tr>
+      <tr>
+<td>
+<code>src/hooks.ts</code>
+</td>
+<td>
+<code>useStoredState</code> — state + localStorage</td>
+</tr>
+      <tr>
+<td>
+<code>src/data.ts</code>, <code>types.ts</code>
+</td>
+<td>Demo məlumat və TypeScript tipləri</td>
+</tr>
+      <tr>
+<td>
+<code>src/styles.css</code>
+</td>
+<td>İki tema, bütün layout və komponent sənətkarlığı</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Bir komponenti oxuyaq: <code>main.tsx</code>
+</span>
+    <p>
+<code>main.tsx</code> ən kiçik fayldır (12 sətir). O,
+    <code>import "./styles.css"</code> ilə CSS-i gətirir, iki şrift paketini
+    yükləyir və <code>createRoot</code> ilə <code>#root</code> elementinə
+    <code>&lt;App /&gt;</code> yerləşdirir. <code>StrictMode</code> isə
+    inkişafda bəzi səhvləri daha ciddi göstərmək üçündür.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>
+<code>main.tsx</code>-in vəzifəsi nədir?</li>
+    <li>
+<code>App.tsx</code> nəyi saxlayır?</li>
+    <li>Hər səhifə hansı qovluqdadır?</li>
+    <li>Modal və toast komponentləri hansı faylda ortaqdır?</li>
+    <li>
+<code>useStoredState</code> hansı fayldadır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>React-i başlatmaq, CSS/şrift import etmək, App-i render etmək.</li>
+    <li>Bütün əsas state, naviqasiya, CRUD funksiyaları.</li>
+    <li>
+<code>src/pages/</code> qovluğunda.</li>
+    <li>
+<code>src/ui.tsx</code>.</li>
+    <li>
+<code>src/hooks.ts</code>.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>find: src: No such file</code> → layihə qovluğunda deyilsiniz: <code>pwd</code> yoxlayın.</li>
+    <li>
+<code>src/pages</code> boşdursa → repo natamamdır: <code>git status</code> və <code>git pull --ff-only</code>.</li>
+    <li>Fayl adları fərqlidirsə → <code>ls src</code> çıxışına əsasən bu dərsdəki adlarla müqayisə edin.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — State, `localStorage` və `useStoredState`</h2>
+  <p class="lead-sm">
+    React-də ekranda görünən hər dəyişən məlumat state-dir. Bizim nümunədə
+    <code>students</code>, <code>teachers</code>, <code>classes</code>,
+    <code>lessons</code> siyahıları <code>App</code> komponentində saxlanılır.
+    <code>useStoredState</code> adlı xüsusi hook onları həm React state-i,
+    həm də <code>localStorage</code>-da saxlayır: səhifə yenilənsə də
+    əlavə etdiyiniz şagird itmir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · hook-un koduna bax</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+cat src/hooks.ts</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>useStoredState</code> funksiyasının
+  kodunu göstərir. O, <code>useState</code>-i başladarkən əvvəl
+  <code>localStorage.getItem(key)</code> yoxlayır; varsa həmin məlumatı,
+  yoxdursa ilkin dəyəri götürür. Hər dəyişiklikdə <code>useEffect</code>
+  içində <code>localStorage.setItem</code> çağırılır. Beləliklə, həm
+  brauzer yaddaşı, həm də React state-i sinxron qalır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> faylda
+  <code>export function useStoredState&lt;T&gt;(key, initial)</code>,
+  <code>JSON.parse</code>, <code>useEffect</code>,
+  <code>localStorage.setItem</code>, <code>return [value, setValue] as const</code>.
+  <b>Necə yoxlayım:</b> bu sözləri faylda tapın.
+  <b>Olmadısa:</b> <code>ls src</code> ilə faylın adını yoxlayın.</div>
+  <div class="callout note">
+<span class="label">Niyə localStorage, niyə real API deyil?</span>
+    <p>Bu dərs UI nümunəsidir; məqsəd backend-dən asılı olmadan bütün
+    düymələri dərhal işlətməkdir. <code>localStorage</code> brauzerin
+    içində kiçik yaddaşdır: 5–10 MB, yalnız həmin brauzerdə görünür.
+    Yəni Safari-də əlavə etdiyiniz şagird Chrome-da görünməz. Real
+    sistemdə bu qatı <code>fetch("/api/students")</code> ilə əvəz edirsiniz;
+    state quruluşu isə dəyişmir.</p>
+</div>
+  <div class="callout warn">
+<span class="label">TypeScript tipi niyə lazımdır?</span>
+    <p>
+<code>types.ts</code> faylında <code>Student</code> üçün
+    <code>firstName: string</code>, <code>status: StudentStatus</code> kimi
+    sahələr yazılıb. Ona görə <code>student.status = "aktiv"</code> yazmaq
+    (kiçik hərflə) build-də səhv sayılır — düzgün dəyər
+    <code>"active"</code>-dir. Bu, “silahsız” JavaScript-də ola bilən
+    yazı səhvlərini əvvəlcədən tutur.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>State nədir?</li>
+    <li>
+<code>useStoredState</code> nə edir?</li>
+    <li>Nə üçün ilkin dəyəri <code>localStorage</code>-dakı məlumatla əvəz edir?</li>
+    <li>Bu nümunədə real baza qatı varmı?</li>
+    <li>TypeScript tipləri nəyə kömək edir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>React komponentinin yaddaşdaki, dəyişəndə UI-ni yeniləyən məlumatı.</li>
+    <li>React state-i localStorage ilə sinxron saxlayır.</li>
+    <li>Səhifə yenilənəndə dəyişikliklərin itməməsi üçün.</li>
+    <li>Xeyr, demo data localStorage-dadır.</li>
+    <li>Yazı/sahə səhvlərini build zamanı tutmaq üçün.</li>
+  </ol>
+</details>
+</div>
+</section>
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — Dashboard və dizayn sistemi</h2>
+  <p class="lead-sm">
+    Dashboard dörd KPI kartı, davamiyyət qrafiki, sürətli əməliyyat düymələri
+    və “bu günün dərsləri” blokundan ibarətdir. Bütün görünüş
+    <code>styles.css</code>-dəki CSS dəyişənləri ilə qurulur:
+    <code>--surface</code> fon, <code>--accent</code> əsas rəng,
+    <code>--font-display</code> başlıq şrifti. Qaranlıq tema yalnız həmin
+    dəyişənlərin dəyərlərini əvəz edir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · dizayn dəyişənlərinə bax</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+sed -n '1,40p' src/styles.css
+grep -n 'kpi-grid\|dashboard-columns\|bar-chart' src/styles.css | head</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci <code>sed</code> CSS-in əvvəlindəki
+  dəyişənlər blokunu — rənglər, şriftlər, kölgələr — göstərir.
+  <code>grep</code> isə dashboard-un əsas grid siniflərinin
+  <code>styles.css</code>-də hanısı sətirlərdə olduğunu tapır.
+  Beləliklə, komponentdəki <code>className="kpi-grid"</code> sinfinin
+  harada təyin olunduğunu dərhal görürsünüz.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>--bg</code>,
+  <code>--surface</code>, <code>--accent</code>, <code>--font-display</code>
+  kimi dəyişənlər; <code>:root[data-theme="dark"]</code> bloku;
+  <code>kpi-grid</code> üçün <code>display: grid; grid-template-columns: repeat(4, ...)</code>.
+  <b>Necə yoxlayım:</b> <code>grep</code> nəticəsində ən azı üç sətir
+  görünməlidir. <b>Olmadısa:</b> <code>pwd</code> ilə qovluğu, <code>ls src/styles.css</code>
+  ilə faylı yoxlayın.</div>
+  <div class="callout note">
+<span class="label">Necə işləyir: KPI kartı</span>
+    <p>
+<code>Dashboard.tsx</code>-də <code>Kpi</code> adlı köməkçi komponent
+    var. O, <code>label</code>, <code>value</code>, <code>icon</code>,
+    <code>tone</code> prop-ları alır. <code>Kpi</code> bir dəfə yazılıb,
+    dörd dəfə fərqli prop-larla çağırılır — komponentlərin təkrar
+    istifadəsinin klassik nümunəsidir. Rəng fərqi <code>tone-mint</code>,
+    <code>tone-blue</code> kimi siniflərlə CSS-də həll olunur.</p>
+</div>
+  <div class="callout tip">
+<span class="label">Responsive</span>
+    <p>Ekran 1180px-dən aşağı düşəndə KPI grid-i 2 sütuna, dashboard
+    iki sütundan bir sütuna keçir; 980px-dən aşağıda sidebar yandan
+    çəkilən panelə çevrilir və yuxarıda hamburger düyməsi görünür.
+    Bunlar <code>@media (max-width: ...)</code> blokları ilə edilir.
+    Brauzer pəncərəsini daraltmaqla özünüz yoxlaya bilərsiniz.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>Dashboard-da neçə KPI kartı var?</li>
+    <li>CSS dəyişənləri nə üçün istifadə edilir?</li>
+    <li>Qaranlıq tema necə işləyir?</li>
+    <li>
+<code>Kpi</code> komponenti nəyə misaldır?</li>
+    <li>Ekran 980px-dən aşağı olanda sidebar necə dəyişir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Dörd: şagirdlər, müəllimlər, siniflər, həftəlik dərs.</li>
+    <li>Rəng/şrift/kölgəni bir yerdən idarə etmək, tema dəyişməsini asan etmək.</li>
+    <li>
+<code>data-theme="dark"</code> altında dəyişənlərin dəyərləri dəyişir.</li>
+    <li>Eyni komponentin fərqli prop-larla təkrar istifadəsinə.</li>
+    <li>Sabit sidebar yandan çəkilən panelə çevrilir, hamburger düyməsi görünür.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — Şagird CRUD-u: axtarış, modal, əlavə, silmə</h2>
+  <p class="lead-sm">
+    CRUD dörd əməliyyatdır: Create, Read, Update, Delete. Bizim şagird
+    səhifəsində “Yeni şagird” modalı Create, cədvəl Read, “Redaktə”
+    Update, “Sil” təsdiqi Delete-dir. Bütün bunlar bir <code>students</code>
+    state-i üzərində işləyir: yeni qeyd əlavə edəndə həmin massiv dəyişir
+    və React cədvəli avtomatik yenidən çəkir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · CRUD funksiyalarını tap</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+grep -n 'function saveStudent\|function requestDeleteStudent' src/App.tsx
+sed -n '88,125p' src/App.tsx</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>grep</code> <code>App.tsx</code> daxilində
+  şagird əlavə/redaktə və silmə funksiyalarının hansı sətirlərdə
+  olduğunu göstərir. <code>sed -n '88,125p'</code> həmin aralığı çap edir:
+  burada <code>exists</code> yoxlanılır — qeyd varsa <code>map</code> ilə
+  yenilənir, yoxdursa siyahının əvvəlinə əlavə olunur. Silmə isə
+  <code>confirmDialog</code> açır və yalnız təsdiqdən sonra
+  <code>filter</code> ilə qeydi çıxarır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>function saveStudent</code>
+  və <code>function requestDeleteStudent</code> sətirləri;
+  <code>setStudents</code>, <code>notify</code>, <code>setConfirmDialog</code>
+  çağırışları. <b>Necə yoxlayım:</b> kodu oxuyanda “exists ? map : [student, ...prev]”
+  məntiqini tapın. <b>Olmadısa:</b> sətir nömrələri dəyişə bilər;
+  <code>grep -n "saveStudent" src/App.tsx</code> ilə özünüzə uyğun aralığı seçin.</div>
+  <div class="callout decision">
+<span class="label">Əl ilə yoxlama ssenarisi</span>
+    <ol>
+      <li>Brauzerdə <b>Şagirdlər</b> bölməsini açın.</li>
+      <li>Axtarışa <code>Ayan</code> yazın → 1 nəticə (“Ayan Məmmədova”) qalmalıdır.</li>
+      <li>Axtarışı silin, <b>Yeni şagird</b> düyməsini basın.</li>
+      <li>Ad: <code>Test</code>, Soyad: <code>Şagird</code>, sonra <b>Yadda saxla</b>.</li>
+      <li>Sağ aşağıda “Şagird əlavə edildi” toast-ı, cədvəlin başında yeni sətir görünməlidir.</li>
+      <li>Həmin sətrin zibil düyməsini basın → təsdiqdə <b>Sil</b> → sətir yox olmalıdır.</li>
+    </ol>
+  </div>
+  <div class="callout tip">
+<span class="label">Modal necə bağlanır?</span>
+    <p>
+<code>ui.tsx</code>-dəki <code>Modal</code> komponenti pərdəyə klikləyəndə
+    və ya <b>Esc</b> basılanda <code>onClose()</code> çağırır. Modal açıqkən
+    <code>useEffect</code> klaviatura hadisəsini dinləyir; bağlananda listener-i
+    təmizləyir. Bu kiçik detallar interfeysi “kobud” görünməkdən qurtarır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>CRUD nə deməkdir?</li>
+    <li>Yeni şagird hansı state-i dəyişir?</li>
+    <li>
+<code>exists ? map : [student, ...prev]</code> nə edir?</li>
+    <li>Silmə əmri dərhal silir, yoxsa təsdiq istəyir?</li>
+    <li>Modal Esc ilə necə bağlanır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Create, Read, Update, Delete — yarat, oxu, redaktə et, sil.</li>
+    <li>
+<code>students</code> massivi.</li>
+    <li>Qeyd varsa həmin id-li elementi yeniləyir, yoxdursa siyahının əvvəlinə qoyur.</li>
+    <li>Təsdiq dialoqu göstərir; “Sil” basılandan sonra silir.</li>
+    <li>
+<code>useEffect</code> ilə <code>keydown</code> dinlənir, <code>Escape</code> olduqda <code>onClose</code> çağırılır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>“Yeni şagird” düyməsi yoxdursa → yanlış səhifədəsiniz; sidebar-da <b>Şagirdlər</b> seçin.</li>
+    <li>Modal açılmırsa → brauzer konsolunda JS xətası varmı? (F12 → Console).</li>
+    <li>Yeni sətir görünmürsə → axtarış boş deyilmi? Axtarışı təmizləyin.</li>
+    <li>“Yadda saxla” heç nə etmirsə → Ad/Soyad boşdur; qırmızı xəta mesajını oxuyun.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — Dərs cədvəli və konflikt yoxlaması</h2>
+  <p class="lead-sm">
+    Cədvəl beş gün × səkkiz saatdır. Hər xana üçün
+    <code>lessons.find(l =&gt; l.className === className &amp;&amp; l.day === day &amp;&amp; l.period === period)</code>
+    çağırılır: dərs varsa düymə, yoxdursa <b>+</b> göstərilir. Boş xanaya
+    klikləyəndə həmin sinif, gün və saatla dolu <code>LessonModal</code>
+    açılır. Dərsi kliklədikdə isə mövcud dərs redaktə üçün açılır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · cədvəlin əsas hissələri</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+grep -n 'classLessons.find\|tt-empty\|tt-lesson' src/pages/Timetable.tsx
+grep -n 'function saveLesson' -A20 src/App.tsx</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci <code>grep</code> cədvəlin bir xananı
+  necə tapdığını xatırladan sətirləri, ikinci isə dərs yadda saxlama
+  funksiyasını göstərir. <code>saveLesson</code> əvvəlcə
+  eyni sinif/gün/saatda başqa dərs olub-olmadığını yoxlayır. Konflikt
+  varsa <code>notify(..., "danger")</code> ilə qırmızı toast göstərir
+  və <code>false</code> qaytarır; form açıq qalır, xəta yazılır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>classLessons.find(...)</code>,
+  <code>tt-lesson</code>, <code>tt-empty</code> sətirləri; <code>saveLesson</code>
+  daxilində <code>conflict</code>, <code>notify</code>, <code>setLessons</code>.
+  <b>Necə yoxlayım:</b> cədvəldə 7D sinfinin dərslərinin göründüyünü brauzerdə
+  yoxlayın. <b>Olmadısa:</b> <code>src/pages/Timetable.tsx</code> və
+  <code>src/App.tsx</code> fayllarında <code>saveLesson</code>-u axtarın.</div>
+  <div class="callout decision">
+<span class="label">Əl ilə yoxlama</span>
+    <ol>
+      <li>
+<b>Dərs cədvəli</b> bölməsini açın; sinif 7D-dir.</li>
+      <li>Boş xanaya <b>+</b> ilə basın: modalda sinif, gün, saat avtomatik dolmalıdır.</li>
+      <li>
+<b>Yadda saxla</b> → “Dərs əlavə edildi” toast-ı və xanada dərs kartı.</li>
+      <li>Dərs kartına klikləyin → “Redaktə” modalı açılır; “Sil” dyməsi var.</li>
+      <li>Konflikt yoxlaması: eyni sinif, gün, saat üçün ikinci dərs yaratmağa çalışın → “Bu xanada artıq dərs var”.</li>
+    </ol>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>Cədvəl neçə gün və neçə saatdır?</li>
+    <li>Boş xanaya klikləyəndə nə olur?</li>
+    <li>Dərs kartına klikləyəndə nə olur?</li>
+    <li>Konflikt hansı üç şərtə görə yoxlanılır?</li>
+    <li>Konflikt olanda nə baş verir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>5 gün × 8 saat.</li>
+    <li>Həmin gün və saatla dolu “Yeni dərs” modalı açılır.</li>
+    <li>Mövcud dərsi redaktə etmək üçün doldurulmuş modal açılır.</li>
+    <li>Eyni sinif, eyni gün, eyni saat.</li>
+    <li>Qırmızı toast göstərilir, dərs yadda saxlanmır, modal açıq qalır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Cədvəl boşdursa → sinif seçimi 7D-dir? Başqa sinifdə dərs az ola bilər.</li>
+    <li>“+ düyməsi yoxdur” → sətir doludur, dərs kartı var; onu klikləyin.</li>
+    <li>Modal yadda saxlamırsa → boş “Otaq” sahəsi? xətanı oxuyun.</li>
+    <li>Xəta yoxdur, amma dərs görünmür → başqa sinfə əlavə olunub; sinif seçimini yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — Hesabat, CSV ixracı, tema, toast</h2>
+  <p class="lead-sm">
+    İdarəetmə interfeysində “yaxşı görünmək” yalnız rəng deyil: məlumatı
+    çıxarmaq, tema seçmək və əməliyyatdan sonra istifadəçini xəbərdar
+    etmək də işin bir hissəsidir. Bu mərhələdə üç mexanizmə baxırıq:
+    <code>Blob</code> ilə CSV yükləmə, <code>data-theme</code> ilə tema,
+    <code>toast</code> ilə qısa bildiriş.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · CSV, tema və toast kodunu tap</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+grep -n 'function exportStudents\|function download\|createObjectURL' src/App.tsx
+grep -n 'setAttribute("data-theme"\|data-theme' src/App.tsx src/styles.css | head
+grep -n 'setToasts' src/App.tsx | head</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>exportStudents</code> başlıqları və
+  sətirləri yığıb <code>download</code> funksiyasına verir; həmin funksiya
+  <code>Blob</code> və <code>URL.createObjectURL</code> ilə brauzerdə
+  fayl yükləməsi başladır. <code>data-theme</code> sətri kök elementə
+  tema atributunu qoyur — CSS-dəki dəyişənlər dərhal dəyişir.
+  <code>setToasts</code> isə yeni bildirişi siyahıya əlavə edir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>exportStudents</code>,
+  <code>download</code>, <code>URL.createObjectURL</code>,
+  <code>document.documentElement.setAttribute("data-theme", theme)</code>,
+  <code>setToasts</code> sətirləri. <b>Necə yoxlayım:</b> brauzerdə
+  Hesabatlar → “Şagirdləri CSV ixrac et” → <code>mekteb-erp-sagirdler.csv</code>
+  yüklənməlidir. <b>Olmadısa:</b> brauzerin yükləmələr qovluğuna baxın;
+  pop-up blokeri faylı dayandıra bilər.</div>
+  <div class="callout note">
+<span class="label">CSV-də niyə <code>\uFEFF</code> var?</span>
+    <p>Faylın əvvəlinə qoyulan “BOM” (U+FEFF) Excel-in UTF-8 faylını
+    düzgün tanımasına kömək edir; əks halda Azərbaycandakı <b>ə, ş, ğ, ı</b>
+    kimi hərflər xarab görünə bilər. Ayırıcı kimi nöqtəli vergül (<code>;</code>)
+    istifadə edirik — Azərbaycan/Excel lokalında ondalık vergül olduğu üçün.
+    Dəyərlərdəki dırnaqlar ikiqat dırnaqla qaçırılır (<code>csvCell</code>).</p>
+</div>
+  <div class="callout tip">
+<span class="label">Tema dərhal niyə dəyişir?</span>
+    <p>CSS-də bütün rənglər <code>:root</code> altında dəyişənlərlə
+    saxlanılır; <code>:root[data-theme="dark"]</code> isə həmin
+    dəyişənlərin qaranlıq qarşılığını verir. JS yalnız bir atribut
+    dəyişir. Seçim <code>useStoredState</code> ilə yadda saxlanılır,
+    ona görə səhifəni yenilədikdə tema qalır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>
+<code>Blob</code> və <code>URL.createObjectURL</code> nə üçündür?</li>
+    <li>CSV faylının əvvəlindəki BOM nəyə kömək edir?</li>
+    <li>CSV-də niyə nöqtəli vergül istifadə edirik?</li>
+    <li>Qaranlıq tema necə işə düşür?</li>
+    <li>Toast nədir və nə üçün lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Brauzerdə fayl yaradıb yükləmə linkinə vermək üçün.</li>
+    <li>Excel/UTF-8 faylında Azərbaycan hərflərinin düzgün görünməsi üçün.</li>
+    <li>Excel-in Azərbaycan/onluk vergül lokalı ilə uyğunluq üçün.</li>
+    <li>Kök elementə <code>data-theme="dark"</code> qoyulur, CSS dəyişənləri dəyişir.</li>
+    <li>Əməliyyatın nəticəsini qısa göstərən bildiriş; istifadəçi əmrin niyə işlədiyini başa düşür.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Fayl yüklənmirsə → brauzer pop-up/download icazəsini yoxlayın.</li>
+    <li>Excel-də hərflər xarabdırsa → faylı UTF-8 kimi açın; BOM-un olduğunu təsdiqləyin.</li>
+    <li>Tema dəyişmirsə → <code>data-theme</code> atributunu F12 → Elements-də yoxlayın.</li>
+    <li>Toast görünmürsə → <code>notify()</code> çağırışı hansı handler-də olduğunu yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — Production build və Flask-a qoşulma</h2>
+  <p class="lead-sm">
+    İnkişaf serveri (<code>pnpm dev</code>) yalnız kod yazarkən lazımdır.
+    İstehsal üçün <code>pnpm run build</code> bütün JS/CSS-i yığır və
+    <code>app/static/demo-app/</code> qovluğuna yazır. Vite konfiqurasiyasında
+    <code>base: "/static/demo-app/"</code> olduğu üçün fayllar Flask-ın
+    static ünvanına uyğun gəlir — yeni Flask route-u əlavə etmirik.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · production build</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+pnpm run build
+ls -lh ../app/static/demo-app
+ls ../app/static/demo-app/assets | head</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>pnpm run build</code> əvvəlcə
+  <code>tsc --noEmit</code> ilə tipləri yoxlayır, sonra Vite ilə minifikasiya
+  edilmiş bundle yaradır. Nəticə: bir <code>index.html</code>, bir JS
+  faylı (~286 KB), bir CSS faylı (~43 KB) və yerli şriftlər.
+  <code>ls</code> çıxışında bu faylların yerində olduğunu görürük.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> “✓ 2255 modules transformed”,
+  <code>../app/static/demo-app/index.html</code>,
+  <code>assets/index-*.js</code>, <code>assets/index-*.css</code>,
+  <code>✓ built in ...</code>. <b>Necə yoxlayım:</b> <code>ls</code>
+  çıxışında <code>index.html</code> və <code>assets/</code> olsun.
+  <b>Olmadısa:</b> TypeScript xətası varsa sətri oxuyun; Node yükləmə
+  xətası üçün <code>PATH="/opt/homebrew/bin:$PATH" pnpm run build</code> işlədin.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Flask-ı işə sal və demo səhifəni aç</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/flask --app app run --host 127.0.0.1 --port 5099</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Flask-ın inkişaf serverini 5099 portunda
+  başladır (adi sayt üçün 5000/8000 portlarını məşğul etməmək üçün).
+  Terminalda “Running on http://127.0.0.1:5099” görünəcək. Brauzerdə
+  <code>http://127.0.0.1:5099/static/demo-app/index.html</code> ünvanını
+  açın. Bu URL login tələb etmir — demo səhifəsi statik fayldır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> terminalda Flask serveri,
+  brauzerdə nümunə tətbiqin dashboard-u. <b>Necə yoxlayım:</b>
+  <code>curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5099/static/demo-app/index.html</code>
+  → <code>200</code>. <b>Olmadısa:</b> 404 → build qovluğunun yerini
+  yoxlayın; port məşğuldursa 5098 işlədin. Serveri dayandırmaq üçün Ctrl+C.
+  <b>Server işləyərkən başqa terminal açmağa ehtiyac yoxdur</b> — brauzer ayrıca pəncərədir.</div>
+  <div class="callout warn">
+<span class="label">VM-də də işləməsi üçün</span>
+    <p>Bu fayllar commit və push olunduqdan sonra VM-də
+    <code>git pull --ff-only</code> cədvəlindən sonra eyni ünvanla
+    <code>https://mekteb-erp.local/static/demo-app/index.html</code>
+    açılır. Yeni Flask route-u olmadığı üçün <code>systemctl restart</code>
+    tələb olunmur; statik fayllar dərhal xidmət olunur. Giriş səhifəsindəki
+    “React UI nümunəsi” linki də bu səhifəyə aparır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Build nədən ibarətdir?</li>
+    <li>
+<code>pnpm run build</code> əvvəlcə nəyi yoxlayır?</li>
+    <li>Vite-un <code>base</code> parametri nə üçündür?</li>
+    <li>Build-dan sonra demo hansı URL-də açılır?</li>
+    <li>Nə üçün yeni Flask route-u əlavə etmədik?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>tsc --noEmit</code> + Vite-ın minifikasiya olunmuş bundle-ı.</li>
+    <li>TypeScript tiplərini.</li>
+    <li>Hazır fayllardakı asset yollarının <code>/static/demo-app/</code> altında düzgün göstərilməsi üçün.</li>
+    <li>
+<code>http://127.0.0.1:5099/static/demo-app/index.html</code>.</li>
+    <li>Flask-ın mövcud static xidməti kifayətdir; route sayı 19 olaraq qalır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>“No module named flask” → <code>.venv/bin/flask</code> yoxdur? <code>cd ~/mekteb-erp</code>, <code>.venv/bin/python -m flask --app app run --port 5099</code>.</li>
+    <li>404 → <code>ls app/static/demo-app/index.html</code>; yoxdursa <code>pnpm run build</code> işlədin.</li>
+    <li>Səhifə boşdur → F12 → Console və Network: JS faylları 200-yüklənir?</li>
+    <li>CSS görünmür → <code>vite.config.ts</code>-də <code>base: "/static/demo-app/"</code> varmı?</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun: validator, smoke test və növbəti addımlar</h2>
+  <p class="lead-sm">
+    Sonda tək bir validator işlədirik: fayllar, TypeScript build,
+    bundle məzmunu, səhifə, index və Dərs 09 sənədi yoxlanılır. Əlavə olaraq
+    Playwright smoke testi real Chrome-da əsas düymələri klikləyir.
+    Bu iki yoxlama birlikdə həm “kod var”, həm “işləyir” sualına cavab verir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Dərs 09 validatoru</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_09.py | tail -4</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>yoxlama_09.py</code> frontend layihəsinin
+  fayllarını, <code>package.json</code> asılılıqlarını, build çıxışının
+  mövcudluğunu, bundle-da “Yeni şagird” kimi mətnlərin olduğunu və
+  səhifənin 10 mərhələ/50 sual strukturunu yoxlayır. Sonda nəticə
+  <code>PASS/FAIL</code> cədvəli ilə göstərilir. Xəta olarsa 1 kodu ilə bitir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>YEKUN NƏTİCƏ: … PASS, 0 FAIL</code>.
+  <b>Necə yoxlayım:</b> yalnız son 4 sətri deyil, tam çıxışı oxuyun.
+  <b>Olmadısa:</b> <code>[FAIL]</code> sətrində hansı fayl/şərt çatışmırsa onu düzəldin;
+  build köhnədirsə <code>cd frontend_demo &amp;&amp; pnpm run build</code>.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Playwright smoke testi (Flask 5099-da işləyir)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+node scripts/smoke.mjs http://127.0.0.1:5099/static/demo-app/index.html</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Playwright mövcud Chrome-u başladır və demoya
+  real istifadəçi kimi girir: naviqasiya, “Ayan” axtarışı, yeni şagird,
+  silmə, dərs əlavə etmə, müəllim/sinif modalları, CSV yükləməsi, qaranlıq
+  tema. Hər addım uğurlu olanda <code>✓</code> sətri çap olunur.
+  Əgər Flask serveri 5099-da deyilsə, URL-i öz ünvanınızla dəyişin.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> bir neçə <code>✓</code> sətri və
+  son sətir <code>BÜTÜN PLAYWRIGHT YOXLAMALARI KEÇDİ</code>.
+  <b>Necə yoxlayım:</b> çıxışda “JS xətası” olmasın.
+  <b>Olmadısa:</b> əvvəlcə Flask-ın 5099-da işlədiyini yoxlayın;
+  Chrome-un yerini <code>CHROME_PATH</code> ilə göstərin;
+  ilk növbədə <code>pnpm run build</code> ilə build-i təzələyin.</div>
+  <div class="callout decision">
+<span class="label">Növbəti önəmli addım: real API-yə qoşulmaq</span>
+    <p>Bu nümunə UI-dir. Onu real Flask tətbiqinə bağlamaq üçün
+    <code>fetch("/api/students")</code> kimi endpoint-lər lazımdır;
+    hazırda Flask tətbiqində belə JSON API yoxdur. Növbəti dərsin
+    mövzusu məhz budur: mövcud route-lara toxunmadan <code>/api/...</code>
+    endpoint-ləri əlavə edib React-i onlara bağlamaq, autentifikasiyanı
+    CSRF/sessiya ilə uyğunlaşdırmaq. Hələlik demo məlumat
+    <code>localStorage</code>-da qalır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>
+<code>yoxlama_09.py</code> nəyi yoxlayır?</li>
+    <li>Playwright smoke testi nə edir?</li>
+    <li>Build köhnədirsə nə etməli?</li>
+    <li>Bu nümunə real Flask API-yə qoşulubmu?</li>
+    <li>Növbəti addım nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Fayllar, package.json, build, bundle məzmunu, səhifə strukturu və 50 sual.</li>
+    <li>Chrome-u başladıb əsas düymələri — axtarış, modal, silmə, CSV, tema — həqiqətən klikləyir.</li>
+    <li>
+<code>cd frontend_demo &amp;&amp; pnpm run build</code>.</li>
+    <li>Xeyr, demo məlumat localStorage-dadır.</li>
+    <li>Flask tətbiqinə JSON API endpoint-ləri əlavə edib React-i real məlumata qoşmaq.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — nümunə layihənin əsas faylları</h2>
+  <p class="lead-sm">Bu fayllar <code>frontend_demo/</code> qovluğundadır. Aşağıdakı bloklar faylın məzmununu göstərir — terminala yapışdırmaq üçün deyil. Layihəni işə salmaq üçün sadəcə <code>pnpm install</code> və <code>pnpm run build</code> işlədin.</p>
+  <div class="callout note">
+<span class="label">Ekran görüntüləri</span>
+<p>
+<a href="../docs/screenshots/demo_dashboard.png">Panel</a> · <a href="../docs/screenshots/demo_students.png">Şagirdlər</a> · <a href="../docs/screenshots/demo_timetable.png">Dərs cədvəli</a> · <a href="../docs/screenshots/demo_dark.png">Qaranlıq tema</a>
+</p>
+</div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/package.json</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>{
+  &quot;name&quot;: &quot;mekteb-erp-frontend-demo&quot;,
+  &quot;private&quot;: true,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;type&quot;: &quot;module&quot;,
+  &quot;scripts&quot;: {
+    &quot;dev&quot;: &quot;vite --host 127.0.0.1 --port 5173&quot;,
+    &quot;build&quot;: &quot;tsc --noEmit &amp;&amp; vite build&quot;,
+    &quot;preview&quot;: &quot;vite preview --host 127.0.0.1 --port 4173&quot;
+  },
+  &quot;dependencies&quot;: {
+    &quot;@fontsource-variable/manrope&quot;: &quot;^5.3.2&quot;,
+    &quot;@fontsource-variable/playfair-display&quot;: &quot;^5.3.1&quot;,
+    &quot;lucide-react&quot;: &quot;^1.96.0&quot;,
+    &quot;react&quot;: &quot;^19.3.1&quot;,
+    &quot;react-dom&quot;: &quot;^19.3.1&quot;
+  },
+  &quot;devDependencies&quot;: {
+    &quot;@types/react&quot;: &quot;^19.3.4&quot;,
+    &quot;@types/react-dom&quot;: &quot;^19.3.0&quot;,
+    &quot;@vitejs/plugin-react&quot;: &quot;^6.4.0&quot;,
+    &quot;playwright-core&quot;: &quot;^1.66.1&quot;,
+    &quot;typescript&quot;: &quot;^7.1.2&quot;,
+    &quot;vite&quot;: &quot;^8.4.6&quot;
+  }
+}</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/vite.config.ts</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import { defineConfig } from &quot;vite&quot;;
+import react from &quot;@vitejs/plugin-react&quot;;
+
+// Dev server: http://127.0.0.1:5173/
+// Build: ../app/static/demo-app/index.html (Flask static daxilində)
+export default defineConfig(({ command }) =&gt; ({
+  plugins: [react()],
+  base: command === &quot;build&quot; ? &quot;/static/demo-app/&quot; : &quot;/&quot;,
+  server: { host: &quot;127.0.0.1&quot;, port: 5173 },
+  build: {
+    outDir: &quot;../app/static/demo-app&quot;,
+    emptyOutDir: true,
+    sourcemap: false,
+  },
+}));</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/hooks.ts</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import { useEffect, useState, type Dispatch, type SetStateAction } from &quot;react&quot;;
+
+export function useStoredState&lt;T&gt;(key: string, initial: T): [T, Dispatch&lt;SetStateAction&lt;T&gt;&gt;] {
+  const [value, setValue] = useState&lt;T&gt;(() =&gt; {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : initial;
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() =&gt; {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* localStorage bağlıdırsa demo yenə işləyir */
+    }
+  }, [key, value]);
+  return [value, setValue];
+}</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/types.ts</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>export type StudentStatus = &quot;active&quot; | &quot;inactive&quot; | &quot;graduated&quot;;
+
+export interface Student {
+  id: string;
+  firstName: string;
+  lastName: string;
+  className: string;
+  status: StudentStatus;
+  email: string;
+  phone: string;
+  guardian: string;
+  attendance: number;
+  average: number;
+}
+
+export interface Teacher {
+  id: string;
+  fullName: string;
+  subject: string;
+  email: string;
+  department: string;
+  experience: number;
+}
+
+export interface Classroom {
+  id: string;
+  name: string;
+  homeroom: string;
+  students: number;
+  capacity: number;
+  floor: number;
+}
+
+export interface Lesson {
+  id: string;
+  day: number;
+  period: number;
+  className: string;
+  subject: string;
+  teacher: string;
+  room: string;
+}
+
+export type PageId =
+  | &quot;dashboard&quot;
+  | &quot;students&quot;
+  | &quot;teachers&quot;
+  | &quot;classes&quot;
+  | &quot;timetable&quot;
+  | &quot;reports&quot;
+  | &quot;settings&quot;;
+
+export type ToastTone = &quot;success&quot; | &quot;info&quot; | &quot;danger&quot;;
+
+export interface ToastMessage {
+  id: number;
+  title: string;
+  detail?: string;
+  tone: ToastTone;
+}</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/data.ts</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import type { Classroom, Lesson, Student, StudentStatus, Teacher } from &quot;./types&quot;;
+
+export const STATUS_LABELS: Record&lt;StudentStatus, string&gt; = {
+  active: &quot;Aktiv&quot;,
+  inactive: &quot;Deaktiv&quot;,
+  graduated: &quot;Məzun&quot;,
+};
+
+export const WEEK_SHORT = [&quot;B.e&quot;, &quot;Ç.a&quot;, &quot;Ç&quot;, &quot;C.a&quot;, &quot;C&quot;];
+export const WEEK_LONG = [&quot;Bazar ertəsi&quot;, &quot;Çərşənbə axşamı&quot;, &quot;Çərşənbə&quot;, &quot;Cümə axşamı&quot;, &quot;Cümə&quot;];
+export const PERIODS = [1, 2, 3, 4, 5, 6, 7, 8];
+export const PERIOD_TIMES = [&quot;08:30&quot;, &quot;09:20&quot;, &quot;10:20&quot;, &quot;11:10&quot;, &quot;12:10&quot;, &quot;13:00&quot;, &quot;13:50&quot;, &quot;14:40&quot;];
+
+export const SUBJECTS = [
+  &quot;Riyaziyyat&quot;, &quot;Fizika&quot;, &quot;Kimya&quot;, &quot;Biologiya&quot;, &quot;Tarix&quot;, &quot;Coğrafiya&quot;,
+  &quot;Azərbaycan dili&quot;, &quot;Ədəbiyyat&quot;, &quot;İngilis dili&quot;, &quot;Rus dili&quot;, &quot;İnformatika&quot;, &quot;Fiziki tərbiyə&quot;,
+];
+
+export const initialStudents: Student[] = [
+  { id: &quot;SV-0001&quot;, firstName: &quot;Ayan&quot;, lastName: &quot;Məmmədova&quot;, className: &quot;7D&quot;, status: &quot;active&quot;, email: &quot;ayan.m@example.az&quot;, phone: &quot;+994 50 101 22 01&quot;, guardian: &quot;Sevinc Məmmədova&quot;, attendance: 96, average: 4.8 },
+  { id: &quot;SV-0002&quot;, firstName: &quot;Nihad&quot;, lastName: &quot;Həsənov&quot;, className: &quot;6B&quot;, status: &quot;active&quot;, email: &quot;nihad.h@example.az&quot;, phone: &quot;+994 50 101 22 02&quot;, guardian: &quot;Elçin Həsənov&quot;, attendance: 92, average: 4.3 },
+  { id: &quot;SV-0003&quot;, firstName: &quot;Zeynəb&quot;, lastName: &quot;Quliyeva&quot;, className: &quot;11D&quot;, status: &quot;active&quot;, email: &quot;zeyneb.q@example.az&quot;, phone: &quot;+994 50 101 22 03&quot;, guardian: &quot;Afaq Quliyeva&quot;, attendance: 98, average: 4.9 },
+  { id: &quot;SV-0004&quot;, firstName: &quot;Murad&quot;, lastName: &quot;İsmayılov&quot;, className: &quot;10C&quot;, status: &quot;active&quot;, email: &quot;murad.i@example.az&quot;, phone: &quot;+994 50 101 22 04&quot;, guardian: &quot;Rəşad İsmayılov&quot;, attendance: 88, average: 4.0 },
+  { id: &quot;SV-0005&quot;, firstName: &quot;Nilay&quot;, lastName: &quot;Rzayeva&quot;, className: &quot;7D&quot;, status: &quot;active&quot;, email: &quot;nilay.r@example.az&quot;, phone: &quot;+994 50 101 22 05&quot;, guardian: &quot;Lalə Rzayeva&quot;, attendance: 95, average: 4.7 },
+  { id: &quot;SV-0006&quot;, firstName: &quot;Tural&quot;, lastName: &quot;Quliyev&quot;, className: &quot;9A&quot;, status: &quot;active&quot;, email: &quot;tural.q@example.az&quot;, phone: &quot;+994 50 101 22 06&quot;, guardian: &quot;Namiq Quliyev&quot;, attendance: 84, average: 3.8 },
+  { id: &quot;SV-0007&quot;, firstName: &quot;Fidan&quot;, lastName: &quot;Abdullayeva&quot;, className: &quot;8A&quot;, status: &quot;active&quot;, email: &quot;fidan.a@example.az&quot;, phone: &quot;+994 50 101 22 07&quot;, guardian: &quot;Gülnar Abdullayeva&quot;, attendance: 97, average: 4.6 },
+  { id: &quot;SV-0008&quot;, firstName: &quot;Elvin&quot;, lastName: &quot;Hüseynov&quot;, className: &quot;11D&quot;, status: &quot;active&quot;, email: &quot;elvin.h@example.az&quot;, phone: &quot;+994 50 101 22 08&quot;, guardian: &quot;Vüqar Hüseynov&quot;, attendance: 91, average: 4.2 },
+  { id: &quot;SV-0009&quot;, firstName: &quot;Səbinə&quot;, lastName: &quot;Nəcəfova&quot;, className: &quot;6B&quot;, status: &quot;inactive&quot;, email: &quot;sebine.n@example.az&quot;, phone: &quot;+994 50 101 22 09&quot;, guardian: &quot;İradə Nəcəfova&quot;, attendance: 79, average: 3.5 },
+  { id: &quot;SV-0010&quot;, firstName: &quot;Kamran&quot;, lastName: &quot;Şirinov&quot;, className: &quot;10C&quot;, status: &quot;active&quot;, email: &quot;kamran.s@example.az&quot;, phone: &quot;+994 50 101 22 10&quot;, guardian: &quot;Əli Şirinov&quot;, attendance: 90, average: 4.1 },
+  { id: &quot;SV-0011&quot;, firstName: &quot;Aysu&quot;, lastName: &quot;Babayeva&quot;, className: &quot;7D&quot;, status: &quot;active&quot;, email: &quot;aysu.b@example.az&quot;, phone: &quot;+994 50 101 22 11&quot;, guardian: &quot;Nərgiz Babayeva&quot;, attendance: 94, average: 4.5 },
+  { id: &quot;SV-0012&quot;, firstName: &quot;Orxan&quot;, lastName: &quot;Cəfərov&quot;, className: &quot;9A&quot;, status: &quot;graduated&quot;, email: &quot;orxan.c@example.az&quot;, phone: &quot;+994 50 101 22 12&quot;, guardian: &quot;Rövşən Cəfərov&quot;, attendance: 87, average: 4.0 },
+  { id: &quot;SV-0013&quot;, firstName: &quot;Lamiyə&quot;, lastName: &quot;Süleymanova&quot;, className: &quot;8A&quot;, status: &quot;active&quot;, email: &quot;lamiye.s@example.az&quot;, phone: &quot;+994 50 101 22 13&quot;, guardian: &quot;Şəbnəm Süleymanova&quot;, attendance: 99, average: 4.9 },
+  { id: &quot;SV-0014&quot;, firstName: &quot;Rəvan&quot;, lastName: &quot;Məlikov&quot;, className: &quot;5A&quot;, status: &quot;active&quot;, email: &quot;ravan.m@example.az&quot;, phone: &quot;+994 50 101 22 14&quot;, guardian: &quot;Elnur Məlikov&quot;, attendance: 93, average: 4.4 },
+];
+
+export const initialTeachers: Teacher[] = [
+  { id: &quot;MT-001&quot;, fullName: &quot;Rəna Əliyeva&quot;, subject: &quot;Riyaziyyat&quot;, email: &quot;rena.a@example.az&quot;, department: &quot;Dəqiq elmlər&quot;, experience: 14 },
+  { id: &quot;MT-002&quot;, fullName: &quot;Ramin Abbasov&quot;, subject: &quot;Fizika&quot;, email: &quot;ramin.a@example.az&quot;, department: &quot;Dəqiq elmlər&quot;, experience: 9 },
+  { id: &quot;MT-003&quot;, fullName: &quot;Nərmin Qasımova&quot;, subject: &quot;İngilis dili&quot;, email: &quot;nermin.q@example.az&quot;, department: &quot;Xarici dillər&quot;, experience: 11 },
+  { id: &quot;MT-004&quot;, fullName: &quot;Elçin Hüseynli&quot;, subject: &quot;Tarix&quot;, email: &quot;elcin.h@example.az&quot;, department: &quot;Humanitar&quot;, experience: 16 },
+  { id: &quot;MT-005&quot;, fullName: &quot;Günel Məlikova&quot;, subject: &quot;Biologiya&quot;, email: &quot;gunel.m@example.az&quot;, department: &quot;Təbiət elmləri&quot;, experience: 7 },
+  { id: &quot;MT-006&quot;, fullName: &quot;Tural Orucov&quot;, subject: &quot;İnformatika&quot;, email: &quot;tural.o@example.az&quot;, department: &quot;Texnologiya&quot;, experience: 5 },
+  { id: &quot;MT-007&quot;, fullName: &quot;Leyla Səmədova&quot;, subject: &quot;Ədəbiyyat&quot;, email: &quot;leyla.s@example.az&quot;, department: &quot;Humanitar&quot;, experience: 12 },
+  { id: &quot;MT-008&quot;, fullName: &quot;Kənan Əhmədov&quot;, subject: &quot;Kimya&quot;, email: &quot;kenan.a@example.az&quot;, department: &quot;Təbiət elmləri&quot;, experience: 6 },
+];
+
+export const initialClasses: Classroom[] = [
+  { id: &quot;CL-7D&quot;, name: &quot;7D&quot;, homeroom: &quot;Rəna Əliyeva&quot;, students: 24, capacity: 28, floor: 2 },
+  { id: &quot;CL-6B&quot;, name: &quot;6B&quot;, homeroom: &quot;Nərmin Qasımova&quot;, students: 22, capacity: 26, floor: 1 },
+  { id: &quot;CL-8A&quot;, name: &quot;8A&quot;, homeroom: &quot;Leyla Səmədova&quot;, students: 26, capacity: 28, floor: 2 },
+  { id: &quot;CL-9A&quot;, name: &quot;9A&quot;, homeroom: &quot;Elçin Hüseynli&quot;, students: 23, capacity: 26, floor: 3 },
+  { id: &quot;CL-10C&quot;, name: &quot;10C&quot;, homeroom: &quot;Günel Məlikova&quot;, students: 25, capacity: 28, floor: 3 },
+  { id: &quot;CL-11D&quot;, name: &quot;11D&quot;, homeroom: &quot;Kənan Əhmədov&quot;, students: 21, capacity: 26, floor: 4 },
+];
+
+export const initialLessons: Lesson[] = [
+  { id: &quot;LS-001&quot;, day: 0, period: 1, className: &quot;7D&quot;, subject: &quot;Riyaziyyat&quot;, teacher: &quot;Rəna Əliyeva&quot;, room: &quot;204&quot; },
+  { id: &quot;LS-002&quot;, day: 0, period: 2, className: &quot;7D&quot;, subject: &quot;Riyaziyyat&quot;, teacher: &quot;Rəna Əliyeva&quot;, room: &quot;204&quot; },
+  { id: &quot;LS-003&quot;, day: 0, period: 4, className: &quot;7D&quot;, subject: &quot;İngilis dili&quot;, teacher: &quot;Nərmin Qasımova&quot;, room: &quot;112&quot; },
+  { id: &quot;LS-004&quot;, day: 1, period: 2, className: &quot;7D&quot;, subject: &quot;Fizika&quot;, teacher: &quot;Ramin Abbasov&quot;, room: &quot;301&quot; },
+  { id: &quot;LS-005&quot;, day: 1, period: 5, className: &quot;7D&quot;, subject: &quot;Tarix&quot;, teacher: &quot;Elçin Hüseynli&quot;, room: &quot;108&quot; },
+  { id: &quot;LS-006&quot;, day: 2, period: 3, className: &quot;7D&quot;, subject: &quot;İnformatika&quot;, teacher: &quot;Tural Orucov&quot;, room: &quot;403&quot; },
+  { id: &quot;LS-007&quot;, day: 2, period: 6, className: &quot;7D&quot;, subject: &quot;Ədəbiyyat&quot;, teacher: &quot;Leyla Səmədova&quot;, room: &quot;205&quot; },
+  { id: &quot;LS-008&quot;, day: 3, period: 1, className: &quot;7D&quot;, subject: &quot;Kimya&quot;, teacher: &quot;Kənan Əhmədov&quot;, room: &quot;302&quot; },
+  { id: &quot;LS-009&quot;, day: 3, period: 4, className: &quot;7D&quot;, subject: &quot;Biologiya&quot;, teacher: &quot;Günel Məlikova&quot;, room: &quot;207&quot; },
+  { id: &quot;LS-010&quot;, day: 4, period: 1, className: &quot;7D&quot;, subject: &quot;Rus dili&quot;, teacher: &quot;Nərmin Qasımova&quot;, room: &quot;112&quot; },
+  { id: &quot;LS-011&quot;, day: 4, period: 5, className: &quot;7D&quot;, subject: &quot;Coğrafiya&quot;, teacher: &quot;Elçin Hüseynli&quot;, room: &quot;108&quot; },
+  { id: &quot;LS-012&quot;, day: 4, period: 7, className: &quot;7D&quot;, subject: &quot;Fiziki tərbiyə&quot;, teacher: &quot;Ramin Abbasov&quot;, room: &quot;İdman zalı&quot; },
+  { id: &quot;LS-013&quot;, day: 0, period: 3, className: &quot;8A&quot;, subject: &quot;Riyaziyyat&quot;, teacher: &quot;Rəna Əliyeva&quot;, room: &quot;206&quot; },
+  { id: &quot;LS-014&quot;, day: 2, period: 1, className: &quot;8A&quot;, subject: &quot;Ədəbiyyat&quot;, teacher: &quot;Leyla Səmədova&quot;, room: &quot;205&quot; },
+];
+
+export const BASELINE = {
+  students: 1000,
+  teachers: 64,
+  classes: 40,
+  lessons: 1131,
+};
+
+export const ATTENDANCE = [
+  { day: &quot;B.e&quot;, value: 94 },
+  { day: &quot;Ç.a&quot;, value: 97 },
+  { day: &quot;Ç&quot;, value: 92 },
+  { day: &quot;C.a&quot;, value: 96 },
+  { day: &quot;C&quot;, value: 95 },
+];
+
+export const ACTIVITY = [
+  { title: &quot;Ayan Məmmədova qeydiyyata alındı&quot;, time: &quot;12 dəqiqə əvvəl&quot;, tone: &quot;mint&quot; },
+  { title: &quot;7D üçün Riyaziyyat dərsi əlavə olundu&quot;, time: &quot;1 saat əvvəl&quot;, tone: &quot;gold&quot; },
+  { title: &quot;Müəllim heyəti hesabatı yeniləndi&quot;, time: &quot;Bu gün, 09:40&quot;, tone: &quot;violet&quot; },
+  { title: &quot;Sistem sağlamlıq yoxlaması: uğurlu&quot;, time: &quot;Bu gün, 08:00&quot;, tone: &quot;sky&quot; },
+];</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/main.tsx</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import { StrictMode } from &quot;react&quot;;
+import { createRoot } from &quot;react-dom/client&quot;;
+import &quot;@fontsource-variable/manrope&quot;;
+import &quot;@fontsource-variable/playfair-display&quot;;
+import &quot;./styles.css&quot;;
+import App from &quot;./App&quot;;
+
+createRoot(document.getElementById(&quot;root&quot;)!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+);</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/ui.tsx</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import { useEffect, useId, type ReactNode } from &quot;react&quot;;
+import { createPortal } from &quot;react-dom&quot;;
+import { AlertTriangle, Check, CircleCheck, Info, X } from &quot;lucide-react&quot;;
+import type { ToastMessage } from &quot;./types&quot;;
+
+export function initials(name: string): string {
+  return name
+    .split(&quot; &quot;)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) =&gt; p[0]?.toUpperCase() ?? &quot;&quot;)
+    .join(&quot;&quot;);
+}
+
+export function Avatar({ name, size = &quot;md&quot;, tone = &quot;mint&quot; }: { name: string; size?: &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;; tone?: string }) {
+  return (
+    &lt;span className={`avatar avatar-${size} avatar-${tone}`} aria-hidden=&quot;true&quot;&gt;
+      {initials(name)}
+    &lt;/span&gt;
+  );
+}
+
+export function Modal({
+  eyebrow,
+  title,
+  onClose,
+  children,
+  width = &quot;md&quot;,
+  footer,
+}: {
+  eyebrow?: string;
+  title: string;
+  onClose: () =&gt; void;
+  children: ReactNode;
+  width?: &quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;;
+  footer?: ReactNode;
+}) {
+  const titleId = useId();
+  useEffect(() =&gt; {
+    const onKey = (event: KeyboardEvent) =&gt; {
+      if (event.key === &quot;Escape&quot;) onClose();
+    };
+    document.addEventListener(&quot;keydown&quot;, onKey);
+    return () =&gt; document.removeEventListener(&quot;keydown&quot;, onKey);
+  }, [onClose]);
+
+  const node = (
+    &lt;div
+      className=&quot;modal-backdrop&quot;
+      onMouseDown={(event) =&gt; {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    &gt;
+      &lt;section className={`modal-card modal-${width}`} role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby={titleId}&gt;
+        &lt;header className=&quot;modal-head&quot;&gt;
+          &lt;div&gt;
+            {eyebrow &amp;&amp; &lt;p className=&quot;eyebrow&quot;&gt;{eyebrow}&lt;/p&gt;}
+            &lt;h2 id={titleId}&gt;{title}&lt;/h2&gt;
+          &lt;/div&gt;
+          &lt;button className=&quot;icon-btn modal-close&quot; onClick={onClose} aria-label=&quot;Bağla&quot; type=&quot;button&quot;&gt;
+            &lt;X size={18} /&gt;
+          &lt;/button&gt;
+        &lt;/header&gt;
+        &lt;div className=&quot;modal-body&quot;&gt;{children}&lt;/div&gt;
+        {footer &amp;&amp; &lt;footer className=&quot;modal-foot&quot;&gt;{footer}&lt;/footer&gt;}
+      &lt;/section&gt;
+    &lt;/div&gt;
+  );
+  return createPortal(node, document.body);
+}
+
+const toastIcon = {
+  success: CircleCheck,
+  info: Info,
+  danger: AlertTriangle,
+};
+
+export function Toasts({ toasts, onDismiss }: { toasts: ToastMessage[]; onDismiss: (id: number) =&gt; void }) {
+  return (
+    &lt;div className=&quot;toast-stack&quot; aria-live=&quot;polite&quot; aria-atomic=&quot;false&quot;&gt;
+      {toasts.map((toast) =&gt; {
+        const Icon = toastIcon[toast.tone];
+        return (
+          &lt;div className={`toast toast-${toast.tone}`} key={toast.id} role=&quot;status&quot;&gt;
+            &lt;span className=&quot;toast-icon&quot;&gt;&lt;Icon size={17} /&gt;&lt;/span&gt;
+            &lt;div className=&quot;toast-copy&quot;&gt;
+              &lt;strong&gt;{toast.title}&lt;/strong&gt;
+              {toast.detail &amp;&amp; &lt;span&gt;{toast.detail}&lt;/span&gt;}
+            &lt;/div&gt;
+            &lt;button className=&quot;toast-x&quot; type=&quot;button&quot; onClick={() =&gt; onDismiss(toast.id)} aria-label=&quot;Bildirişi bağla&quot;&gt;
+              &lt;X size={14} /&gt;
+            &lt;/button&gt;
+          &lt;/div&gt;
+        );
+      })}
+    &lt;/div&gt;
+  );
+}
+
+export function PageHead({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle: string;
+  actions?: ReactNode;
+}) {
+  return (
+    &lt;header className=&quot;page-head&quot;&gt;
+      &lt;div&gt;
+        &lt;p className=&quot;eyebrow&quot;&gt;Məktəb ERP · idarəetmə&lt;/p&gt;
+        &lt;h1&gt;{title}&lt;/h1&gt;
+        &lt;p&gt;{subtitle}&lt;/p&gt;
+      &lt;/div&gt;
+      {actions &amp;&amp; &lt;div className=&quot;page-head-actions&quot;&gt;{actions}&lt;/div&gt;}
+    &lt;/header&gt;
+  );
+}
+
+export function EmptyState({ title, text }: { title: string; text: string }) {
+  return (
+    &lt;div className=&quot;empty-state&quot;&gt;
+      &lt;span className=&quot;empty-icon&quot;&gt;&lt;Check size={22} /&gt;&lt;/span&gt;
+      &lt;strong&gt;{title}&lt;/strong&gt;
+      &lt;p&gt;{text}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/scripts/smoke.mjs</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import assert from &quot;node:assert/strict&quot;;
+import { chromium } from &quot;playwright-core&quot;;
+
+const base = process.argv[2] ?? &quot;http://127.0.0.1:5099/static/demo-app/index.html&quot;;
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROME_PATH ?? &quot;/Applications/Google Chrome.app/Contents/MacOS/Google Chrome&quot;,
+  args: [&quot;--no-sandbox&quot;, &quot;--disable-gpu&quot;],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+const errors = [];
+page.on(&quot;pageerror&quot;, (e) =&gt; errors.push(e.message));
+await page.goto(base, { waitUntil: &quot;networkidle&quot; });
+
+assert.equal(await page.title(), &quot;Panel — Məktəb ERP Demo&quot;);
+assert.match((await page.locator(&quot;h1&quot;).first().innerText()).replaceAll(&quot;\n&quot;, &quot; &quot;), /Xoş gəlmisiniz/);
+assert.equal(await page.locator(&quot;.nav-item&quot;).count(), 7);
+assert.equal(await page.locator(&quot;.kpi-card&quot;).count(), 4);
+await page.screenshot({ path: &quot;/tmp/demo_dashboard.png&quot; });
+console.log(&quot;✓ Panel yükləndi: 7 nav, 4 KPI, JS xətası yoxdur&quot;);
+console.log(&quot;tarix:&quot;, (await page.locator(&quot;.dashboard-greeting .eyebrow&quot;).innerText()).trim());
+
+await page.getByRole(&quot;button&quot;, { name: &quot;Şagirdlər&quot;, exact: true }).click();
+await page.locator(&quot;h1&quot;, { hasText: &quot;Şagirdlər&quot; }).waitFor();
+assert.equal(await page.locator(&quot;.data-table tbody tr&quot;).count(), 8);
+console.log(&quot;✓ Şagirdlər səhifəsi, 8 sətirlik birinci səhifə&quot;);
+
+const search = page.locator(&quot;.toolbar-search input&quot;);
+await search.fill(&quot;Ayan&quot;);
+await page.waitForTimeout(150);
+assert.equal(await page.locator(&quot;.data-table tbody tr&quot;).count(), 1);
+assert.match(await page.locator(&quot;.data-table tbody&quot;).innerText(), /Ayan Məmmədova/);
+await search.fill(&quot;&quot;);
+console.log(&quot;✓ Axtarış işləyir (Ayan → 1 nəticə)&quot;);
+await page.screenshot({ path: &quot;/tmp/demo_students.png&quot; });
+
+await page.getByRole(&quot;button&quot;, { name: &quot;Yeni şagird&quot;, exact: true }).click();
+await page.locator(&quot;#student-form&quot;).waitFor();
+await page.locator(&quot;#student-form input&quot;).nth(0).fill(&quot;Test&quot;);
+await page.locator(&quot;#student-form input&quot;).nth(1).fill(&quot;Şagird&quot;);
+await page.locator(&quot;#student-form input&quot;).nth(3).fill(&quot;+994 50 000 00 00&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Yadda saxla&quot;, exact: true }).click();
+await page.waitForTimeout(200);
+assert.match(await page.locator(&quot;body&quot;).innerText(), /Şagird əlavə edildi/);
+assert.match(await page.locator(&quot;.data-table tbody&quot;).innerText(), /Test Şagird/);
+console.log(&quot;✓ Yeni şagird modalı işlədi və siyahıda göründü&quot;);
+
+await page.getByRole(&quot;button&quot;, { name: &quot;Test sil&quot;, exact: true }).click();
+await page.locator(&quot;.modal-card h2&quot;, { hasText: &quot;Şagird silinsin?&quot; }).waitFor();
+await page.locator(&quot;.modal-foot .btn.danger&quot;).click();
+await page.waitForTimeout(200);
+assert.equal(await page.locator(&quot;.data-table tbody tr&quot;).filter({ hasText: &quot;Test Şagird&quot; }).count(), 0);
+console.log(&quot;✓ Silmə təsdiqi işlədi, test şagirdi qalmadı&quot;);
+
+await page.getByRole(&quot;button&quot;, { name: &quot;Dərs cədvəli&quot;, exact: true }).click();
+await page.locator(&quot;h1&quot;, { hasText: &quot;Dərs cədvəli&quot; }).waitFor();
+assert.ok((await page.locator(&quot;.tt-lesson&quot;).count()) &gt;= 10);
+await page.locator(&quot;.tt-empty&quot;).first().click();
+await page.locator(&quot;.modal-card h2&quot;, { hasText: &quot;Yeni dərs&quot; }).waitFor();
+await page.getByRole(&quot;button&quot;, { name: &quot;Yadda saxla&quot;, exact: true }).click();
+await page.waitForTimeout(250);
+assert.match(await page.locator(&quot;body&quot;).innerText(), /Dərs əlavə edildi/);
+console.log(&quot;✓ Dərs cədvəlində boş xana → Yeni dərs modalı → yadda saxlama&quot;);
+await page.screenshot({ path: &quot;/tmp/demo_timetable.png&quot; });
+await page.getByRole(&quot;button&quot;, { name: &quot;Müəllimlər&quot;, exact: true }).click();
+await page.locator(&quot;h1&quot;, { hasText: &quot;Müəllimlər&quot; }).waitFor();
+const teacherCount = await page.locator(&quot;.entity-card&quot;).count();
+assert.ok(teacherCount &gt;= 8);
+await page.getByRole(&quot;button&quot;, { name: &quot;Yeni müəllim&quot;, exact: true }).click();
+await page.locator(&quot;#teacher-form&quot;).waitFor();
+await page.locator(&quot;#teacher-form input&quot;).nth(0).fill(&quot;Test Müəllim&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Yadda saxla&quot;, exact: true }).click();
+await page.waitForTimeout(180);
+assert.match(await page.locator(&quot;body&quot;).innerText(), /Müəllim əlavə edildi/);
+console.log(&quot;✓ Yeni müəllim modalı işlədi&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Siniflər&quot;, exact: true }).click();
+assert.ok((await page.locator(&quot;.class-card&quot;).count()) &gt;= 6);
+await page.getByRole(&quot;button&quot;, { name: &quot;Yeni sinif&quot;, exact: true }).click();
+await page.locator(&quot;#class-form&quot;).waitFor();
+await page.locator(&quot;#class-form input&quot;).nth(0).fill(&quot;9Z&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Yadda saxla&quot;, exact: true }).click();
+await page.waitForTimeout(180);
+assert.match(await page.locator(&quot;body&quot;).innerText(), /Sinif əlavə edildi/);
+console.log(&quot;✓ Yeni sinif modalı işlədi&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Hesabatlar&quot;, exact: true }).click();
+const downloadPromise = page.waitForEvent(&quot;download&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Şagirdləri CSV ixrac et&quot;, exact: true }).click();
+const download = await downloadPromise;
+assert.equal(download.suggestedFilename(), &quot;mekteb-erp-sagirdler.csv&quot;);
+console.log(&quot;✓ CSV ixracı işlədi:&quot;, download.suggestedFilename());
+
+await page.getByRole(&quot;button&quot;, { name: &quot;Parametrlər&quot;, exact: true }).click();
+await page.locator(&quot;h1&quot;, { hasText: &quot;Parametrlər&quot; }).waitFor();
+await page.locator(&quot;.theme-option&quot;, { hasText: &quot;Qaranlıq&quot; }).click();
+assert.equal(await page.evaluate(() =&gt; document.documentElement.dataset.theme), &quot;dark&quot;);
+await page.waitForTimeout(150);
+await page.screenshot({ path: &quot;/tmp/demo_dark.png&quot; });
+console.log(&quot;✓ Qaranlıq tema işlədi, ekran görüntüsü alındı&quot;);
+await browser.close();
+if (errors.length) { console.error(&quot;PAGE ERRORS:&quot;, errors); process.exit(1); }
+console.log(&quot;BÜTÜN PLAYWRIGHT YOXLAMALARI KEÇDİ&quot;);</code></pre></div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 09</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>SPA</td>
+<td>Bir HTML səhifəsi, keçidlər brauzerdə state ilə.</td>
+</tr>
+      <tr>
+<td>JSX</td>
+<td>JavaScript içində HTML-ə bənzər sintaksis.</td>
+</tr>
+      <tr>
+<td>props</td>
+<td>Valideyn komponentdən övladına ötürülən məlumat.</td>
+</tr>
+      <tr>
+<td>state</td>
+<td>Dəyişəndə UI-ni yeniləyən komponent məlumatı.</td>
+</tr>
+      <tr>
+<td>hook</td>
+<td>
+<code>useState</code>, <code>useEffect</code> kimi React funksiyası.</td>
+</tr>
+      <tr>
+<td>Vite</td>
+<td>Dev server + production bundler.</td>
+</tr>
+      <tr>
+<td>HMR</td>
+<td>Dəyişikliyi səhifəni yeniləmədən göstərmək.</td>
+</tr>
+      <tr>
+<td>TypeScript</td>
+<td>Tip əlavə edilmiş JavaScript.</td>
+</tr>
+      <tr>
+<td>bundle</td>
+<td>Build nəticəsində yığılmış JS/CSS.</td>
+</tr>
+      <tr>
+<td>localStorage</td>
+<td>Brauzerin key-value yaddaşı.</td>
+</tr>
+      <tr>
+<td>modal</td>
+<td>Üzərinə pərdə gələn dialoq.</td>
+</tr>
+      <tr>
+<td>toast</td>
+<td>Qısa bildiriş.</td>
+</tr>
+      <tr>
+<td>controlled input</td>
+<td>Dəyəri React state ilə idarə olunan input.</td>
+</tr>
+      <tr>
+<td>CSS variable</td>
+<td>
+<code>--accent</code> kimi mərkəzi dizayn dəyişəni.</td>
+</tr>
+      <tr>
+<td>Playwright</td>
+<td>Brauzeri avtomatik idarə edən test kitabxanası.</td>
+</tr>
+      <tr>
+<td>smoke test</td>
+<td>Ən vacib istifadəçi yollarını qısa yoxlayan test.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 09 — Müasir frontend.</b> Məktəb ERP · Mac-first kurs · 26 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_08.html">Dərs 08 — Təhvil və bərpa</a>
+</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>
