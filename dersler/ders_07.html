@@ -659,6 +659,17 @@ sudo systemctl status mekteb-erp.service --no-pager --lines=5</code></pre></div>
     Ona görə VM-dəki Git remote URL-i dəyişdiririk və tarixçəni v2 main-ə
     gətiririk. Bu, diqqət tələb edir: VM-də kommit edilməmiş deploy faylları var.
   </p>
+  <div class="callout note">
+<span class="label">Bir dəfə artıq cəhd etmisinizsə</span>
+    <p>Əgər əvvəllər <code>git stash --include-untracked -m "D07-ehtiyat"</code>
+    işlətmisinizsə, <code>git status</code> artıq təmizdir və köhnə
+    <code>deploy/</code> faylları stash-dadır. Bu halda m2-ni iki dəfə təkrarlamayın:
+    <code>git stash list</code> ilə baxın, sonra indiki untracked helper skriptləri
+    də götürmək üçün <code>git stash push --include-untracked -m "D07-ehtiyat-2"</code>
+    işlədin. Bundan sonra <code>git remote set-url</code> və <code>git fetch origin</code>
+    addımlarına keçin. Köhnə stash-i <code>pop</code> etməyin — v2 main-də eyni
+    fayllar artıq var.</p>
+  </div>
   <div class="callout warn">
 <span class="label">Əvvəlcə nəyin itəcəyini yoxla</span>
     <p>
