@@ -79,6 +79,8 @@ check('href="ders_07.html"' in d6, "Dərs 06-dan Dərs 07-yə link var")
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 check("Dərs 07" in readme, "README Dərs 07-ni qeyd edir")
 
+check("VM I terminalı" in page and "VM II terminalı" in page, "terminal adları VM I / VM II ayrımı ilə göstərilib")
+
 section("2. systemd UNIT FAYLI")
 unit = (ROOT / "deploy/mekteb-erp.service").read_text(encoding="utf-8")
 for token in ["[Unit]", "[Service]", "[Install]", "User=tariyel",

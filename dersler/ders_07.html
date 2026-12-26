@@ -57,7 +57,7 @@
 <span class="n">11</span> Sözlük</a>
   </nav>
   <div class="komek">
-<b>Qayda:</b> yerli Mac terminalı, VM SSH sessiyası və <code>sudo</code> əmrlərini qarışdırmayın. Hər mərhələdə <b>izah → kod → yoxlama</b> var.</div>
+<b>Qayda:</b> yerli Mac terminalı, VM I terminalı və <code>sudo</code> əmrlərini qarışdırmayın. Hər mərhələdə <b>izah → kod → yoxlama</b> var.</div>
   <div class="diger">
 <div class="sinif">Kurs</div>
 <nav>
@@ -102,6 +102,18 @@
 <b>0</b> açıq 8000</span>
 </div>
 </header>
+
+<div class="callout decision"><span class="label">Terminal adları — hər komanda blokunun başında yazılıb</span>
+  <ul>
+    <li><b>VM I terminalı</b> — VM-ə əsas SSH pəncərəsi: <code>sudo</code>, systemd, Nginx, sertifikat və bütün deploy işləri burada.</li>
+    <li><b>VM II terminalı</b> — yalnız m4-də əl ilə Gunicorn işləyərkən <code>curl</code> yoxlaması üçün ikinci SSH pəncərəsi.</li>
+    <li><b>Mac terminalı</b> — SSH açmaq, CA faylını götürmək və Mac-dan HTTPS yoxlamaları üçün Mac-dakı pəncərə.</li>
+  </ul>
+  <p><b>m4 → m5 keçidi:</b> VM I-də əl ilə Gunicorn işləyir. Onu <b>Ctrl+C</b> ilə dayandırın,
+  <code>sudo ss -ltnp | grep ':8000 ' || echo '8000 boşdur'</code> ilə portun boşaldığını yoxlayın,
+  sonra m5-in systemd blokunu <b>VM I terminalında</b> işlədin. <code>enable --now</code> xidməti başladır;
+  ayrıca <code>start</code> yoxdur. VM II-də isə yalnız <code>curl</code> yoxlaması edin.</p>
+</div>
 
 <section class="section" id="giris">
   <h2>
@@ -342,7 +354,7 @@ SSH (22) yalnız inzibatçı üçün açıqdır; UFW qalan portları bağlayır.
   <div class="callout warn">
 <span class="label">Giriş qaydaları</span>
     <ul>
-      <li>Mac terminalı və VM SSH terminalını qarıştırmayın: yuxarıda “Yerli Mac” və “VM SSH” etiketləri var.</li>
+      <li>Mac terminalı, VM I terminalı və VM II terminalını qarışdırmayın: hər kod blokunun başında terminalın adı yazılıb.</li>
       <li>VM-də <code>sudo</code> interaktiv parol istəyə bilər. Parolu sətirdə yazmayın; terminalın öz gizli sorğusuna daxil edin.</li>
       <li>Hər <code>sudo</code>-lu dəyişiklikdən əvvəl ehtiyat alın: konfiq faylını <code>.bak.TARİX</code> adlandırın.</li>
       <li>
@@ -434,11 +446,11 @@ SSH (22) yalnız inzibatçı üçün açıqdır; UFW qalan portları bağlayır.
 <pre><code>SSHKEY=~/mekteb-erp/backups/ssh/mekteb_vm_d02
 ssh -i "$SSHKEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tariyel@192.168.252.7</code></pre></div>
   <div class="callout note">
-<span class="label">VM SSH sessiyasında ilk yoxlamalar</span>
+<span class="label">VM I terminalında ilk yoxlamalar</span>
     <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · OS, Python, Nginx, PostgreSQL</span>
+<b>VM I terminalı</b> · OS, Python, Nginx, PostgreSQL</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>hostname
@@ -460,7 +472,7 @@ systemctl is-active nginx</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · xidmətlər, portlar, konfiqlər</span>
+<b>VM I terminalı</b> · xidmətlər, portlar, konfiqlər</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>systemctl list-units --type=service --all 'mekteb*' --no-pager --plain
@@ -549,7 +561,7 @@ ls -l /etc/mekteb-ssl/</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · ehtiyat qovluğu və DB dump</span>
+<b>VM I terminalı</b> · ehtiyat qovluğu və DB dump</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -571,7 +583,7 @@ bash scripts/d07_dump.sh</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · konfiqurasiyaların ehtiyatı (sudo)</span>
+<b>VM I terminalı</b> · konfiqurasiyaların ehtiyatı (sudo)</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -606,7 +618,7 @@ bash scripts/d07_config_backup.sh</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · köhnəni deaktiv et, amma silmə</span>
+<b>VM I terminalı</b> · köhnəni deaktiv et, amma silmə</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>sudo systemctl disable --now mekteb.service
@@ -689,7 +701,7 @@ sudo systemctl status mekteb-erp.service --no-pager --lines=5</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · köhnə remote və vəziyyət</span>
+<b>VM I terminalı</b> · köhnə remote və vəziyyət</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -711,7 +723,7 @@ git stash list</code></pre></div>
     <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · CA anbarını bərpa et</span>
+<b>VM I terminalı</b> · CA anbarını bərpa et</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>sudo cp /etc/ca-certificates.conf /etc/ca-certificates.conf.bak
@@ -724,7 +736,7 @@ curl -sSI https://github.com | head -1</code></pre></div>
 <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · remote-u v2-yə çevir və fetch et</span>
+<b>VM I terminalı</b> · remote-u v2-yə çevir və fetch et</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -761,7 +773,7 @@ git rev-list --count origin/main</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · v2 main-ə keç</span>
+<b>VM I terminalı</b> · v2 main-ə keç</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -828,7 +840,7 @@ ls -l wsgi.py gunicorn.conf.py .github/workflows/sintaksis.yml</code></pre></div
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · virtual mühit və paketlər</span>
+<b>VM I terminalı</b> · virtual mühit və paketlər</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -845,7 +857,7 @@ ls -l wsgi.py gunicorn.conf.py .github/workflows/sintaksis.yml</code></pre></div
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · .env faylı — dəyərləri çap etmə</span>
+<b>VM I terminalı</b> · .env faylı — dəyərləri çap etmə</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -866,7 +878,7 @@ git ls-files .env | wc -l</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · tətbiq və DB bağlantısı</span>
+<b>VM I terminalı</b> · tətbiq və DB bağlantısı</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -934,7 +946,7 @@ PY</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · köhnə xidməti dayandır, portu yoxla</span>
+<b>VM I terminalı</b> · köhnə xidməti dayandır, portu yoxla</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -949,7 +961,7 @@ sudo ss -ltnp | grep ':8000 ' || echo '8000 boşdur'
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · Gunicorn-u ön planda başlat</span>
+<b>VM I terminalı</b> · Gunicorn-u ön planda başlat</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -963,7 +975,7 @@ sudo ss -ltnp | grep ':8000 ' || echo '8000 boşdur'
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH — ikinci terminal</b> · health yoxlaması</span>
+<b>VM II terminalı</b> · health yoxlaması</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>curl -sS -i http://127.0.0.1:8000/health
@@ -1011,6 +1023,13 @@ ps -o pid,ppid,command -p "$(pgrep -f 'gunicorn -c gunicorn.conf.py wsgi:applica
 </section>
 
 <section class="section" id="m5">
+  <div class="callout warn"><span class="label">Hansı terminal? — m5: VM I terminalı</span>
+    <p>m4-də Gunicorn-u əl ilə <b>VM I terminalında</b> başlatmısınız. İndi həmin pəncərədə
+    <b>Ctrl+C</b> basın, 8000 portunun boş olduğunu yoxlayın və aşağıdakı systemd blokunu
+    <b>VM I terminalında</b> işlədin. <code>enable --now mekteb-erp.service</code> xidməti həm
+    indi başladır, həm də boot-da avtomatik başlamasını aktivləşdirir. VM II terminalında
+    bu bloku təkrarlamayın; orada yalnız sonra <code>curl</code> edin.</p>
+  </div>
   <h2>
 <span class="reqem">06</span> Mərhələ 5 — systemd xidməti: Gunicorn artıq daim işləsin</h2>
   <p class="lead-sm">
@@ -1101,7 +1120,7 @@ ps -o pid,ppid,command -p "$(pgrep -f 'gunicorn -c gunicorn.conf.py wsgi:applica
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · systemd unit faylını quraşdır</span>
+<b>VM I terminalı</b> · systemd unit faylını quraşdır</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -1121,7 +1140,7 @@ sudo ss -ltnp | grep ':8000 '</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · jurnal və restart sınağı</span>
+<b>VM I terminalı</b> · jurnal və restart sınağı</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>journalctl -u mekteb-erp.service -n 12 --no-pager
@@ -1190,7 +1209,7 @@ systemctl show mekteb-erp.service -p NRestarts -p Result --no-pager</code></pre>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · HTTP proxy konfiqini qoy</span>
+<b>VM I terminalı</b> · HTTP proxy konfiqini qoy</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -1317,7 +1336,7 @@ sudo ss -ltnp | grep -E ':80 |:443 |:8000 '</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · sertifikat yarat və Nginx-ə qoş</span>
+<b>VM I terminalı</b> · sertifikat yarat və Nginx-ə qoş</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -1409,7 +1428,7 @@ curl -sS -o /dev/null -w 'HTTP → %{http_code} %{redirect_url}\n' http://mekteb
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · UFW və port vəziyyəti</span>
+<b>VM I terminalı</b> · UFW və port vəziyyəti</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>sudo ufw status numbered
@@ -1474,7 +1493,7 @@ grep -i '^set-cookie:' /tmp/mekteb_d07_login_headers.txt | head -1 | cut -c1-220
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · jurnal son 10 sətir</span>
+<b>VM I terminalı</b> · jurnal son 10 sətir</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>journalctl -u mekteb-erp.service -n 10 --no-pager
@@ -1535,7 +1554,7 @@ sudo tail -5 /var/log/nginx/error.log</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · reboot əvvəli yoxlama</span>
+<b>VM I terminalı</b> · reboot əvvəli yoxlama</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>systemctl is-enabled mekteb-erp.service
@@ -1567,7 +1586,7 @@ curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>Normal yeniləmə axını — Mac → GitHub → VM</b></span>
+<b>Normal yeniləmə axını — Mac terminalı → GitHub → VM I terminalı</b></span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code># 1. Mac-da: dəyişikliyi commit edib push et
@@ -1576,7 +1595,7 @@ git add fayl_adı
 git commit -m "Dərs 07: ..."
 git push
 
-# 2. VM SSH: kodu çək, restart et, yoxla
+# 2. VM I terminalı: kodu çək, restart et, yoxla
 cd ~/mekteb-erp
 git pull --ff-only
 .venv/bin/python -m pip install -r requirements.txt
@@ -1601,7 +1620,7 @@ journalctl -u mekteb-erp.service -n 8 --no-pager</code></pre></div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
-<b>VM SSH</b> · son qəbul yoxlaması</span>
+<b>VM I terminalı</b> · son qəbul yoxlaması</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
@@ -2212,6 +2231,8 @@ d6 = (ROOT / &quot;dersler/ders_06.html&quot;).read_text(encoding=&quot;utf-8&qu
 check(&#x27;href=&quot;ders_07.html&quot;&#x27; in d6, &quot;Dərs 06-dan Dərs 07-yə link var&quot;)
 readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
 check(&quot;Dərs 07&quot; in readme, &quot;README Dərs 07-ni qeyd edir&quot;)
+
+check(&quot;VM I terminalı&quot; in page and &quot;VM II terminalı&quot; in page, &quot;terminal adları VM I / VM II ayrımı ilə göstərilib&quot;)
 
 section(&quot;2. systemd UNIT FAYLI&quot;)
 unit = (ROOT / &quot;deploy/mekteb-erp.service&quot;).read_text(encoding=&quot;utf-8&quot;)
