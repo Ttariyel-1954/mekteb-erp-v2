@@ -57,6 +57,20 @@ bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_08.sh --yoxla
 ```
 
+
+## Təqdimat interfeysi (frontend)
+
+- Bütün səhifələr vahid dizayn sistemindən istifadə edir: tünd sidebar, açıq sahə, status kartları, yumşaq kölgələr.
+- Giriş ekranı: `/login` — iki hissəli brendli təqdimat + forma.
+- Layihə təqdimatı: `/static/teqdimat.html` — hero, rəqəmlər, imkanlar, arxitektura və “təhvilə hazır” bölməsi.
+- Dizayn sistemi: `app/static/app.css`, davranış: `app/static/app.js`.
+- Təqdimat səhifəsinin ayrıca stili: `app/static/teqdimat.css`.
+
+
+### Ekran görüntüləri
+
+- [Panel](docs/screenshots/dashboard.png) · [Giriş](docs/screenshots/login.png) · [Dərs cədvəli](docs/screenshots/timetable.png) · [Təqdimat səhifəsi](docs/screenshots/teqdimat.png)
+
 ## Təhlükəsizlik
 
 - `.env` faylı Git-ə verilmir.

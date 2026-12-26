@@ -1,81 +1,116 @@
 {% extends "base.html" %}
 {% block title %}Panel — Məktəb ERP{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-  <div>
-    <h1 class="h3 mb-1">Panel</h1>
-    <p class="text-muted mb-0">Məktəbin əsas göstəriciləri</p>
-  </div>
-</div>
+<div class="dashboard-page">
+  <section class="dashboard-hero" aria-labelledby="dashboard-greeting">
+    <div class="hero-copy">
+      <span class="hero-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg> Məktəbin nəbzi bir ekranda</span>
+      <h1 id="dashboard-greeting">Xoş gəlmisiniz,<br><span>{{ current_user.full_name }}</span></h1>
+      <p>Şagirdlər, müəllimlər, siniflər və dərs cədvəli — hamısı bir yerdə. Aşağıdakı panel məktəbin əsas göstəricilərini sürətli göstərir.</p>
+      <div class="hero-actions">
+        <a class="hero-btn primary" href="{{ url_for('students.list_students') }}">Şagirdlərə bax <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        <a class="hero-btn" href="{{ url_for('timetable.index') }}">Dərs cədvəli</a>
+      </div>
+    </div>
+    <div class="hero-orbit" aria-hidden="true">
+      <span class="orb-ring a"></span><span class="orb-ring b"></span>
+      <span class="orb-dot a"></span><span class="orb-dot b"></span>
+      <span class="orb-core">ME</span>
+      <span class="orb-tag a">Şagirdlər {{ counts.students }}</span>
+      <span class="orb-tag b">Həftəlik {{ counts.timetable }}</span>
+    </div>
+  </section>
 
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="text-muted small">Aktiv şagirdlər</div>
-        <div class="display-6 fw-semibold">{{ counts.students }}</div>
-        <a class="small text-decoration-none" href="{{ url_for('students.list_students') }}">Siyahıya bax</a>
-      </div>
+  <section class="stat-grid" aria-label="Əsas göstəricilər">
+    <a class="stat-card stat-mint" href="{{ url_for('students.list_students') }}">
+      <span class="stat-top"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-students"></use></svg></span><svg class="stat-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+      <span class="stat-label">Aktiv şagirdlər</span>
+      <strong class="stat-value">{{ counts.students }}</strong>
+      <span class="stat-note">Şagird siyahısına keç</span>
+    </a>
+    <a class="stat-card stat-violet" href="{{ url_for('teachers.list_teachers') }}">
+      <span class="stat-top"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-teachers"></use></svg></span><svg class="stat-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+      <span class="stat-label">Müəllimlər</span>
+      <strong class="stat-value">{{ counts.teachers }}</strong>
+      <span class="stat-note">Müəllim heyətinə bax</span>
+    </a>
+    <a class="stat-card stat-gold" href="{{ url_for('classes.list_classes') }}">
+      <span class="stat-top"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-classes"></use></svg></span><svg class="stat-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+      <span class="stat-label">Siniflər</span>
+      <strong class="stat-value">{{ counts.classes }}</strong>
+      <span class="stat-note">Sinif siyahısına keç</span>
+    </a>
+    <div class="stat-card stat-rose">
+      <span class="stat-top"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-students"></use></svg></span></span>
+      <span class="stat-label">Valideynlər</span>
+      <strong class="stat-value">{{ counts.guardians }}</strong>
+      <span class="stat-note">Aktiv valideyn qeydləri</span>
     </div>
-  </div>
-  <div class="col-6 col-lg">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="text-muted small">Müəllimlər</div>
-        <div class="display-6 fw-semibold">{{ counts.teachers }}</div>
-        <a class="small text-decoration-none" href="{{ url_for('teachers.list_teachers') }}">Siyahıya bax</a>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-lg">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="text-muted small">Siniflər</div>
-        <div class="display-6 fw-semibold">{{ counts.classes }}</div>
-        <a class="small text-decoration-none" href="{{ url_for('classes.list_classes') }}">Siyahıya bax</a>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-lg">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="text-muted small">Valideynlər</div>
-        <div class="display-6 fw-semibold">{{ counts.guardians }}</div>
-      </div>
-    </div>
-  </div>
-  <div class="col-6 col-lg">
-    <div class="card h-100 shadow-sm">
-      <div class="card-body">
-        <div class="text-muted small">Həftəlik dərs</div>
-        <div class="display-6 fw-semibold">{{ counts.timetable }}</div>
-      </div>
-    </div>
-  </div>
-</div>
+    <a class="stat-card stat-sky" href="{{ url_for('timetable.index') }}">
+      <span class="stat-top"><span class="stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span><svg class="stat-arrow" aria-hidden="true"><use href="#i-arrow"></use></svg></span>
+      <span class="stat-label">Həftəlik dərs</span>
+      <strong class="stat-value">{{ counts.timetable }}</strong>
+      <span class="stat-note">Cədvələ bax</span>
+    </a>
+  </section>
 
-<div class="card shadow-sm">
-  <div class="card-header bg-white fw-semibold">Yaxınlaşan imtahanlar</div>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
-        <tr><th>Tarix</th><th>Başlanğıc</th><th>Sinif</th><th>Fənn</th><th>Otaq</th><th>Qalan gün</th></tr>
-      </thead>
-      <tbody>
-        {% for exam in upcoming %}
-        <tr>
-          <td>{{ exam.exam_date }}</td>
-          <td>{{ exam.start_time }}</td>
-          <td>{{ exam.class_name }}</td>
-          <td>{{ exam.subject_name }}</td>
-          <td>{{ exam.room_name or '—' }}</td>
-          <td>{{ exam.days_until }}</td>
-        </tr>
-        {% else %}
-        <tr><td colspan="6" class="text-muted">Yaxınlaşan imtahan yoxdur.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="dash-grid">
+    <section class="card upcoming-card" aria-labelledby="upcoming-title">
+      <div class="card-header">
+        <div><span class="card-eyebrow">Təqvim</span><div class="card-title-sm" id="upcoming-title">Yaxınlaşan imtahanlar</div></div>
+        <a class="card-link" href="{{ url_for('timetable.index') }}">Dərs cədvəlinə keç →</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Tarix</th><th>Başlanğıc</th><th>Sinif</th><th>Fənn</th><th>Otaq</th><th>Qalan gün</th></tr>
+          </thead>
+          <tbody>
+            {% for exam in upcoming %}
+            <tr>
+              <td><span class="date-chip"><b>{{ exam.exam_date }}</b></span></td>
+              <td>{{ exam.start_time }}</td>
+              <td>{{ exam.class_name }}</td>
+              <td>{{ exam.subject_name }}</td>
+              <td>{{ exam.room_name or '—' }}</td>
+              <td><span class="days-pill">{{ exam.days_until }} gün</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-muted">Yaxınlaşan imtahan yoxdur.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="dash-side" aria-label="Sürətli əməliyyatlar və sistem nəbzı">
+      <section class="card quick-card">
+        <div class="card-header"><div><span class="card-eyebrow">Bir kliklə</span><div class="card-title-sm">Sürətli başlanğıc</div></div></div>
+        <div class="card-body pt-0">
+          <div class="quick-grid">
+            {% if 'students.edit' in current_user.permissions %}
+            <a class="quick-link span-2" href="{{ url_for('students.student_new') }}"><svg class="icon" aria-hidden="true"><use href="#i-students"></use></svg> Yeni şagird əlavə et</a>
+            {% endif %}
+            <a class="quick-link" href="{{ url_for('students.list_students') }}"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg> Şagird axtar</a>
+            <a class="quick-link" href="{{ url_for('timetable.index') }}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Cədvəli aç</a>
+            {% if 'timetable.edit' in current_user.permissions %}
+            <a class="quick-link" href="{{ url_for('timetable.entry_new') }}"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Dərs əlavə et</a>
+            {% endif %}
+            <a class="quick-link" href="{{ url_for('classes.list_classes') }}"><svg class="icon" aria-hidden="true"><use href="#i-classes"></use></svg> Siniflərə bax</a>
+          </div>
+        </div>
+      </section>
+      <section class="card pulse-card">
+        <div class="card-header"><div><span class="card-eyebrow">Canlı vəziyyət</span><div class="card-title-sm">Sistem nəbzı</div></div></div>
+        <div class="card-body pt-0">
+          <div class="pulse-list">
+            <div class="pulse-row"><span class="pulse-dot"></span> Baza bağlantısı <strong>işlək</strong></div>
+            <div class="pulse-row"><span class="pulse-dot"></span> Cədvəl məlumatı <strong>{{ counts.timetable }} yazı</strong></div>
+            <div class="pulse-row"><span class="pulse-dot violet"></span> Təhvil versiyası <strong>v1.0.0</strong></div>
+          </div>
+        </div>
+      </section>
+    </aside>
   </div>
 </div>
 {% endblock %}

@@ -1,33 +1,51 @@
 {% extends "base.html" %}
 {% block title %}Giriş — Məktəb ERP{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5 col-lg-4">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-1">Məktəb ERP</h1>
-        <p class="text-muted mb-4">İdarəetmə panelinə giriş</p>
-
-        <form method="post">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <div class="mb-3">
-            <label for="username" class="form-label">İstifadəçi adı</label>
-            <input type="text" class="form-control" id="username" name="username"
-                   autocomplete="username" required autofocus>
-          </div>
-          <div class="mb-3">
-            <label for="password" class="form-label">Parol</label>
-            <input type="password" class="form-control" id="password" name="password"
-                   autocomplete="current-password" required>
-          </div>
-          <button type="submit" class="btn btn-primary w-100">Daxil ol</button>
-        </form>
-
-        <p class="text-muted small mt-4 mb-0">
-          Demo giriş: <code>admin</code> / <code>DemoPass123!</code>
-        </p>
-      </div>
+<div class="auth-shell">
+  <section class="auth-showcase" aria-label="Məktəb ERP haqqında">
+    <a class="auth-brand" href="{{ url_for('auth.login') }}">
+      <span class="side-brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 12 2l8 3.5v13L12 22l-8-3.5v-13zm2 1.8v9.6l5 2.2V9.4L6 7.3zm7 .1v10.1l5-2.2V7.3l-5 2.1z"/></svg></span>
+      <span><strong>Məktəb ERP</strong><small>İdarəetmə mərkəzi</small></span>
+    </a>
+    <div class="auth-message">
+      <span class="pill"><svg class="icon" aria-hidden="true" style="width:13px;height:13px"><use href="#i-sparkle"></use></svg> Sakit və dəqiq idarəetmə</span>
+      <h2>Məktəbin bütün nəbzi<br><span>bir ekranda.</span></h2>
+      <p>Şagirdlər, müəllimlər, siniflər və həftəlik dərs cədvəli. Bir platformada təmiz məlumat, sürətli qərar.</p>
+      <ul class="auth-points">
+        <li><span class="dot"></span> Şagird və müəllim qeydləri</li>
+        <li><span class="dot"></span> Dərs cədvəli: sinif və müəllim üzrə</li>
+        <li><span class="dot"></span> Rol əsaslı giriş və təhlükəsiz sessiya</li>
+      </ul>
     </div>
-  </div>
+    <div class="auth-footnote">Mac-first · Flask · PostgreSQL · Gunicorn · Nginx</div>
+  </section>
+
+  <section class="auth-panel" aria-labelledby="login-title">
+    <span class="auth-kicker">Xoş gəlmisiniz</span>
+    <h1 id="login-title">Hesabınıza daxil olun</h1>
+    <p class="auth-sub">İdarəetmə panelinə davam etmək üçün giriş edin.</p>
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="username" class="form-label">İstifadəçi adı</label>
+        <input type="text" class="form-control" id="username" name="username"
+               placeholder="Məs. admin" autocomplete="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Parol</label>
+        <input type="password" class="form-control" id="password" name="password"
+               placeholder="Parolunuzu daxil edin" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="auth-submit">
+        Daxil ol <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+      </button>
+    </form>
+
+    <div class="auth-demo">
+      <b>Demo giriş:</b> <code>admin</code> / <code>DemoPass123!</code>
+    </div>
+    <p class="auth-present"><a href="{{ url_for('static', filename='teqdimat.html') }}">Layihənin təqdimatına bax →</a></p>
+  </section>
 </div>
 {% endblock %}
