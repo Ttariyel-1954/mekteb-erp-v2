@@ -594,9 +594,13 @@ bash scripts/d07_config_backup.sh</code></pre></div>
 <code>mekteb.service</code> 5001 portunda köhnə başqa tətbiqdir; yeni
     tətbiqlə qarışıqlıq yaradır. D07 xətti yalnız <code>mekteb-erp.service</code>-dir.
     Köhnəni silmək yerinə əvvəl <code>systemctl disable --now mekteb.service</code>
-    edirik (boot-da başlamasın, indi də dayansın). Nginx-də isə
-    <code>sites-enabled/mekteb</code> simvolik linkini arxivə aparıb
-    <code>nginx -t</code> ilə yoxlayırıq. <b>Faylları silmirik.</b>
+    edirik (boot-da başlamasın, indi də dayansın). Nginx-də isə <code>sites-enabled/mekteb</code> simvolik linkini
+    <code>sites-enabled</code> qovluğundan çıxarırıq. <b>Faylın adını
+    <code>.off</code> etmək kifayət deyil</b>: Ubuntu Nginx
+    <code>sites-enabled/*</code>-in hamısını oxuyur. Ona görə linki
+    <code>sudo rm</code> ilə (configin özü <code>sites-available</code>-də qalır)
+    qovluqdan çıxarırıq; əvvəlcədən yanlışlıqla <code>mekteb.d07.off</code>
+    yaratmısınızsa, onu da silin. <b>Faylları silmirik.</b>
 </p>
 </div>
   <div class="codeblock">
@@ -607,7 +611,9 @@ bash scripts/d07_config_backup.sh</code></pre></div>
 </div>
 <pre><code>sudo systemctl disable --now mekteb.service
 sudo systemctl is-active mekteb.service || true
-sudo mv /etc/nginx/sites-enabled/mekteb /etc/nginx/sites-enabled/mekteb.d07.off
+if [ -L /etc/nginx/sites-enabled/mekteb ]; then sudo rm /etc/nginx/sites-enabled/mekteb; fi
+if [ -L /etc/nginx/sites-enabled/mekteb.d07.off ]; then sudo rm /etc/nginx/sites-enabled/mekteb.d07.off; fi
+ls -l /etc/nginx/sites-enabled
 sudo nginx -t
 sudo systemctl reload nginx
 sudo systemctl status mekteb-erp.service --no-pager --lines=5</code></pre></div>
@@ -1407,7 +1413,7 @@ curl -sS -o /dev/null -w 'HTTP → %{http_code} %{redirect_url}\n' http://mekteb
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>sudo ufw status numbered
-sudo ufw allow OpenSSH
+sudo ufw allow 22/tcp
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 sudo ufw status numbered
@@ -1451,12 +1457,12 @@ echo | openssl s_client -connect 192.168.252.7:443 -servername mekteb-erp.local 
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>BASE=https://mekteb-erp.local
-CURL="curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7"
+curl_d07() { curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 "$@"; }
 JAR=/tmp/mekteb_d07_cookies.txt; rm -f "$JAR"
-$CURL -c "$JAR" "$BASE/login" -o /tmp/mekteb_d07_login.html
+curl_d07 -c "$JAR" "$BASE/login" -o /tmp/mekteb_d07_login.html
 TOKEN=$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' /tmp/mekteb_d07_login.html | head -1)
-$CURL -b "$JAR" -c "$JAR" -D /tmp/mekteb_d07_login_headers.txt -o /tmp/mekteb_d07_login_body.html -X POST "$BASE/login" --data-urlencode "username=admin" --data-urlencode "password=DemoPass123!" --data-urlencode "csrf_token=$TOKEN"
-$CURL -b "$JAR" -c "$JAR" "$BASE/" -o /tmp/mekteb_d07_dash.html -w 'dashboard: %{http_code}\n'
+curl_d07 -b "$JAR" -c "$JAR" -D /tmp/mekteb_d07_login_headers.txt -o /tmp/mekteb_d07_login_body.html -X POST "$BASE/login" --data-urlencode "username=admin" --data-urlencode "password=DemoPass123!" --data-urlencode "csrf_token=$TOKEN"
+curl_d07 -b "$JAR" -c "$JAR" "$BASE/" -o /tmp/mekteb_d07_dash.html -w 'dashboard: %{http_code}\n'
 grep -o 'Sistem Administratoru' /tmp/mekteb_d07_dash.html | head -1
 grep -i '^set-cookie:' /tmp/mekteb_d07_login_headers.txt | head -1 | cut -c1-220</code></pre></div>
   <div class="verify">
@@ -1506,7 +1512,7 @@ sudo tail -5 /var/log/nginx/error.log</code></pre></div>
   <details class="danger failhelp">
 <summary>Nəticə belə deyilsə — nə etməli?</summary>
 <ul>
-    <li>UFW SSH-ı bağladısa: UTM konsolundan <code>sudo ufw allow OpenSSH</code>; ilk dəfə qoşmazdan əvvəl SSH qaydasının olduğuna əmin olun.</li>
+    <li>UFW SSH-ı bağladısa: UTM konsolundan <code>sudo ufw allow 22/tcp</code>; ilk dəfə qoşmazdan əvvəl SSH qaydasının olduğuna əmin olun.</li>
     <li>
 <code>curl: (60) SSL certificate problem</code>: <code>--cacert /tmp/mekteb-ca.crt</code> əlavə edin.</li>
     <li>
@@ -1837,7 +1843,7 @@ curl -sS http://127.0.0.1:8000/health</code></pre></div>
 </tr>
       <tr>
 <td>
-<code>sudo ufw allow OpenSSH</code>
+<code>sudo ufw allow 22/tcp</code>
 </td>
 <td>SSH portu (22).</td>
 </tr>
