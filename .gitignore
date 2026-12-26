@@ -27,3 +27,6 @@ backups/*
 
 # Git kursu — əsas layihə Git tarixçəsinə girmir
 Git_kursu/
+
+# R mühitinin tarixçəsi
+.Rhistory

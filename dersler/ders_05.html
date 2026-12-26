@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 05 — Git və GitHub: layihəni təhlükəsiz paylaş | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 05: real layihədə Git vəziyyəti, gizli məlumatın təcridi, ayrılmış tarixçələr, remote, arxiv, yeni repo, GitHub Actions, PR və clone ilə yoxlama.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 05 · Git və GitHub</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Qaydalar və terminlər</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — Vəziyyətin diaqnozu</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — Gizli məlumat və .Rhistory</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — .gitignore və təmizlik</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — Branch strategiyası</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — origin və fetch</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — Ayrılmış tarixçələr</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — Köhnə remote-u arxivlə</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — Təhlükəsiz yayım</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — Yoxlama, PR, Actions</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Yekun və təmizlik</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Qayda:</b> hər addımda <b>izah → kod → yoxlama</b>. Uğursuz olsa, altındakı <b>“Nəticə belə deyilsə”</b> bölməsini açın.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_04.html">
+<span class="n">04</span> Dərs 04 — Cədvəl modulu</a>
+    <a href="ders_05.html">
+<span class="n">●</span> Dərs 05 — Git və GitHub</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 05 / <b>Git və GitHub</b>
+</div>
+  <div class="badge">Dərs 05 · Git · GitHub · Təhlükəsiz paylaşım</div>
+  <h1>Git və GitHub: <em>layihəni təhlükəsiz paylaş</em>
+</h1>
+  <p class="lead">
+    Dərs 01–04-də tətbiqi Mac-da qurduq: 1000 şagird, 40 sinif, 1131 dərs yazısı,
+    HTMX cədvəli. İndi həmin 79 fayllıq real layihəni Git ilə tarixçələyib
+    GitHub-da paylaşmaq lazımdır. Amma yolumuzda iki ciddi maneə var:
+    <b>işçi qovluqda açarla bağlı təhlükəsizlik riski</b> və GitHub-dakı
+    <b>köhnə, ayrı tarixçə</b>. Bu dərs onları gizlətmədən, aydın qaydada həll edir.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>18</b> kod bloku</span>
+<span>
+<b>2</b> təhlükəsizlik riski</span>
+<span>
+<b>79</b> fayl</span>
+<span>
+<b>0</b> secret push</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Bu dərs nədir?</h2>
+  <p class="lead-sm">
+    Bu dərs Git-i sıfırdan öyrətmək dərsi deyil — onu artıq
+    <a href="../Git_kursu/index.html">Git Kursu</a>-nda etdik. Bu dərs həmin bilikləri
+    <b>real Məktəb ERP layihəsinə</b> tətbiq edir. Məqsəd: layihənin tarixçəsini
+    qaydaya salmaq, sirləri qorumadan heç nə commit etməmək, GitHub-dakı köhnə
+    repo ilə ayrılmış tarixçələri təhlükəsiz idarə etmək və yeni nəsil repo-nu
+    yoxlanıla bilən şəkildə yayımlamaq.
+  </p>
+  <div class="callout warn">
+<span class="label">Dərsin başlanğıcındakı real vəziyyət</span>
+    <ul>
+      <li>Yerli repo: <code>~/mekteb-erp</code>, budaq <code>main</code>, <b>12 commit</b>, 79 izlənən fayl.</li>
+      <li>
+<code>git remote -v</code> boşdur — yerli repo hələ heç bir uzaq repoya bağlanmamışdır.</li>
+      <li>GitHub-da <code>Ttariyel-1954/mekteb-erp</code> adlı public repo var: 5 köhnə commit (19–23 dekabr), 55 fayl, son commit <code>258c07f</code>.</li>
+      <li>Bu iki tarixçənin <b>ümumi əcdadı yoxdur</b>. Adi <code>git pull</code> deyil, qərar lazımdır.</li>
+      <li>İşçi qovluq təmiz deyil: <code>M Kodlar</code> və izlənməyən <code>.Rhistory</code>. <code>Kodlar</code> faylına açar yazılıb — dəyəri bu dərsdə göstərilmir.</li>
+    </ul>
+  </div>
+  <div class="callout decision">
+<span class="label">Dərsin prinsipi: heç nəyi itirmədən qərar ver</span>
+    <p>Dərhal <code>git push --force</code> etmirik. Əvvəlcə vəziyyəti oxuyuruq,
+    sirləri təcrid edirik, köhnə tarixçəni arxivləyirik. Sonra iki yoldan birini
+    seçirik: <b>yeni repo</b> (tövsiyə olunur) və ya <b>mövcud repo-nu arxivdən
+    sonra əvəzləmək</b> (yalnız tam əmin olduqda). Dərsin sonunda hər əmr
+    “nə edir, nəyi dəyişir, necə geri qaytarılır?” cavabı ilə verilir.</p>
+</div>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+<span class="pill">Təhlükəsizlik</span>
+<h3>Gizli açar</h3>
+<p>
+<code>Kodlar</code> faylında <code>SECRET_KEY</code> var. Onu commit etmədən <code>.env</code>-ə köçürüb dəqiq faylları add etməyi öyrənirik.</p>
+</div>
+    <div class="card amber">
+<span class="pill">Tarixçə</span>
+<h3>İki ayrı main</h3>
+<p>Yerli 12 commit, GitHub-da 5 köhnə commit. <code>merge-base</code> yoxdur. “Ayrılmış tarixçə”ni başa düşürük.</p>
+</div>
+    <div class="card">
+<span class="pill">Yayım</span>
+<h3>Repo, Actions, PR</h3>
+<p>Yeni <code>mekteb-erp-v2</code> repo-su, GitHub Actions sintaksis iş axını, branch protection və clone ilə yoxlama.</p>
+</div>
+  </div>
+
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>Vəziyyətin diaqnozu</td>
+<td>status, log, remote və GitHub fərqi oxunur</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>Gizli məlumat və .Rhistory</td>
+<td>açar təcrid olunur, təsadüfi fayl izlənmir</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>.gitignore və təmizlik</td>
+<td>.Rhistory ignore; explicit <code>git add</code> qaydası</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>Branch strategiyası</td>
+<td>feature/d05-paylasim; təhlükəsiz geri dönüş</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>origin və fetch</td>
+<td>
+<code>git remote add origin</code>, <code>git fetch origin</code>
+</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>Ayrılmış tarixçələr</td>
+<td>
+<code>merge-base</code>, iki tərəfli log, qərar matrisi</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>Köhnə remote-u arxivlə</td>
+<td>arxiv branch/tag, geri qaytarma yolu</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>Təhlükəsiz yayım</td>
+<td>yeni repo <code>mekteb-erp-v2</code> və ya nəzarətli alternativ</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>Yoxlama, PR, Actions</td>
+<td>clone HTTPS/SSH, sintaksis workflow, qorunan main</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Yekun və təmizlik</td>
+<td>validator, commit, tag, növbəti dərs</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Qaydalar və yeni terminlər</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Bir cümlə ilə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>remote</b>
+</td>
+<td>Yerli repoya bağlı uzaq repo: adı <code>origin</code>.</td>
+</tr>
+      <tr>
+<td>
+<b>upstream</b>
+</td>
+<td>Yerli budağın izlədiyi uzaq budaq; <code>git branch -vv</code> göstərir.</td>
+</tr>
+      <tr>
+<td>
+<b>fetch</b>
+</td>
+<td>Uzaq commit-ləri və göstəriciləri gətirir; işçi qovluğa toxunmur.</td>
+</tr>
+      <tr>
+<td>
+<b>divergent / unrelated histories</b>
+</td>
+<td>İki tarixçənin ortaq commit-i / ümumi əcdadı yoxdur. Adi merge/pull uyğun deyil.</td>
+</tr>
+      <tr>
+<td>
+<b>merge-base</b>
+</td>
+<td>İki commit-in ən yaxın ortaq əcdadı; yoxdursa tarixçələr ayrıdır.</td>
+</tr>
+      <tr>
+<td>
+<b>force-with-lease</b>
+</td>
+<td>Uzaq budağı əvəz edən push; yalnız gözlənilən remote vəziyyət içinə icazə verir.</td>
+</tr>
+      <tr>
+<td>
+<b>arxiv budağı/tag</b>
+</td>
+<td>Köhnə tarixçəni silmədən saxlayan nişan: <code>arxiv-2026-12-23</code>.</td>
+</tr>
+      <tr>
+<td>
+<b>secret scanning</b>
+</td>
+<td>Commit-lərdə açar/parol axtaran yoxlama; sızmanı erkən tutmaq üçün.</td>
+</tr>
+      <tr>
+<td>
+<b>GitHub Actions</b>
+</td>
+<td>Repo-da push/PR zamanı avtomatik işləyən yoxlama iş axını.</td>
+</tr>
+      <tr>
+<td>
+<b>branch protection</b>
+</td>
+<td>Main-ə birbaşa push-u qadağan edib PR tələb edən qayda.</td>
+</tr>
+      <tr>
+<td>
+<b>tag / release</b>
+</td>
+<td>Versiya nişanı; GitHub Release həmin tag-dan avtomatik yaranır.</td>
+</tr>
+      <tr>
+<td>
+<b>worktree</b>
+</td>
+<td>Bir repository-nin ayrı iş qovluğu; eyni repo-nun ikinci budağını açmaq üçün.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Üç dəyişməz qayda</span>
+    <ol>
+      <li>
+<b>Secret-i commit etmə.</b> <code>git add .</code> əvəzinə dəqiq fayl adları yaz: <code>git add dersler/ders_05.html</code>.</li>
+      <li>
+<b>Force push təhlükəlidir.</b> Onu yalnız əvvəlcə arxiv/tag yaratdıqdan sonra və <code>--force-with-lease</code> ilə işlədirik.</li>
+      <li>
+<b>Köhnə remote-u silmədən əvvəl saxla.</b> <code>arxiv-2026-12-23</code> kimi branch/tag onu qaytarır.</li>
+    </ol>
+  </div>
+  <div class="callout note">
+<span class="label">Bu dərsin hazırlandığı andakı fayllar</span>
+    <p>
+<code>Kodlar</code> izlənən fayldır, amma içindəki dəyər hələ commit olunmayıb.
+    .Rhistory isə izlənməyən, R mühitinin yaratdığı kiçik tarixçə faylıdır. Bu ikisi
+    bu dərsin iki ayrı təhlükəsizlik dərsidir: biri gizli, biri sadəcə zibildir.
+    Dərsin heç bir hissəsində secret-in dəyərini çap etmirik və HTML-ə yazmırıq.</p>
+</div>
+  <div class="callout decision">
+<span class="label">Hansı yolla gedəcəyik?</span>
+    <ul>
+      <li>
+<b>Tövsiyə olunan:</b> yeni <code>mekteb-erp-v2</code> repo-su yarat, cari tarixçəni oraya push et; köhnə <code>mekteb-erp</code> toxunulmadan qalsın.</li>
+      <li>
+<b>İkinci yol:</b> köhnə <code>mekteb-erp</code> main-ini arxivlə, sonra <code>--force-with-lease</code> ilə əvəzlə — yalnız repository-nin yeganə sahibi sizsinizsə və köhnə tarixçəyə ehtiyac yoxdursa.</li>
+      <li>
+<b>Etməyəcəyimiz:</b> iki ayrı tarixçəni məcburi merge etmək, 79 faylın qarışmasına səbəb olar.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Vəziyyətin diaqnozu: nə var, nə yox?</h2>
+  <p class="lead-sm">Git əməliyyatına başlamazdan əvvəl statusu oxuyuruq.
+  Bu mərhələdə heç nə dəyişmirik: yalnız <code>git status</code>,
+  <code>git log</code>, <code>git remote -v</code> və GitHub-dakı repo haqqında
+  məlumatı toplayırıq.</p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · karyerəni diaqnoz et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git log --oneline --decorate -5
+git remote -v
+git rev-list --count HEAD
+git ls-files | wc -l
+gh repo view Ttariyel-1954/mekteb-erp --json name,visibility,defaultBranchRef --jq .</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git status</code> iki sətir göstərməlidir:
+  <code> M Kodlar</code> və <code>?? .Rhistory</code>. <code>git remote -v</code>
+  boşdur. Commit sayı 12-dir, izlənən fayl sayı 79-dur. GitHub repo-su PUBLIC-dir
+  və <code>main</code> var. Bu dərsdə commit-lərin sayı artacaq.</div>
+  <div class="callout decision">
+<span class="label">Gördüklərimizin mənası</span>
+    <p>
+<code>M Kodlar</code> — fayl izlənir və içi dəyişib. <code>?? .Rhistory</code> —
+    fayl heç vaxt add olunmayıb. <code>git remote -v</code> boşdur — local repo
+    artıq GitHub ilə əlaqəli deyil. GitHub-da repo olması “remote avtomatik qoşulur”
+    demək deyil — <code>git remote add</code> lazımdır.
+    <code>rev-list --count HEAD</code> = 12; <code>ls-files</code> = 79.
+    Bu iki rəqəm gələcək səhifəni yoxlamaq üçün etalon olacaq.</p>
+</div>
+  <div class="callout warn">
+<span class="label">Diaqnozun ən vacib nəticəsi</span>
+    <p>İşçi qovluq təmiz deyil. Bu o deməkdir ki, kor-koranə
+    <code>git add .</code> yazsaq, <code>Kodlar</code> faylındakı dəyər də
+    tarixçəyə düşəcək. Ona görə əvvəl təhlükəsizlik mərhələsinə keçirik.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>M Kodlar sətri nə deməkdir?</li>
+    <li>?? .Rhistory nə deməkdir?</li>
+    <li>git remote -v boşdursa, GitHub-da repo olması kifayətdir?</li>
+    <li>12 və 79 rəqəmləri nəyi göstərir?</li>
+    <li>Nə üçün diaqnoz mərhələsində heç nəyi dəyişmirik?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Fayl Git tərəfindən izlənir, işçi qovluqdakı content-i dəyişib.</li>
+    <li>Fayl hələ izlənmir (untracked).</li>
+    <li>Xeyr; git remote add origin URL ilə əlaqə yaratmalıyıq.</li>
+    <li>12 commit və 79 izlənən fayl: başlanğıc göstəricilərimiz.</li>
+    <li>Çünki qərar verməzdən əvvəl yalnız oxuyaraq vəziyyəti anlamaq lazımdır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>fatal: not a git repository</code>: <code>cd ~/mekteb-erp</code>.</li>
+    <li>Fayl sayı fərqlidirsə: teamlə işləmisinizsə normaldır; bu dərsdə nəticələri öz sayınıza uyğunlaşdırın.</li>
+    <li>
+<code>gh repo view</code> 404 verirsə: repo adını yoxlayın, <code>gh auth status</code>.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — Gizli məlumatı təcrid et: <code>Kodlar</code> və <code>.env</code>
+</h2>
+  <p class="lead-sm">
+    <code>Kodlar</code> faylında <code>SECRET_KEY</code> yazılıb. Bu dəyər
+    Flask sessiyalarını imzalayan açar ola bilər; GitHub-a düşsə, başqası
+    sizin adınızdan sessiya yarada bilər. Açarı bu dərsin HTML-inə
+    <b>yazmırıq və çap etmirik</b>. Onu <code>.env</code>-dəki
+    <code>SECRET_KEY</code> ilə müqayisə edib həmin dəyərin artıq başqa
+    təhlükəsiz yerdə saxlandığına əmin oluruq, sonra <code>Kodlar</code>-ı
+    əvvəlki izlənən (boş) vəziyyətinə qaytarırıq.
+  </p>
+  <div class="callout warn">
+<span class="label">Bu fayl nə üçün təhlükəlidir?</span>
+    <p>Git tarixçəyə hər commit-in tam məzmununu yazır. Sır bir dəfə commit
+    olunub push edilsə, kimsə onu <code>git log</code> ilə əbədi tapa bilər.
+    Sonrakı commit-də “silmək” onu köhnə commit-dən silmir. Ona görə
+    təmizlik commit-dən <b>əvvəl</b> olmalıdır.</p>
+</div>
+  <div class="callout decision">
+<span class="label">Qərarımızın əsası</span>
+    <p>
+<code>.env</code> faylında <code>SECRET_KEY</code> adlı dəyişən var
+    və onun dəyəri <code>Kodlar</code> faylındakı dəyərlə eynidir.
+    <code>.env</code> isə <code>.gitignore</code>-dadır. Deməli dəyəri itirmədən
+    <code>Kodlar</code>-ı təmizləyə bilərik.</p>
+</div>
+
+<div class="step">
+  <div class="step-head">
+<span class="step-no">1.1</span>
+<h3>Açarın təhlükəsiz nüsxədə olduğunu yoxla</h3>
+</div>
+  <p class="purpose">
+<b>Kodun məqsədi:</b> Bu Python parçası iki dəyəri
+  <b>ekrana yazmadan</b> müqayisə edir: <code>Kodlar</code> faylındakı uzun
+  sətri və <code>.env</code> içindəki <code>SECRET_KEY</code> dəyərini.
+  <code>same ... True</code> görünməsə, restore etməyin — əvvəlcə dəyəri
+  <code>.env</code>-ə köçürün. <code>.env</code> Git-də izlənmir
+  (<code>git check-ignore -v .env</code>).</p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · açarı çap etmədən müqayisə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+python3 - &lt;&lt;'PY'
+from pathlib import Path
+k = [x.strip() for x in Path("Kodlar").read_text().splitlines() if len(x.strip()) &gt; 30]
+ev = None
+for line in Path(".env").read_text().splitlines():
+    if line.startswith("SECRET_KEY="):
+        ev = line.split("=", 1)[1].strip().strip('"').strip("'")
+print("Kodlar-da uzun dəyər var:", bool(k))
+print(".env SECRET_KEY ilə eynidir:", bool(k) and k[0] == ev)
+PY
+git check-ignore -v .env .Rhistory</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>Kodlar-da uzun dəyər var: True</code> və
+  <code>.env SECRET_KEY ilə eynidir: True</code>. <code>git check-ignore -v .env</code>
+  <code>.gitignore:...:.env</code> göstərir. <code>.Rhistory</code> üçün hələ heç
+  nə göstərilmir — onu növbəti addımda ignore edəcəyik.
+  Heç bir əmr açarın özünü ekrana çap etmir.</div>
+</div>
+<details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+  <li>İkinci sətir <code>False</code> olarsa: restore etməyin. Əvvəlcə dəyəri <code>.env</code>-ə köçürün, sonra təkrar yoxlayın.</li>
+  <li>
+<code>.env</code> yoxdursa: Dərs 01-i tamamlayın; <code>ls -la .env</code>.</li>
+  <li>Dəyəri səhvən ekranda göstərmisinizsə: onu dərhal dəyişin — Git tarixçəsinə hələ düşməyib.</li>
+</ul>
+</details>
+
+<div class="step">
+  <div class="step-head">
+<span class="step-no">1.2</span>
+<h3>Kodlar faylını təmizlənmiş izlənən vəziyyətə qaytar</h3>
+</div>
+  <p class="purpose">
+<b>Kodun məqsədi:</b> <code>git restore Kodlar</code>
+  faylı son commit-dəki (boş) məzmununa qaytarır. Bu, yalnız işçi qovluqdaki
+  dəyişikliyi ləğv edir; commit tarixçəsinə toxunmur. Dəyər <code>.env</code>-də
+  qalır. <code>git status --short</code>-dan <code>M Kodlar</code> sətri
+  yox olur. Əgər işçi qovluqda başqa fayl da dəyişibsə, onları silməyin —
+  yalnız bu faylı göstərdiyimiz əmrlə geri qaytarırıq.</p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Kodlar təmizliyi</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git diff --stat -- Kodlar
+git restore Kodlar
+git status --short
+cat -n Kodlar | head -5</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git diff --stat -- Kodlar</code>
+  faylın 2–3 sətir dəyişdiyini göstərir; restore-dan sonra statusda
+  <code>Kodlar</code> artıq yoxdur. <code>cat -n Kodlar</code> boş fayl
+  (və ya əvvəlki təmiz məzmun) göstərir. <code>.env</code> hələ də yerdədir.</div>
+</div>
+<details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+  <li>Açar lazımdırsa: <code>.env</code>-də <code>SECRET_KEY</code> sətri qalır — <code>grep -c '^SECRET_KEY=' .env</code> → 1.</li>
+  <li>Yanlışlıqla başqa faylı restore etmisinizsə: <code>git restore --staged</code> deyil, yalnız işçi qovluq — düzəliş üçün əvvəl statusu oxuyun.</li>
+  <li>Git “pathspec did not match” deyirsə: fayl adı böyük-kicik hərfə həssasdır: <code>ls -l Kodlar</code>.</li>
+</ul>
+</details>
+
+<div class="step">
+  <div class="step-head">
+<span class="step-no">1.3</span>
+<h3>
+<code>.Rhistory</code> faylını ignore et</h3>
+</div>
+  <p class="purpose">
+<b>Kodun məqsədi:</b> R mühitinin yaratdığı
+  <code>.Rhistory</code> faylı sizin terminal əmrlərinizin tarixçəsidir;
+  layihə ilə əlaqəsi yoxdur. <code>.gitignore</code>-a
+  <code>.Rhistory</code> sətrini əlavə edirik. Bu, artıq mövcud faylı
+  silmir — sadəcə Git onu izləməyəcək. <code>git check-ignore -v .Rhistory</code>
+  nəticəni təsdiqləyir.</p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · .Rhistory ignore</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+printf '\n# R mühitinin tarixçəsi\n.Rhistory\n' &gt;&gt; .gitignore
+git diff -- .gitignore
+git check-ignore -v .Rhistory
+git status --short</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>.gitignore</code> diff-də
+  <code>.Rhistory</code> sətri; <code>check-ignore</code>
+  <code>.gitignore:...:.Rhistory</code> göstərir. Artıq statusda
+  <code>.Rhistory</code> yoxdur. <code>scripts/__pycache__</code> kimi
+  müvəqqəti qovluqlar da ignoredur.</div>
+</div>
+<details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+  <li>
+<code>.Rhistory</code> hələ statusda görünürsə: <code>cat .gitignore | tail -4</code> — sətir əlavə olunub?</li>
+  <li>Artıq <code>git add .Rhistory</code> etmisinizsə: <code>git restore --staged .Rhistory</code>.</li>
+  <li>Faylı diskdən silmək istəmirsinizsə: ignore kifayətdir, fayl yerində qalır.</li>
+</ul>
+</details>
+
+<div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+  <li>Gizli açarı niyə dərhal commit etməmək lazımdır?</li>
+  <li>
+<code>git restore Kodlar</code> nəyi dəyişir?</li>
+  <li>Nə üçün əvvəl dəyərin <code>.env</code>-də olduğunu yoxladıq?</li>
+  <li>Ignore etmək faylı diskdən silir?</li>
+  <li>
+<code>.Rhistory</code> niyə layihəyə daxil deyil?</li>
+</ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+  <li>Git tarixçəsi hər commit-i saxlayır; sır bir dəfə girəndə çıxarmaq çətindir.</li>
+  <li>Yalnız işçi qovluqdaki <code>Kodlar</code> faylını son commit-dəki halına qaytarır.</li>
+  <li>Dəyər başqa təhlükəsiz yerdə olduğuna əmin olmaq üçün — itki riski olmasın.</li>
+  <li>Xeyr; Git-ə göstərir ki, bu faylı izləməsin, fayl diskdə qalır.</li>
+  <li>R mühitinin terminal əmrləri tarixçəsidir, layihə məzmunu deyil.</li>
+</ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — Təmizlik, .gitignore və düzgün <code>git add</code>
+</h2>
+  <p class="lead-sm">
+    Gizli dəyər təcrid edildi. İndi “təmiz tarixçə nöqtəsi” yaradırıq:
+    işçi qovluqda yalnız bilərəkdən etdiyimiz dəyişikliklər olsun.
+    Aşağıdakı cədvəl “səhv add” və “təhlükəsiz add” nümunələrini göstərir:
+    <code>git add .</code> hər şeyi əhatə etdiyi üçün gizli fayl da
+    təsadüfən səbətə düşə bilər. Biz həmişə fayl adını açıq yazırıq.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Səhv</th>
+<th>Təhlükəsiz</th>
+<th>Nə üçün?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>git add .</code>
+</td>
+<td>
+<code>git add dersler/ders_05.html</code>
+</td>
+<td>Səbətə yalnız gözlədiyimiz fayl düşür.</td>
+</tr>
+      <tr>
+<td>
+<code>git commit -am "..."</code>
+</td>
+<td>
+<code>git add fayl; git commit -m "..."</code>
+</td>
+<td>
+<code>-a</code> bütün izlənən dəyişiklikləri avtomatik qoşur.</td>
+</tr>
+      <tr>
+<td>statusu oxumadan commit</td>
+<td>
+<code>git status --short; git diff --cached --stat</code>
+</td>
+<td>Nəyin committingə girdiyini görürsən.</td>
+</tr>
+      <tr>
+<td>
+<code>git push --force</code>
+</td>
+<td>arxiv + <code>--force-with-lease</code>
+</td>
+<td>Başqasının işini itirməmək üçün.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Statusu oxumagın qaydası</span>
+    <p>
+<code> M</code> — izlənən fayl işçi qovluqda dəyişib; <code>M </code> —
+    dəyişiklik staging-dədir; <code>??</code> — untracked;
+    <code>A </code> — yeni fayl staging-də; <code>D </code> — silinmə
+    staging-də. İlk sütun staging-i, ikinci sütun işçi qovluğu göstərir.
+    <code>git status --short</code> bu iki hərflə nəyi nə vaxt commit edəcəyini
+    aydın göstərir.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təmizlik yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git diff --stat
+git diff --cached --stat
+git check-ignore -v .env .Rhistory backups/vm/mekteb_erp.dump 2&gt;&amp;1 | head -10</code></pre></div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>Nə üçün <code>git add .</code> təhlükəli ola bilər?</li>
+    <li>
+<code>git commit -am</code> nəyi avtomatik əlavə edir?</li>
+    <li>
+<code>M </code> ilə <code> M</code> fərqi nədir?</li>
+    <li>
+<code>git diff --cached --stat</code> nə göstərir?</li>
+    <li>
+<code>git check-ignore -v</code> nə üçün lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Bütün dəyişiklikləri və yeni faylları əhatə edir; gizli fayl da səbətə düşə bilər.</li>
+    <li>Bütün izlənən faylların dəyişikliklərini staging-ə qoşur.</li>
+    <li>Birincidə dəyişiklik staging-dədir; ikincidə işçi qovluqdadır, hələ add olunmayıb.</li>
+    <li>Commit-ə girəcək faylları və dəyişiklik həcmini qısaca göstərir.</li>
+    <li>Faylı hansı ignore qaydası ilə gizlədiyini təsdiqləmək üçün.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — Branch strategiyası: main-i qoruyan iş axını</h2>
+  <p class="lead-sm">
+    Bu dərsin bütün yeni işlərini birbaşa <code>main</code>-də etmək əvəzinə,
+    <code>feature/d05-paylasim</code> budağında etmək daha yaxşıdır. Budaq
+    yaratmaq main-i dərhal dəyişmir: ora yalnız hazır olduqda merge edirik.
+    Git Kursu Dərs 01-də <code>git switch -c</code> və <code>git merge</code>-u
+    öyrəndiniz — burada onu real layihədə tətbiq edirik.
+  </p>
+  <div class="callout tip">
+<span class="label">Yeni anlayış: iş budağı</span>
+    <p>Ad konvensiyası: <code>feature/</code>, <code>fix/</code>,
+    <code>docs/</code>, <code>chore/</code> ön şəkilçiləri məqsədi bildirir:
+    <code>feature/d05-paylasim</code>, <code>fix/giris-xetasi</code>.
+    Budaq adında boşluq olmaz. Bir budaq = bir məqsəd. Belə olanda
+    Pull Request-in diff-i kiçik və oxunaqlı olur.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · iş budağı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git branch --show-current
+git switch -c feature/d05-paylasim
+git branch --show-current
+git status --short
+git log --oneline --decorate -3</code></pre></div>
+  <div class="callout note">
+<span class="label">Nə vaxt main-ə qayıtmalı?</span>
+    <p>Dərs 05-in sonunda commit-lər budaqdadır. Push edəndə
+    <code>git push -u origin feature/d05-paylasim</code> yazacağıq, sonra
+    GitHub-da PR açıb main-ə merge edəcəyik. Main-ə birbaşa push etmək
+    əvəzinə bu iş axını seçirik — bu, gələcəkdə qorunan main qaydası
+    ilə uyğundur. Ləğv etmək lazımdırsa: <code>git switch main</code> edib
+    budağı <code>git branch -D feature/d05-paylasim</code> ilə silmək olar.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · budağı ləğv etmək (lazım olsa)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>git switch main
+git branch -D feature/d05-paylasim    # yalnız həqiqətən lazım deyilsə!</code></pre></div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>İş budağı nə üçün yaradılır?</li>
+    <li>
+<code>feature/</code> ön şəkilçisi nəyi bildirir?</li>
+    <li>Budaq yaratmaq main-i dərhal dəyişir?</li>
+    <li>Bir budaqda neçə məqsəd olmalıdır?</li>
+    <li>Budağı ləğv etmək üçün nə yazılır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Main-i qorumaq və işi ayrıca, təkrar baxıla bilən qədər etmək.</li>
+    <li>Yeni funksiya və ya xüsusiyyət üçün iş budağı.</li>
+    <li>Xeyr; commit-lər yalnız həmin budaqda yazılır.</li>
+    <li>Bir budaq — bir məqsəd.</li>
+    <li>Main-ə keçib <code>git branch -D budaq-adı</code> (diqqətlə).</li>
+  </ol>
+</details>
+</div>
+</section>
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — <code>origin</code> və <code>fetch</code>: uzaq repo ilə tanışlıq</h2>
+  <p class="lead-sm">
+    GitHub-dakı reponu yerli repoya bağlamaq üçün <code>git remote add origin</code>
+    işlədirik. Sonra <code>git fetch origin</code> uzaqdakı commit-ləri
+    gətirir, amma işçi qovluğu dəyişmir. Fetch-dən sonra
+    <code>origin/main</code> adlı uzaq izləmə göstəricisi görünür.
+    Diqqət: <code>git pull</code> etmirik! Çünki əvvəlcə tarixçələrin
+    əlaqəli olub-olmadığını yoxlamalıyıq.
+  </p>
+  <div class="callout tip">
+<span class="label">remote nəyi saxlayır?</span>
+    <p>
+<code>git remote add origin URL</code> <code>.git/config</code>-də kiçik
+    bir qeyd yaradır: “origin” adı altında fetch/push URL-i. İnternetə sorğu
+    göndərmir. Yalnız <code>git fetch</code>, <code>git push</code>,
+    <code>git ls-remote</code> kimi əmrlər şəbəkəyə çıxır.
+    <code>git remote -v</code> bu adı və URL-i göstərir.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · origin əlavə et və fetch et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git remote -v
+git remote add origin https://github.com/Ttariyel-1954/mekteb-erp.git
+git remote -v
+git fetch origin
+git branch -r
+git log --oneline --decorate origin/main -5
+git rev-list --count origin/main
+git status -sb</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git remote -v</code> origin üçün
+  HTTPS URL-i göstərir. <code>git branch -r</code> <code>origin/main</code>.
+  <code>git log origin/main</code>-da 5 commit və <code>258c07f</code>.
+  <code>git rev-list --count origin/main</code> = 5. <code>git status -sb</code>
+  hələ də <code>## main</code> (upstream qurulmayıb), işçi qovluq təmizdir.
+  Vacib: fetch heç bir faylı dəyişmədi.</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>remote origin already exists</code>: artıq əlavə olunub; <code>git remote -v</code> ilə yoxlayın. URL səhvdirsə <code>git remote set-url origin ...</code>.</li>
+    <li>
+<code>repository not found</code>: istifadəçi adı/repo adını yoxlayın; private-dırsa <code>gh auth login</code>.</li>
+    <li>
+<code>Could not resolve host</code>: internet bağlantınız yoxdur.</li>
+    <li>SSH ilə işləmək istəsəniz: <code>git remote set-url origin git@github.com:Ttariyel-1954/mekteb-erp.git</code>.</li>
+  </ul>
+</details>
+  <div class="callout note">
+<span class="label">Niyə fetch, nə üçün pull deyil?</span>
+    <p>
+<code>git pull</code> = <code>fetch</code> + <code>merge</code>.
+    Merge isə iki tarixçəni birləşdirməyə çalışır. Tarixçələr əlaqəsizdirsə,
+    Git “refusing to merge unrelated histories” xətası verir və ya qarışıqlıq
+    yaradır. Ona görə əvvəl <code>fetch</code>, sonra müayinə, sonra qərar.
+    <code>fetch --prune</code> uzaqda silinmiş branch-lərin yerli
+    <code>origin/...</code> göstəricilərini də təmizləyir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>
+<code>git remote add origin</code> internetə sorğu göndərir?</li>
+    <li>
+<code>git fetch</code> işçi qovluqdakı faylları dəyişir?</li>
+    <li>
+<code>origin/main</code> nədir?</li>
+    <li>Nə üçün dərhal <code>git pull</code> etmirik?</li>
+    <li>SSH URL-inə keçmək üçün hansı əmr var?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Xeyr; yalnız <code>.git/config</code>-də URL qeyd edir.</li>
+    <li>Xeyr; yalnız uzaq commit-ləri və göstəriciləri gətirir.</li>
+    <li>Uzaq <code>origin</code> reposunun <code>main</code> budağının yerli güzgü göstəricisi.</li>
+    <li>Çünki tarixçələr əlaqəsizdir — əvvəl <code>merge-base</code> ilə yoxlamaq lazımdır.</li>
+    <li>
+<code>git remote set-url origin git@github.com:Ttariyel-1954/mekteb-erp.git</code>.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — Ayrılmış tarixçələr: niyə adi merge etmirik?</h2>
+  <p class="lead-sm">
+    <code>fetch</code>-dən sonra iki “main” var: yerli <code>HEAD</code> və
+    uzaq <code>origin/main</code>. Onların ortaq commit-i olub-olmamasını
+    <code>git merge-base</code> yoxlayır. Ortaq commit yoxdursa, bu, iki
+    <b>unrelated histories</b> deməkdir — eyni adlı faylların fərqli məzmunu
+    ola bilər. Onları məcburi birləşdirmək səhv nəticələr verə bilər.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · tarixçələri müqayisə et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git merge-base HEAD origin/main ; echo "merge-base çıxış kodu: $?"
+git rev-list --left-right --count HEAD...origin/main
+git log --oneline --graph --decorate --all -20
+git diff --stat origin/main..HEAD | tail -10
+git show --stat --oneline origin/main | head -20</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git merge-base HEAD origin/main</code>
+  heç nə çap etmir və çıxış kodu 1 olur — ortaq əcdad yoxdur.
+  <code>--left-right --count</code> <code>12 5</code> kimi iki rəqəm verir:
+  solda sizin 12 commit-iniz, sağda onların 5 köhnə commit-i. Qrafik
+  <code>--all</code> iki ayrı kök göstərir, aralarında xətt yoxdur. Bu, xəta deyil:
+  sadəcə, iki fərqli layihə tarixçəsidir.</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Rəqəmlər fərqlidirsə: layihədə daha çox commit etmisiniz, normaldır.</li>
+    <li>
+<code>merge-base</code> bir hash qaytarırsa: tarixçələr əlaqəlidir — bu dərsin “ayrılmış” ssenarisi sizə aid deyil. Səhifədəki qərar matrisinə yenə baxın.</li>
+    <li>
+<code>origin/main</code> tapılmırsa: əvvəl <code>git fetch origin</code>.</li>
+  </ul>
+</details>
+  <div class="callout warn">
+<span class="label">Nə üçün avtomatik birləşdirmirik?</span>
+    <p>
+<code>git merge --allow-unrelated-histories origin/main</code> işləyərdi,
+    amma eyni fayllar (<code>app/__init__.py</code>, <code>.gitignore</code>,
+    şablonlar) iki fərqli məzmunla gələrdi. Çoxsaylı konfliktlərin hər birini
+    əl ilə həll etmək riskli və vaxt itiricidir. <b>Doğru qərar:</b> hansı
+    tarixçənin indiki həqiqət olduğunu seçmək, köhnəni arxivlə saxlayıb
+    yenisini ayrıca yayımlamaq.</p>
+</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Qərar meyarı</th>
+<th>Yeni repo (tövsiyə)</th>
+<th>Mövcud repo-nu əvəzlə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Köhnə tarixçə başqaları tərəfindən istifadə olunur?</td>
+<td>Bəli — toxunmaq olmaz, yeni repo</td>
+<td>Xeyr — yalnız sizin</td>
+</tr>
+      <tr>
+<td>Köhnə fayllar lazımdır?</td>
+<td>Arxiv branch/tag saxla</td>
+<td>Arxiv branch/tag saxla</td>
+</tr>
+      <tr>
+<td>Reponun public/private olması</td>
+<td>Yeni repo private başlayır</td>
+<td>Mövcud public qalır</td>
+</tr>
+      <tr>
+<td>Force push ehtiyacı</td>
+<td>Yoxdur</td>
+<td>Var — yalnız <code>--force-with-lease</code>
+</td>
+</tr>
+      <tr>
+<td>Geri qaytarma</td>
+<td>Köhnə repo olduğu kimi qalır</td>
+<td>Arxiv branch/tag geri qaytarır</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>“Unrelated histories” nə deməkdir?</li>
+    <li>
+<code>merge-base</code> heç nə vermirsə?</li>
+    <li>
+<code>--left-right --count HEAD...origin/main</code> nə göstərir?</li>
+    <li>Nə üçün <code>--allow-unrelated-histories</code> ilə məcburi merge etmirik?</li>
+    <li>Yeni repo yolunun üstünlüyü nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>İki commit tarixçəsinin ümumi əcdadı yoxdur.</li>
+    <li>Tarixçələr əlaqəsizdir; ortaq əcdad yoxdur.</li>
+    <li>Solda sizin unikal commit-ləriniz, sağda uzağın unikal commit-ləri.</li>
+    <li>İki fərqli məzmunlu eyni fayllar konflikt yaradacaq; risk çoxdur.</li>
+    <li>Köhnə repo toxunulmaz qalır; force push qorxusu yoxdur.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — Köhnə remote-u arxivlə: <code>arxiv-2026-12-23</code>
+</h2>
+  <p class="lead-sm">
+    “Yeni repo” seçsək də, köhnə tarixçəni itirmək istəmirik. Onu Git-də
+    branch kimi saxlayırıq: <code>arxiv-2026-12-23</code>. Bu, 258c07f
+    commit-inə bağlı göstəricidir; bütün 5 köhnə commit həmin branch-dan
+    əlçatandır. Sonra həmin branch-ı uzaq repoya da push edirik — beləliklə
+    GitHub-da köhnə tarixçə qorunur, amma main toxunulmaz qalır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · arxiv branch</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git branch arxiv-2026-12-23 origin/main
+git branch -vv
+git log --oneline --decorate arxiv-2026-12-23 -5
+git push origin arxiv-2026-12-23
+git ls-remote origin refs/heads/arxiv-2026-12-23</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git branch -vv</code>-də
+  <code>arxiv-2026-12-23</code> göstərilir. <code>git log arxiv-2026-12-23</code>
+  köhnə 5 commit-i göstərir. <code>git ls-remote origin refs/heads/arxiv-2026-12-23</code>
+  uzaqda branch-ın olduğunu təsdiqləyir (hash 258c07f...). Main hələ toxunmayıb.</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>branch already exists</code>: artıq yaranıb; <code>git branch</code> ilə yoxlayın.</li>
+    <li>
+<code>remote origin</code> yoxdursa: Mərhələ 4-ü edin.</li>
+    <li>Branch push-u 403: <code>gh auth status</code>; token scope-da repo olmalıdır.</li>
+    <li>Arxiv adını dəyişmək istəsəniz: <code>git branch -m kohne-arxiv</code>.</li>
+  </ul>
+</details>
+  <div class="callout note">
+<span class="label">Arxiv branch-ı necə oxumaq olar?</span>
+    <p>İstənilən vaxt baxmaq üçün: <code>git switch arxiv-2026-12-23</code>
+    (main-ə qayıtmaq üçün <code>git switch main</code>). GitHub-da isə
+    repo → Branches → <code>arxiv-2026-12-23</code> seçin. Bu, köhnə Dərs 04
+    versiyasını görmək lazım olanda işə yarayır. Arxiv branch-ını main ilə
+    birləşdirmirik — onlar fərqli tarixçələrdir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>Arxiv branch nəyi saxlayır?</li>
+    <li>Arxiv branch-ı yaratmaq main-i dəyişir?</li>
+    <li>Onu GitHub-a necə göndəririk?</li>
+    <li>Arxiv branch-ı push etmək niyə təhlükəsizdir?</li>
+    <li>Köhnə tarixçəni görmək üçün hansı əmr var?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Köhnə remote main-in 5 commit-lik tarixçəsini (258c07f).</li>
+    <li>Xeyr; main göstəricisi olduğu yerdə qalır.</li>
+    <li>
+<code>git push origin arxiv-2026-12-23</code>.</li>
+    <li>Yeni adlı branch yaradır; mövcud branch-ı əvəz etmir və heç nə silmir.</li>
+    <li>
+<code>git switch arxiv-2026-12-23</code>; sonra <code>git switch main</code>.</li>
+  </ol>
+</details>
+</div>
+</section>
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — Təhlükəsiz yayım: yeni <code>mekteb-erp-v2</code> repo-su</h2>
+  <p class="lead-sm">
+    İki ayrı tarixçə arasında ən təhlükəsiz seçim yeni repo-dur:
+    <code>Ttariyel-1954/mekteb-erp-v2</code>. Köhnə repo olduğu kimi qalır,
+    bizim 12 commit-lik tarixçəmiz təmiz başlanğıc kimi oraya gedir.
+    Bundan sonra <code>origin</code> adı yeni repoya baxsın, köhnə repo isə
+    <code>kohne</code> adıyla arxiv üçün əlçatan olsun.
+  </p>
+  <div class="callout note">
+<span class="label">Bu nə dəyişir?</span>
+    <p>Yeni repo yaranır; köhnə repo-nun main-i və tarixçəsi heç dəyişmir.
+    Yerli <code>.git/config</code>-də <code>origin</code> yeni URL-ə,
+    <code>kohne</code> isə köhnə URL-ə baxır. Yerli fayllar dəyişmir.
+    Push etdikdən sonra GitHub-da yeni repo <code>main</code> budağı ilə
+    yaranır.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · yeni repo yarat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git switch main
+gh repo create mekteb-erp-v2 --public --description "Məktəb ERP — Mac-first, yeni nəsil tarixçə"
+# Köhnə origin-i kohne adı ilə saxla, origin-i yeni repo-ya yönəlt:
+git remote rename origin kohne
+git remote add origin https://github.com/Ttariyel-1954/mekteb-erp-v2.git
+git remote -v
+git push -u origin main
+git push -u origin feature/d05-paylasim</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>gh repo view Ttariyel-1954/mekteb-erp-v2 --json name,visibility,url</code>
+  yeni repo-nu göstərir. <code>git remote -v</code>: <code>origin</code> artıq v2-ye,
+  <code>kohne</code> köhnə repo-ya baxır. <code>git branch -vv</code>-də
+  <code>main...origin/main</code> və <code>feature/d05-paylasim...origin/feature/d05-paylasim</code>.
+  <code>git ls-remote --heads origin</code> icində main və feature/d05-paylasim var.</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>repo already exists</code>: <code>gh repo view Ttariyel-1954/mekteb-erp-v2</code> — əvvəlki cəhddən qalmış ola bilər.</li>
+    <li>
+<code>remote origin already exists</code>: <code>git remote -v</code> ilə yoxlayın; ad dəyişməmişdirsə <code>git remote set-url</code>.</li>
+    <li>Push rədd olunursa: <code>git fetch origin</code>; boş repo olduğundan müflis olmur. <code>gh auth status</code>.</li>
+    <li>Branch feature hələ yoxdursa: m3-ə qayıdın: <code>git switch -c feature/d05-paylasim</code>.</li>
+  </ul>
+</details>
+  <div class="callout warn">
+<span class="label">İkinci yol — mövcud repo-nu əvəzləmək (yalnız son çarə)</span>
+    <p>Yalnız repo-nun yeganə sahibisinizsə və köhnə tarixçə artıq lazım deyilsə:
+    əvvəl <code>arxiv-2026-12-23</code> branch-ı uzaqda yaradın (m6), sonra
+    <code>git push --force-with-lease origin main</code>. Bu əmr uzaq main-i
+    yerli main ilə əvəz edir. <code>--force-with-lease</code> remote-dakı son
+    commit-in sizin bildiyiniz kimi qaldığını yoxlayır; kimsə bu arada dəyişiklik
+    etsə, push uğursuz olur. Bu, adi <code>--force</code>-dan təhlükəsizdir,
+    amma yenə də tarixçəni dəyişdiyi üçün təkrar izah olunmalıdır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>Yeni repo yolu niyə təhlükəsizdir?</li>
+    <li>
+<code>git remote rename origin kohne</code> nə edir?</li>
+    <li>Yeni repo-ya ilk push-da niyə <code>-u</code> istifadə olunur?</li>
+    <li>
+<code>--force-with-lease</code> adi <code>--force</code>-dan nə ilə fərqlənir?</li>
+    <li>Köhnə repo-nun main-i dəyişir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Köhnə tarixçə toxunulmadan qalır; force push ehtiyacı yoxdur.</li>
+    <li>Köhnə remote-u “kohne” adı altında saxlayır; URL itmir.</li>
+    <li>Yerli branch uzaq branch-la izləmə əlaqəsi (upstream) qurulur.</li>
+    <li>Remote-un gözlənilən vəziyyətdə olduğunu yoxlayır; başqası dəyişibsə push-u dayandırır.</li>
+    <li>Xeyr; biz yalnız yenisini yaratdıq.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — Yoxlama: clone, GitHub Actions, PR və qorunan main</h2>
+  <p class="lead-sm">
+    Push etdik — indi dünyanın başqa kompüteri olsaq da işlədiyini sübut edəcəyik.
+    Həmin repo-nu HTTPS və SSH ilə klonlayıb commit-lərin eyni olduğunu yoxlayırıq.
+    Sonra GitHub Actions iş axını ilə hər push-da sintaksis yoxlaması işlədirik.
+    Nəhayət branch protection qaydası — main-ə birbaşa push yox, yalnız PR ilə.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · yeni repo-nu klonla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>rm -rf /tmp/mekteb_v2_https /tmp/mekteb_v2_ssh
+git clone https://github.com/Ttariyel-1954/mekteb-erp-v2.git /tmp/mekteb_v2_https
+git clone git@github.com:Ttariyel-1954/mekteb-erp-v2.git /tmp/mekteb_v2_ssh
+git -C /tmp/mekteb_v2_https log --oneline -1
+git -C /tmp/mekteb_v2_ssh log --oneline -1
+git -C /tmp/mekteb_v2_https rev-parse HEAD
+git -C /tmp/mekteb_v2_ssh rev-parse HEAD
+git -C /tmp/mekteb_v2_https status -sb</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> İki klonda da son commit eyni olmalıdır
+  (nümunə: <code>...</code>). <code>git rev-parse HEAD</code> hər ikisində
+  eyni hash. <code>git status -sb</code> təmiz main. Bu, yeni repo-nun
+  həqiqətən işlədiyini göstərir. Sonra həmin nüsxələri silin:
+  <code>rm -rf /tmp/mekteb_v2_https /tmp/mekteb_v2_ssh</code>.</div>
+  <div class="callout tip">
+<span class="label">GitHub Actions: nə üçün?</span>
+    <p>Hər push və PR zamanı avtomatik yoxlama: Python faylları sintaksisə
+    uyğundurmu? Bu iş axını GitHub serverində işləyir. Aşağıdaki faylı
+    repo-ya əlavə edib push edəcəyik. Nəticəni <code>gh run list</code> və
+    <code>gh run view</code> ilə görürük.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>.github/workflows/sintaksis.yml</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>name: Sintaksis yoxlaması
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sintaksis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Python fayllarını yoxla
+        run: python -m compileall -q app scripts</code></pre></div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · workflow-u push et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git add .github/workflows/sintaksis.yml
+git commit -m "GitHub Actions: Python sintaksis yoxlaması"
+git push
+gh run list --limit 5
+gh run view --log-failed 2&gt;/dev/null | tail -20</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>gh run list</code> yeni iş axınının
+  nəticəsini göstərir (queued → in_progress → completed). Nəticə yaşıl
+  olmalıdır. <code>gh run view</code> addımların nəticəsini göstərir.
+  Workflow yalnız <code>compileall</code> işlədir; DB tələb etmir.
+  <code>python -m compileall</code> lokalda da xətasız işləyir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · PR axını (budaqdan main-ə)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>git push origin feature/d05-paylasim
+gh pr create --base main --head feature/d05-paylasim \
+  --title "Dərs 05: Git və GitHub Qeydləri" \
+  --body "Dərs 05: gitignore təmizliyi, təhlükəsizlik qaydaları və workflow."
+gh pr view --web
+gh pr merge --merge --delete-branch
+git switch main
+git pull --ff-only
+git tag -a v0.5.0 -m "Dərs 05: Git və GitHub yayımı"
+git push origin v0.5.0
+gh release create v0.5.0 --generate-notes</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> PR GitHub-da açılır, yoxlama (sintaksis) yaşıl
+  olur, merge edilir. <code>git pull --ff-only</code> main-ə PR merge
+  commit-ini gətirir. <code>git tag -n</code> <code>v0.5.0</code> göstərir;
+  <code>gh release view v0.5.0</code> release-i təsdiqləyir.
+  Branch protection-ı GitHub → Settings → Branches → <code>main</code> →
+  “Require a pull request before merging” və “Require status checks to pass”
+  (sintaksis) seçimi ilə qururuq.</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Yeni repo-nun həqiqətən işlədiyini necə yoxlayırıq?</li>
+    <li>GitHub Actions workflow nə vaxt işləyir?</li>
+    <li>
+<code>gh run list</code> nə göstərir?</li>
+    <li>Qorunan main nə deməkdir?</li>
+    <li>Release tag yaratmaq üçün hansı əmrlər var?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Başqa qovluğa HTTPS və SSH ilə clone edib eyni commit hash-ini müqayisə etməklə.</li>
+    <li>Hər push və pull_request hadisəsində.</li>
+    <li>İş axınlarının adını, statusunu və nəticəsini.</li>
+    <li>Main-ə birbaşa push-un qadağan olması; dəyişikliklər PR və yoxlamadan keçməlidir.</li>
+    <li>
+<code>git tag -a v0.5.0 -m ...</code>, <code>git push origin v0.5.0</code>, istəsəniz <code>gh release create</code>.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun qəbul, validator və təmizlik</h2>
+  <p class="lead-sm">
+    Dərs 05-in bütün yoxlamalarını <code>scripts/yoxlama_05.py</code>-də
+    toplayırıq. O, səhifənin strukturunu, index-dəki linki, workflow-u,
+    .gitignore qaydalarını və şifrənin commit-ə düşmədiyini yoxlayır.
+    Bu yoxlama heç nəyi GitHub-a göndərmir, heç nəyi silmir —
+    yalnız oxuyur.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · yekun yoxlama</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_05.py | tail -4
+bash scripts/tam_yukleme_yoxlama_05.sh --yoxla | tail -4
+git status -sb
+git log --oneline --decorate -5</code></pre></div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_05.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 05 — Git və GitHub: təhlükəsiz yayım yoxlaması.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_05.py
+
+Bu validator yalnız oxuyur; GitHub-a heç nə göndərmir, fayl silmir.
+&quot;&quot;&quot;
+
+from pathlib import Path
+from html.parser import HTMLParser
+import os
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+def git(*args):
+    return subprocess.run([&quot;git&quot;, *args], cwd=ROOT, text=True,
+                          capture_output=True)
+
+
+def html_errors(s):
+    class Q(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.stack = []
+            self.errors = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag in (&quot;meta&quot;, &quot;link&quot;, &quot;br&quot;, &quot;img&quot;, &quot;hr&quot;, &quot;input&quot;):
+                return
+            self.stack.append(tag)
+
+        def handle_endtag(self, tag):
+            if self.stack and self.stack[-1] == tag:
+                self.stack.pop()
+            else:
+                self.errors.append(tag)
+
+    q = Q()
+    q.feed(s)
+    return q.errors + [&quot;açıq: &quot; + t for t in q.stack]
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 05 YOXLAMASI (Git və GitHub)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR VƏ SƏHİFƏ STRUKTURU&quot;)
+required = [
+    &quot;dersler/ders_05.html&quot;, &quot;scripts/yoxlama_05.py&quot;,
+    &quot;scripts/tam_yukleme_yoxlama_05.sh&quot;,
+    &quot;.github/workflows/sintaksis.yml&quot;, &quot;docs/ders05_git_qeydləri.md&quot;,
+]
+for f in required:
+    check((ROOT / f).is_file(), f&quot;fayl var: {f}&quot;)
+
+page = ROOT / &quot;dersler/ders_05.html&quot;
+html = page.read_text(encoding=&quot;utf-8&quot;)
+lines = len(html.splitlines())
+check(lines &gt;= 1600, f&quot;Dərs 05 səhifəsi 1600+ sətir (faktiki {lines})&quot;)
+errs = html_errors(html)
+check(not errs, f&quot;HTML balanslıdır (xəta: {len(errs)})&quot;)
+ids = re.findall(r&#x27;&lt;section[^&gt;]+id=&quot;([^&quot;]+)&quot;&#x27;, html)
+for sid in [&quot;giris&quot;, &quot;qaydalar&quot;] + [f&quot;m{i}&quot; for i in range(10)] + [&quot;sozluk&quot;]:
+    check(sid in ids, f&quot;bölmə var: #{sid}&quot;)
+check(&quot;elave-a&quot; in ids, &quot;Əlavə A komanda kartları var&quot;)
+check(html.count(&#x27;class=&quot;codeblock&quot;&#x27;) &gt;= 16, &quot;16+ kod bloku var&quot;)
+check(html.count(&#x27;class=&quot;tests&quot;&#x27;) == 10, &quot;10 test bloku var&quot;)
+q_counts = [len(re.findall(r&quot;&lt;li&gt;&quot;, m.group(1).split(&quot;&lt;details&gt;&quot;)[0]))
+            for m in re.finditer(r&#x27;&lt;div class=&quot;tests&quot;&gt;(.*?)&lt;/div&gt;&#x27;, html, re.S)]
+check(len(q_counts) == 10 and all(n == 5 for n in q_counts),
+      f&quot;hər mərhələdə 5 sual, cəmi 50 (faktiki {sum(q_counts)})&quot;)
+check(&quot;unrelated histories&quot; in html and &quot;merge-base&quot; in html,
+      &quot;ayrılmış tarixçə anlayışı izah olunub&quot;)
+check(&quot;force-with-lease&quot; in html and &quot;arxiv-2026-12-23&quot; in html,
+      &quot;arxiv və nəzarətli force push izah olunub&quot;)
+check(&quot;mekteb-erp-v2&quot; in html and &quot;sintaksis.yml&quot; in html,
+      &quot;yeni repo və Actions workflow sənəddədir&quot;)
+
+section(&quot;2. LİNKLƏR&quot;)
+bad = []
+for value in re.findall(r&#x27;(?:href|src)=&quot;([^&quot;]+)&quot;&#x27;, html):
+    if value.startswith((&quot;http://&quot;, &quot;https://&quot;, &quot;#&quot;, &quot;mailto:&quot;)):
+        continue
+    if not (page.parent / value).exists():
+        bad.append(value)
+check(not bad, f&quot;bütün nisbi linklər mövcuddur ({len(bad)} sınıq)&quot;)
+for v in bad:
+    print(&quot;    yoxdur:&quot;, v)
+index = (ROOT / &quot;dersler/index.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_05.html&quot;&#x27; in index and &quot;Dərs 05 · hazır&quot; in index,
+      &quot;index-də Dərs 05 kartı hazırdır&quot;)
+d4 = (ROOT / &quot;dersler/ders_04.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_05.html&quot;&#x27; in d4, &quot;Dərs 04-də Dərs 05-ə link var&quot;)
+readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;Dərs 05&quot; in readme, &quot;README Dərs 05-i qeyd edir&quot;)
+
+section(&quot;3. TƏHLÜKƏSİZLİK VƏ .gitignore&quot;)
+gi = (ROOT / &quot;.gitignore&quot;).read_text(encoding=&quot;utf-8&quot;)
+for needle in [&quot;.env&quot;, &quot;.venv/&quot;, &quot;backups/*&quot;, &quot;Git_kursu/&quot;, &quot;.Rhistory&quot;]:
+    check(needle in gi, f&quot;.gitignore-da qayda var: {needle}&quot;)
+for item in [&quot;.env&quot;, &quot;.Rhistory&quot;, &quot;backups/vm/mekteb_erp.dump&quot;]:
+    r = git(&quot;check-ignore&quot;, &quot;-q&quot;, item)
+    check(r.returncode == 0, f&quot;Git ignore edir: {item}&quot;)
+
+tracked = git(&quot;ls-files&quot;).stdout.splitlines()
+for secretname in [&quot;.env&quot;, &quot;.Rhistory&quot;]:
+    check(secretname not in tracked, f&quot;{secretname} izlənən fayllar arasında deyil&quot;)
+check(not any(&quot;__pycache__&quot; in name for name in tracked), &quot;__pycache__ izlənmir&quot;)
+check(not any(name.startswith(&quot;Git_kursu/&quot;) for name in tracked), &quot;Git_kursu izlənmir&quot;)
+
+# Secret dəyərini ekrana çap etmədən yoxlayırıq.
+secret = None
+for line in (ROOT / &quot;.env&quot;).read_text(encoding=&quot;utf-8&quot;).splitlines():
+    if line.startswith(&quot;SECRET_KEY=&quot;):
+        secret = line.split(&quot;=&quot;, 1)[1].strip().strip(&#x27;&quot;&#x27;).strip(&quot;&#x27;&quot;)
+check(bool(secret), &quot;.env-də SECRET_KEY var&quot;)
+if secret:
+    check(secret not in html, &quot;SECRET_KEY dəyəri Dərs 05 HTML-ində YOXDUR&quot;)
+    check(secret not in (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;),
+          &quot;SECRET_KEY dəyəri README-də YOXDUR&quot;)
+    grep = subprocess.run([&quot;git&quot;, &quot;grep&quot;, &quot;-l&quot;, &quot;-F&quot;, secret], cwd=ROOT,
+                          text=True, capture_output=True)
+    check(grep.returncode == 1 and not grep.stdout.strip(),
+          &quot;SECRET_KEY heç bir izlənən faylda yoxdur&quot;)
+    check(&quot;Kodlar&quot; in html and &quot;SECRET_KEY&quot; in html,
+          &quot;sənəd Kodlar/ SECRET_KEY riskini izah edir (dəyəri yox)&quot;)
+check(git(&quot;diff&quot;, &quot;--quiet&quot;, &quot;HEAD&quot;, &quot;--&quot;, &quot;Kodlar&quot;).returncode == 0,
+      &quot;Kodlar faylı HEAD ilə eynidir — təmiz, secretsiz&quot;)
+
+section(&quot;4. WORKFLOW VƏ SİNTAKSİS&quot;)
+wd = (ROOT / &quot;.github/workflows/sintaksis.yml&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;pull_request&quot;, &quot;push&quot;, &quot;compileall&quot;, &quot;actions/checkout@v4&quot;,
+              &quot;actions/setup-python@v5&quot;]:
+    check(token in wd, f&quot;workflow-da var: {token}&quot;)
+r = subprocess.run([sys.executable, &quot;-m&quot;, &quot;compileall&quot;, &quot;-q&quot;, &quot;app&quot;, &quot;scripts&quot;],
+                   cwd=ROOT, text=True, capture_output=True)
+check(r.returncode == 0, &quot;python -m compileall app scripts xətasızdır&quot;)
+
+section(&quot;5. GIT VƏZİYYƏTİ&quot;)
+branch = git(&quot;branch&quot;, &quot;--show-current&quot;).stdout.strip()
+check(branch in (&quot;main&quot;, &quot;feature/d05-paylasim&quot;), f&quot;cari budaq main (faktiki {branch})&quot;)
+cnt = int(git(&quot;rev-list&quot;, &quot;--count&quot;, &quot;HEAD&quot;).stdout.strip())
+check(cnt &gt;= 12, f&quot;commit sayı 12+ (faktiki {cnt})&quot;)
+subj = git(&quot;log&quot;, &quot;-1&quot;, &quot;--format=%s&quot;).stdout.strip()
+check(&quot;Dərs 05&quot; in subj, f&quot;son commit Dərs 05-ə aiddir: {subj}&quot;)
+status = git(&quot;status&quot;, &quot;--porcelain&quot;).stdout.strip()
+check(status == &quot;&quot;, &quot;işçi qovluq təmizdir (validator işləyərkən)&quot;)
+if status:
+    print(&quot;    &quot; + &quot;\n    &quot;.join(status.splitlines()))
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 05 — Git və GitHub təhlükəsizlik qaydaları hazırdır.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_05.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 05 — Git və GitHub: yükləmə və yoxlama.
+# İstifadə:
+#   bash scripts/tam_yukleme_yoxlama_05.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_05.sh --yoxla
+
+set -euo pipefail
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;; exit 2
+fi
+
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+if [[ ! -x .venv/bin/python ]]; then echo &quot;❌ .venv yoxdur. Əvvəlcə Dərs 01-i tamamlayın.&quot;; exit 1; fi
+
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    uv pip install --python .venv/bin/python --requirement requirements.txt
+    uv pip check --python .venv/bin/python
+fi
+
+if [[ ! -f scripts/yoxlama_05.py ]]; then echo &quot;❌ scripts/yoxlama_05.py yoxdur.&quot;; exit 1; fi
+echo &quot;=== DƏRS 05 YOXLAMASI ===&quot;
+exec .venv/bin/python scripts/yoxlama_05.py</code></pre>
+</div>
+<div class="verify">
+<b>Yoxlama:</b> Validator <b>PASS</b> nəticəsi verməlidir.
+  <code>git status -sb</code> yalnız <code>## main</code> (və ya
+  <code>...origin/main</code>) göstərməlidir. Son commit-lər Dərs 05
+  səhifəsi və workflow ilə bağlıdır. <code>.env</code> və
+  <code>backups/</code> hələ də ignoredur.</div>
+  <div class="callout decision">
+<span class="label">Dərs 05-dən sonra qəbul</span>
+    <ul>
+      <li>İşçi qovluqda secret, .Rhistory və təsadüfi fayl yoxdur.</li>
+      <li>
+<code>git remote -v</code>: origin yeni v2 repo, kohne köhnə repo.</li>
+      <li>Köhnə tarixçə <code>arxiv-2026-12-23</code> branch-ı ilə qorunur.</li>
+      <li>Yeni repo main-ə push olunub, HTTPS/SSH clone eyni commit verir.</li>
+      <li>GitHub Actions sintaksis workflow-u yaşıldır; main qorunur.</li>
+      <li>PR #1 merge olunub; <code>v0.5.0</code> release tag yaradılıb.</li>
+    </ul>
+  </div>
+  <div class="callout note">
+<span class="label">Növbəti dərs</span>
+    <p>Dərs 06 — Mac-da istehsal sınağı: <code>wsgi.py</code>, Gunicorn,
+    8000 portu, <code>curl</code> yoxlamaları. Dərs 07-də isə VM-ə deploy edəcəyik.
+    Git təmizliyi indi yeni dərslər üçün zəmin yaratdı.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>Dərs 05 validatoru nəyi yoxlayır?</li>
+    <li>Dərsin sonunda origin və kohne nəyə baxır?</li>
+    <li>Köhnə remote tarixçəsini nə qoruyur?</li>
+    <li>Yeni repo-nun icazəsi nədir?</li>
+    <li>Release tag ilə nə bağlanır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Səhifə strukturu, linklər, workflow, .gitignore və secret-in commit olunmadığını.</li>
+    <li>origin yeni v2 repo-ya, kohne köhnə repo-ya.</li>
+    <li>
+<code>arxiv-2026-12-23</code> branch/tag.</li>
+    <li>Public repo; baxmaq hamıya açıqdır, dəyişiklik isə PR ilə.</li>
+    <li>Müəyyən commit: v0.5.0 — release sənədi və tarixçə nişanı.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — 52 Git komanda kartı</h2>
+  <p class="lead-sm">Dərs 05-də istifadə olunan əmrlərin qısa lüğəti. Komandanı yazmazdan əvvəl cari qovluğu və branch-ı yoxlayın: <code>pwd</code>, <code>git branch --show-current</code>, <code>git status -sb</code>.</p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Əmr</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+    <tbody>
+<tr>
+<td>
+<code>git status --short</code>
+</td>
+<td>İşçi qovluq və staging vəziyyəti</td>
+</tr>
+<tr>
+<td>
+<code>git diff</code>
+</td>
+<td>Add edilməmiş fərq</td>
+</tr>
+<tr>
+<td>
+<code>git diff --cached --stat</code>
+</td>
+<td>Commit-ə girən faylların statistikası</td>
+</tr>
+<tr>
+<td>
+<code>git log --oneline --decorate -5</code>
+</td>
+<td>Son 5 commit, budaq/tag göstəriciləri ilə</td>
+</tr>
+<tr>
+<td>
+<code>git log --oneline --graph --decorate --all</code>
+</td>
+<td>Bütün tarixçənin qrafı</td>
+</tr>
+<tr>
+<td>
+<code>git remote -v</code>
+</td>
+<td>Remote adları və URL-ləri</td>
+</tr>
+<tr>
+<td>
+<code>git remote add origin URL</code>
+</td>
+<td>Yeni uzaq repo bağlamaq</td>
+</tr>
+<tr>
+<td>
+<code>git remote rename origin kohne</code>
+</td>
+<td>Köhnə remote adını dəyişmək</td>
+</tr>
+<tr>
+<td>
+<code>git remote set-url origin URL</code>
+</td>
+<td>Remote URL-ini dəyişmək</td>
+</tr>
+<tr>
+<td>
+<code>git fetch origin</code>
+</td>
+<td>Uzaq commit-ləri gətirmək</td>
+</tr>
+<tr>
+<td>
+<code>git fetch origin --prune</code>
+</td>
+<td>Uzaqda silinmiş budaqları da təmizləmək</td>
+</tr>
+<tr>
+<td>
+<code>git branch -r</code>
+</td>
+<td>Uzaq branch göstəriciləri</td>
+</tr>
+<tr>
+<td>
+<code>git branch -vv</code>
+</td>
+<td>Yerli budaqlar və upstream əlaqəsi</td>
+</tr>
+<tr>
+<td>
+<code>git branch arxiv-2026-12-23 origin/main</code>
+</td>
+<td>Köhnə main-dən arxiv budaq yaratmaq</td>
+</tr>
+<tr>
+<td>
+<code>git branch --show-current</code>
+</td>
+<td>Cari budaq adı</td>
+</tr>
+<tr>
+<td>
+<code>git switch -c feature/d05-paylasim</code>
+</td>
+<td>Yeni iş budağı yaratmaq</td>
+</tr>
+<tr>
+<td>
+<code>git switch main</code>
+</td>
+<td>Main budağına keçmək</td>
+</tr>
+<tr>
+<td>
+<code>git switch arxiv-2026-12-23</code>
+</td>
+<td>Arxiv budağına baxmaq</td>
+</tr>
+<tr>
+<td>
+<code>git merge-base HEAD origin/main</code>
+</td>
+<td>Ortaq əcdadı yoxlamaq</td>
+</tr>
+<tr>
+<td>
+<code>git rev-list --left-right --count HEAD...origin/main</code>
+</td>
+<td>İki tərəfin unikal commit sayı</td>
+</tr>
+<tr>
+<td>
+<code>git rev-list --count HEAD</code>
+</td>
+<td>Yerli commit sayı</td>
+</tr>
+<tr>
+<td>
+<code>git rev-list --count origin/main</code>
+</td>
+<td>Uzaq main commit sayı</td>
+</tr>
+<tr>
+<td>
+<code>git show --stat --oneline origin/main</code>
+</td>
+<td>Uzaq main-in son commit-i</td>
+</tr>
+<tr>
+<td>
+<code>git diff --stat origin/main..HEAD</code>
+</td>
+<td>Uzaq main ilə yerli fərq</td>
+</tr>
+<tr>
+<td>
+<code>git check-ignore -v .env .Rhistory</code>
+</td>
+<td>Faylı hansı naxış gizlədir</td>
+</tr>
+<tr>
+<td>
+<code>git restore Kodlar</code>
+</td>
+<td>Faylı işçi qovluqda geri qaytarmaq</td>
+</tr>
+<tr>
+<td>
+<code>git restore --staged fayl</code>
+</td>
+<td>Faylı staging-dən çıxarmaq</td>
+</tr>
+<tr>
+<td>
+<code>git add dersler/ders_05.html</code>
+</td>
+<td>Tək faylı staging-ə əlavə etmək</td>
+</tr>
+<tr>
+<td>
+<code>git add -p</code>
+</td>
+<td>Dəyişiklikləri hissə-hissə seçmək</td>
+</tr>
+<tr>
+<td>
+<code>git commit -m &quot;...&quot;</code>
+</td>
+<td>Tarixçəyə yazmaq</td>
+</tr>
+<tr>
+<td>
+<code>git push</code>
+</td>
+<td>Upstream qurulmuş budağı göndərmək</td>
+</tr>
+<tr>
+<td>
+<code>git push -u origin main</code>
+</td>
+<td>Main-i ilk dəfə göndərmək</td>
+</tr>
+<tr>
+<td>
+<code>git push -u origin feature/d05-paylasim</code>
+</td>
+<td>İş budağını göndərmək</td>
+</tr>
+<tr>
+<td>
+<code>git push origin arxiv-2026-12-23</code>
+</td>
+<td>Arxiv budağı uzağa göndərmək</td>
+</tr>
+<tr>
+<td>
+<code>git push --force-with-lease origin main</code>
+</td>
+<td>Remote-un dəyişmədiyini yoxlayıb main-i əvəz etmək</td>
+</tr>
+<tr>
+<td>
+<code>git push origin v0.5.0</code>
+</td>
+<td>Tag-i uzağa göndərmək</td>
+</tr>
+<tr>
+<td>
+<code>git tag -a v0.5.0 -m &quot;...&quot;</code>
+</td>
+<td>Annotasiyalı versiya nişanı</td>
+</tr>
+<tr>
+<td>
+<code>git tag -n</code>
+</td>
+<td>Tag-lər və mesajları</td>
+</tr>
+<tr>
+<td>
+<code>git ls-remote origin</code>
+</td>
+<td>Uzaq referanslar</td>
+</tr>
+<tr>
+<td>
+<code>git ls-remote --heads origin</code>
+</td>
+<td>Uzaq budaqlar</td>
+</tr>
+<tr>
+<td>
+<code>git ls-remote --tags origin</code>
+</td>
+<td>Uzaq tag-lər</td>
+</tr>
+<tr>
+<td>
+<code>gh repo view Ttariyel-1954/mekteb-erp-v2</code>
+</td>
+<td>GitHub repo-nu yoxlamaq</td>
+</tr>
+<tr>
+<td>
+<code>gh repo create mekteb-erp-v2 --public</code>
+</td>
+<td>Yeni GitHub repo yaratmaq</td>
+</tr>
+<tr>
+<td>
+<code>gh repo list Ttariyel-1954</code>
+</td>
+<td>Hesabdakı repo-ları siyahılamaq</td>
+</tr>
+<tr>
+<td>
+<code>gh pr create --base main --head feature/d05-paylasim</code>
+</td>
+<td>Pull Request açmaq</td>
+</tr>
+<tr>
+<td>
+<code>gh pr merge --merge --delete-branch</code>
+</td>
+<td>PR-ı birləşdirib budağı silmək</td>
+</tr>
+<tr>
+<td>
+<code>gh run list --limit 5</code>
+</td>
+<td>GitHub Actions işlərini görmək</td>
+</tr>
+<tr>
+<td>
+<code>gh release create v0.5.0 --generate-notes</code>
+</td>
+<td>Release yaratmaq</td>
+</tr>
+<tr>
+<td>
+<code>git rev-parse HEAD</code>
+</td>
+<td>Tam commit hash-i</td>
+</tr>
+<tr>
+<td>
+<code>git branch -D feature/d05-paylasim</code>
+</td>
+<td>Müvəqqəti budağı silmək (ehtiyatla)</td>
+</tr>
+<tr>
+<td>
+<code>git switch --detach origin/main</code>
+</td>
+<td>Uzaq commit-i yalnız baxmaq üçün açmaq</td>
+</tr>
+<tr>
+<td>
+<code>git status -sb</code>
+</td>
+<td>Qısa status</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Təhlükəli əmrlər</span>
+    <p>
+<code>git push --force-with-lease</code>, <code>git branch -D</code>,
+    <code>git switch --detach</code> kimi əmrləri yalnız dərsdəki şərtlər
+    ödənəndə işlədin. <code>git reset --hard</code> bu cədvəldə yoxdur —
+    o, fayl dəyişikliklərini geri qaytarmadan silə bilər.</p>
+</div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 05</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>remote</td>
+<td>Yerli repo ilə əlaqəli uzaq repository (origin, kohne).</td>
+</tr>
+      <tr>
+<td>origin</td>
+<td>Standart əsas uzaq repo adı; bizdə artıq yeni v2.</td>
+</tr>
+      <tr>
+<td>kohne</td>
+<td>Köhnə GitHub repo-suna baxan ad (bizdə belə ad verdik).</td>
+</tr>
+      <tr>
+<td>fetch</td>
+<td>Uzaq commit-ləri gətirir, birliəşdirmir.</td>
+</tr>
+      <tr>
+<td>merge-base</td>
+<td>İki commit-in ortaq əcdadı; yoxdursa tarixçələr ayrıdır.</td>
+</tr>
+      <tr>
+<td>unrelated histories</td>
+<td>Ümumi köklü commit-i olmayan iki tarixçə.</td>
+</tr>
+      <tr>
+<td>force-with-lease</td>
+<td>Remote-un gözlənilən vəziyyətini yoxlayan force push.</td>
+</tr>
+      <tr>
+<td>arxiv branch</td>
+<td>Köhnə tarixçəni saxlayan branch: arxiv-2026-12-23.</td>
+</tr>
+      <tr>
+<td>secret</td>
+<td>Parol, SECRET_KEY, token — heç vaxt commit olunmamalıdır.</td>
+</tr>
+      <tr>
+<td>.env</td>
+<td>Gizli konfiqurasiya faylı; .gitignore-da.</td>
+</tr>
+      <tr>
+<td>git add -p</td>
+<td>Dəyişiklikləri hissə-hissə seçib stage etmək.</td>
+</tr>
+      <tr>
+<td>git diff --cached</td>
+<td>Staging-dəki dəyişiklikləri göstərir.</td>
+</tr>
+      <tr>
+<td>workflow</td>
+<td>.github/workflows altında YAML iş axını.</td>
+</tr>
+      <tr>
+<td>Actions</td>
+<td>GitHub-in avtomatik yoxlama/CI xidməti.</td>
+</tr>
+      <tr>
+<td>branch protection</td>
+<td>Main-ə birbaşa push-u qadağan edən qayda.</td>
+</tr>
+      <tr>
+<td>PR review</td>
+<td>Pull Request-də başqa şəxsin baxışı/təsdiqi.</td>
+</tr>
+      <tr>
+<td>release</td>
+<td>Tag əsasında GitHub-da versiya sənədi.</td>
+</tr>
+      <tr>
+<td>tag</td>
+<td>Commit-ə yapışdırılan versiya nişanı.</td>
+</tr>
+      <tr>
+<td>clone (HTTPS/SSH)</td>
+<td>Repo-nun tam nüsxəsini götürmək.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 05 — Git və GitHub: layihəni təhlükəsiz paylaş.</b>
+     Məktəb ERP · Mac-first kurs · 26 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> ·
+     <a href="ders_04.html">Dərs 04</a> ·
+     <a href="../Git_kursu/index.html">Git Kursu</a>.</p>
+  <p class="footnote">Növbəti dərs: <b>Dərs 06 — Mac-da istehsal sınağı.</b>
+</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

@@ -10,6 +10,7 @@ sonra VM-ə deploy et.**
 - **Dərs 02:** VM-dən bazanın Mac-a köçürülməsi tamamlandı (78 PASS, 0 FAIL; 85 yoxlama, 0 uğursuz).
 - **Dərs 03:** Flask tətbiqinin əsası (I hissə) — 80 PASS, 0 FAIL.
 - **Dərs 04:** Tətbiqin tamamlanması və dərs cədvəli (HTMX) — 76 PASS, 0 FAIL.
+- **Dərs 05:** Git və GitHub: layihəni təhlükəsiz paylaş — validator `yoxlama_05.py`.
 
 ## Mühit
 
@@ -55,4 +56,4 @@ bash scripts/tam_yukleme_yoxlama_04.sh --yoxla
 - `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
 - `.venv/`, `backups/*.dump` Git-ə girmir.
 
-Növbəti dərs: **Dərs 05 — Git və GitHub**.
+Növbəti dərs: **Dərs 06 — Mac-da istehsal sınağı**.
