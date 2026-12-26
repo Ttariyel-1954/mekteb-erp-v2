@@ -12,3 +12,5 @@
 - Yeni service xətti: `mekteb-erp.service` (`wsgi:application`), Nginx 443 → 127.0.0.1:8000,
   daxili CA `/etc/mekteb-ssl/`, SAN: `mekteb-erp.local`, `localhost`, `127.0.0.1`, `192.168.252.7`.
 - Validator: `scripts/yoxlama_07.py` — nəticə: 92 PASS, 0 FAIL.
+
+- DB dump: `.pgpass`-da `mekteb_app` yoxdur; `PGPASSWORD` .env-dəki `DB_PASSWORD`-dan götürülür, sonra `unset PGPASSWORD`.

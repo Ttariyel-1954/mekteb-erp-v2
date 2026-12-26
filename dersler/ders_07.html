@@ -555,15 +555,22 @@ ls -l /etc/mekteb-ssl/</code></pre></div>
 <pre><code>cd ~/mekteb-erp
 DATE=$(date +%Y%m%d-%H%M%S)
 mkdir -p ~/backups/d07-$DATE
+export PGPASSWORD="$(sed -n 's/^DB_PASSWORD=//p' .env)"
 pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f ~/backups/d07-$DATE/mekteb_erp.dump
+unset PGPASSWORD
 ls -lh ~/backups/d07-$DATE/mekteb_erp.dump
 pg_restore --list ~/backups/d07-$DATE/mekteb_erp.dump | head -5</code></pre></div>
   <div class="verify">
 <b>Yoxlama:</b> <code>pg_dump</code> xətasız bitir,
   fayl ölçüsü təxminən yarım meqabayt olur (bizim dump ~421 KB),
   <code>pg_restore --list</code> onlarla cədvəl sətri göstərir.
-  Parol soruşursa <code>~/.pgpass</code> düzgündür; parolu yazmayın.
-  Yeni qovluğun adı <code>~/backups/d07-YYYYMMDD-HHMMSS</code>-dir.</div>
+  <b>Vacib:</b> <code>~/.pgpass</code> faylında bu zaman yalnız başqa
+  istifadəçi (<code>ttm_admin</code>) üçün qeyd var; <code>mekteb_app</code>
+  üçün yoxdur. Ona görə <code>pg_dump</code> parol soruşur. Parolu əl ilə
+  yazmaq əvəzinə <code>.env</code>-dəki <code>DB_PASSWORD</code> dəyərini
+  <code>PGPASSWORD</code> mühit dəyişəninə ötürürük — əmrin özünə yazmırıq.
+  Sonda <code>unset PGPASSWORD</code> edirik. Yeni qovluğun adı
+  <code>~/backups/d07-YYYYMMDD-HHMMSS</code>-dir.</div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
@@ -1826,7 +1833,7 @@ curl -sS http://127.0.0.1:8000/health</code></pre></div>
 </tr>
       <tr>
 <td>
-<code>pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f ...</code>
+<code>PGPASSWORD=... pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp</code>
 </td>
 <td>DB dump ehtiyatı.</td>
 </tr>
