@@ -553,24 +553,21 @@ ls -l /etc/mekteb-ssl/</code></pre></div>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
-DATE=$(date +%Y%m%d-%H%M%S)
-mkdir -p ~/backups/d07-$DATE
-export PGPASSWORD="$(sed -n 's/^DB_PASSWORD=//p' .env)"
-pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f ~/backups/d07-$DATE/mekteb_erp.dump
-unset PGPASSWORD
-ls -lh ~/backups/d07-$DATE/mekteb_erp.dump
-pg_restore --list ~/backups/d07-$DATE/mekteb_erp.dump | head -5</code></pre></div>
+bash scripts/d07_dump.sh</code></pre></div>
+  <p><b>Nə edir?</b> Skript özü <code>~/backups/d07-YYYYMMDD-HHMMSS</code>
+  qovluğunu yaradır, parolu <code>.env</code>-dəki <code>DB_PASSWORD</code>-dan
+  götürür, <code>pg_dump</code> işlədir, <code>unset PGPASSWORD</code> edir,
+  dump-ı <code>pg_restore --list</code> ilə yoxlayır və yolunu çap edir.
+  Əl ilə <code>pg_dump</code> yazmağa ehtiyac yoxdur — səhvlərin qarşısını almaq üçün məhz bu skriptdən istifadə edirik.</p>
   <div class="verify">
-<b>Yoxlama:</b> <code>pg_dump</code> xətasız bitir,
-  fayl ölçüsü təxminən yarım meqabayt olur (bizim dump ~421 KB),
-  <code>pg_restore --list</code> onlarla cədvəl sətri göstərir.
-  <b>Vacib:</b> <code>~/.pgpass</code> faylında bu zaman yalnız başqa
-  istifadəçi (<code>ttm_admin</code>) üçün qeyd var; <code>mekteb_app</code>
-  üçün yoxdur. Ona görə <code>pg_dump</code> parol soruşur. Parolu əl ilə
-  yazmaq əvəzinə <code>.env</code>-dəki <code>DB_PASSWORD</code> dəyərini
-  <code>PGPASSWORD</code> mühit dəyişəninə ötürürük — əmrin özünə yazmırıq.
-  Sonda <code>unset PGPASSWORD</code> edirik. Yeni qovluğun adı
-  <code>~/backups/d07-YYYYMMDD-HHMMSS</code>-dir.</div>
+<b>Yoxlama:</b> <code>412K</code> ölçü, <code>TOC Entries: 725</code> və
+  <code>DUMP=/home/tariyel/backups/d07-.../mekteb_erp.dump</code> sətri görünməlidir.
+  <b>Vacib:</b> <code>~/.pgpass</code> faylında bu VM-də yalnız
+  <code>ttm_admin</code> üçün qeyd var; <code>mekteb_app</code> üçün yoxdur.
+  Ona görə əl ilə <code>pg_dump</code> yazsanız parol soruşacaq. Skript isə
+  parolu <code>.env</code>-dəki <code>DB_PASSWORD</code>-dan götürüb
+  <code>PGPASSWORD</code>-a verir və <code>unset PGPASSWORD</code> edir.
+  Parolu heç vaxt ekrana yazmayın.</div>
   <div class="codeblock">
 <div class="codehead">
 <span class="label">
@@ -578,20 +575,19 @@ pg_restore --list ~/backups/d07-$DATE/mekteb_erp.dump | head -5</code></pre></di
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
-DATE=$(date +%Y%m%d-%H%M%S)
-sudo cp /etc/systemd/system/mekteb-erp.service ~/backups/d07-$DATE/
-sudo cp /etc/systemd/system/mekteb.service ~/backups/d07-$DATE/ 2>/dev/null || true
-sudo cp /etc/nginx/sites-available/mekteb-erp ~/backups/d07-$DATE/
-sudo cp /etc/nginx/sites-available/mekteb ~/backups/d07-$DATE/ 2>/dev/null || true
-sudo cp -a /etc/mekteb-ssl ~/backups/d07-$DATE/mekteb-ssl
-ls -la ~/backups/d07-$DATE/</code></pre></div>
+bash scripts/d07_config_backup.sh</code></pre></div>
+  <p><b>Nə edir?</b> Skript özü <code>mkdir -p</code> ilə yeni qovluq yaradır,
+  systemd unit fayllarını, iki Nginx saytını və <code>/etc/mekteb-ssl</code>
+  qovluğunu oraya köçürür. Sonda <code>EHTIYAT=...</code> yolunu çap edir.
+  <code>sudo</code> parol soruşarsa terminalın gizli sorğusuna yazın.
+  Skript nədən ibarətdir? Aşağıda Əlavə B-də tam kodu var.</p>
   <div class="verify">
-<b>Yoxlama:</b> ehtiyat qovluğunda ən azı
-  <code>mekteb-erp.service</code>, <code>mekteb-erp</code> (nginx),
-  <code>mekteb_erp.dump</code> və <code>mekteb-ssl/</code> görünməlidir.
-  <code>mekteb-ssl</code> içində <code>mekteb-ca.crt</code>,
-  <code>mekteb-erp.crt</code> var. <b>Bu ehtiyat qovluğunu Git-ə əlavə etməyin</b> —
-  içində private key ola bilər. <code>backups/</code> artıq ignoredur.</div>
+<b>Yoxlama:</b> ekranda <code>EHTIYAT=/home/tariyel/backups/d07-...</code>
+  sətri, qovluqda isə <code>mekteb-erp.service</code>, <code>mekteb-erp</code>
+  (Nginx), <code>mekte-ssl/</code> və s. görünməlidir. <code>mekteb-ssl</code>
+  içində <code>mekteb-ca.crt</code> və <code>mekteb-erp.crt</code> var.
+  <b>Bu qovluğu Git-ə əlavə etməyin</b> — içində private key ola bilər.
+  <code>backups/</code> ignoredur. Skript uğursuz olsa, ekrandakı ilk xəta sətrini oxuyun.</div>
   <div class="callout decision">
 <span class="label">Köhnə xidmətlərin taleyi</span>
     <p>
@@ -2144,7 +2140,8 @@ files = [&quot;dersler/ders_07.html&quot;, &quot;scripts/yoxlama_07.py&quot;,
          &quot;scripts/tam_yukleme_yoxlama_07.sh&quot;,
          &quot;deploy/mekteb-erp.service&quot;, &quot;deploy/mekteb-erp.nginx.conf&quot;,
          &quot;deploy/mekteb-erp.http.conf&quot;, &quot;deploy/sertifikat_yarat_07.sh&quot;,
-         &quot;deploy/README.md&quot;, &quot;docs/ders07_vm_deploy.md&quot;]
+         &quot;deploy/README.md&quot;, &quot;docs/ders07_vm_deploy.md&quot;,
+         &quot;scripts/d07_dump.sh&quot;, &quot;scripts/d07_config_backup.sh&quot;]
 for f in files:
     check((ROOT / f).is_file(), f&quot;fayl var: {f}&quot;)
 
@@ -2250,6 +2247,17 @@ check(&quot;journalctl -u mekteb-erp&quot; in page, &quot;journalctl təlimati v
 check(&quot;git pull --ff-only&quot; in page, &quot;yeniləmə axını (git pull --ff-only) var&quot;)
 check(&quot;rollback&quot; in page.lower(), &quot;rollback bölməsi var&quot;)
 
+dd = (ROOT / &quot;scripts/d07_dump.sh&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;export PGPASSWORD=&quot; in dd and &quot;unset PGPASSWORD&quot; in dd,
+      &quot;d07_dump.sh .env-dən parolu götürüb unset edir&quot;)
+check(&quot;mkdir -p&quot; in dd and &quot;pg_restore --list&quot; in dd,
+      &quot;d07_dump.sh qovluq yaradır və dump-ı yoxlayır&quot;)
+cb = (ROOT / &quot;scripts/d07_config_backup.sh&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;mkdir -p&quot; in cb and &quot;mekteb-ssl&quot; in cb and &quot;sudo cp&quot; in cb,
+      &quot;d07_config_backup.sh qovluq yaradıb konfiqləri köçürür&quot;)
+check(&quot;bash scripts/d07_dump.sh&quot; in page, &quot;səhifə d07_dump.sh çağırışını göstərir&quot;)
+check(&quot;bash scripts/d07_config_backup.sh&quot; in page, &quot;səhifə d07_config_backup.sh çağırışını göstərir&quot;)
+
 print(&quot;\n&quot; + &quot;=&quot; * 72)
 print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
 print(&quot;=&quot; * 72)
@@ -2280,6 +2288,42 @@ fi
 exec .venv/bin/python scripts/yoxlama_07.py</code></pre>
 </div>
 </section>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/d07_dump.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 07 — DB ehtiyatı. PGPASSWORD .env-dəki DB_PASSWORD-dan götürülür.
+set -euo pipefail
+cd &quot;$HOME/mekteb-erp&quot;
+DATE=$(date +%Y%m%d-%H%M%S)
+DEST=&quot;$HOME/backups/d07-$DATE&quot;
+mkdir -p &quot;$DEST&quot;
+export PGPASSWORD=&quot;$(sed -n &#x27;s/^DB_PASSWORD=//p&#x27; .env)&quot;
+pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f &quot;$DEST/mekteb_erp.dump&quot;
+unset PGPASSWORD
+ls -lh &quot;$DEST/mekteb_erp.dump&quot;
+pg_restore --list &quot;$DEST/mekteb_erp.dump&quot; | head -5
+echo &quot;DUMP=$DEST/mekteb_erp.dump&quot;</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/d07_config_backup.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 07 — systemd, Nginx və TLS konfiqlərini ehtiyata yığır.
+# İstifadə: bash scripts/d07_config_backup.sh [ad]
+set -euo pipefail
+cd &quot;$HOME/mekteb-erp&quot;
+DATE=&quot;${1:-$(date +%Y%m%d-%H%M%S)}&quot;
+DEST=&quot;$HOME/backups/d07-$DATE&quot;
+mkdir -p &quot;$DEST&quot;
+sudo cp /etc/systemd/system/mekteb-erp.service &quot;$DEST/&quot;
+sudo cp /etc/systemd/system/mekteb.service &quot;$DEST/&quot; 2&gt;/dev/null || true
+sudo cp /etc/nginx/sites-available/mekteb-erp &quot;$DEST/&quot;
+sudo cp /etc/nginx/sites-available/mekteb &quot;$DEST/&quot; 2&gt;/dev/null || true
+sudo cp -a /etc/mekteb-ssl &quot;$DEST/mekteb-ssl&quot;
+ls -la &quot;$DEST&quot;
+echo &quot;EHTIYAT=$DEST&quot;</code></pre>
+</div>
 
 <section class="section" id="sozluk">
   <h2>

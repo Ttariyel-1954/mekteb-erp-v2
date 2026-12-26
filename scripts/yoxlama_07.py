@@ -42,7 +42,8 @@ files = ["dersler/ders_07.html", "scripts/yoxlama_07.py",
          "scripts/tam_yukleme_yoxlama_07.sh",
          "deploy/mekteb-erp.service", "deploy/mekteb-erp.nginx.conf",
          "deploy/mekteb-erp.http.conf", "deploy/sertifikat_yarat_07.sh",
-         "deploy/README.md", "docs/ders07_vm_deploy.md"]
+         "deploy/README.md", "docs/ders07_vm_deploy.md",
+         "scripts/d07_dump.sh", "scripts/d07_config_backup.sh"]
 for f in files:
     check((ROOT / f).is_file(), f"fayl var: {f}")
 
@@ -147,6 +148,17 @@ check("sudo nginx -t" in page and "systemctl reload nginx" in page, "nginx -t + 
 check("journalctl -u mekteb-erp" in page, "journalctl təlimati var")
 check("git pull --ff-only" in page, "yeniləmə axını (git pull --ff-only) var")
 check("rollback" in page.lower(), "rollback bölməsi var")
+
+dd = (ROOT / "scripts/d07_dump.sh").read_text(encoding="utf-8")
+check("export PGPASSWORD=" in dd and "unset PGPASSWORD" in dd,
+      "d07_dump.sh .env-dən parolu götürüb unset edir")
+check("mkdir -p" in dd and "pg_restore --list" in dd,
+      "d07_dump.sh qovluq yaradır və dump-ı yoxlayır")
+cb = (ROOT / "scripts/d07_config_backup.sh").read_text(encoding="utf-8")
+check("mkdir -p" in cb and "mekteb-ssl" in cb and "sudo cp" in cb,
+      "d07_config_backup.sh qovluq yaradıb konfiqləri köçürür")
+check("bash scripts/d07_dump.sh" in page, "səhifə d07_dump.sh çağırışını göstərir")
+check("bash scripts/d07_config_backup.sh" in page, "səhifə d07_config_backup.sh çağırışını göstərir")
 
 print("\n" + "=" * 72)
 print(f"YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL")
