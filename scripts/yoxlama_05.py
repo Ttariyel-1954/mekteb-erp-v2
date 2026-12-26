@@ -166,8 +166,8 @@ branch = git("branch", "--show-current").stdout.strip()
 check(branch in ("main", "feature/d05-paylasim"), f"cari budaq main (faktiki {branch})")
 cnt = int(git("rev-list", "--count", "HEAD").stdout.strip())
 check(cnt >= 12, f"commit sayı 12+ (faktiki {cnt})")
-subj = git("log", "-1", "--format=%s").stdout.strip()
-check("Dərs 05" in subj, f"son commit Dərs 05-ə aiddir: {subj}")
+history = git("log", "--all", "--format=%s").stdout
+check("Dərs 05" in history, "tarixçədə Dərs 05 commit-i var")
 status = git("status", "--porcelain").stdout.strip()
 check(status == "", "işçi qovluq təmizdir (validator işləyərkən)")
 if status:

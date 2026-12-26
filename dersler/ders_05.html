@@ -65,6 +65,7 @@
 <span class="n">04</span> Dərs 04 — Cədvəl modulu</a>
     <a href="ders_05.html">
 <span class="n">●</span> Dərs 05 — Git və GitHub</a>
+    <a href="ders_06.html"><span class="n">06</span> Dərs 06 — Gunicorn</a>
   </nav>
 </div>
 </aside>
@@ -1440,8 +1441,8 @@ branch = git(&quot;branch&quot;, &quot;--show-current&quot;).stdout.strip()
 check(branch in (&quot;main&quot;, &quot;feature/d05-paylasim&quot;), f&quot;cari budaq main (faktiki {branch})&quot;)
 cnt = int(git(&quot;rev-list&quot;, &quot;--count&quot;, &quot;HEAD&quot;).stdout.strip())
 check(cnt &gt;= 12, f&quot;commit sayı 12+ (faktiki {cnt})&quot;)
-subj = git(&quot;log&quot;, &quot;-1&quot;, &quot;--format=%s&quot;).stdout.strip()
-check(&quot;Dərs 05&quot; in subj, f&quot;son commit Dərs 05-ə aiddir: {subj}&quot;)
+history = git(&quot;log&quot;, &quot;--all&quot;, &quot;--format=%s&quot;).stdout
+check(&quot;Dərs 05&quot; in history, &quot;tarixçədə Dərs 05 commit-i var&quot;)
 status = git(&quot;status&quot;, &quot;--porcelain&quot;).stdout.strip()
 check(status == &quot;&quot;, &quot;işçi qovluq təmizdir (validator işləyərkən)&quot;)
 if status:
@@ -1971,7 +1972,7 @@ exec .venv/bin/python scripts/yoxlama_05.py</code></pre>
 <a href="index.html">Dərslər cədvəli</a> ·
      <a href="ders_04.html">Dərs 04</a> ·
      <a href="../Git_kursu/index.html">Git Kursu</a>.</p>
-  <p class="footnote">Növbəti dərs: <b>Dərs 06 — Mac-da istehsal sınağı.</b>
+  <p class="footnote">Növbəti dərs: <a href="ders_06.html"><b>Dərs 06 — Mac-da istehsal sınağı</b></a>.
 </p>
 </footer>
 </div>

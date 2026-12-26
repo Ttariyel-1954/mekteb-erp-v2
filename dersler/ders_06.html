@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 06 — Mac-da istehsal sınağı: Gunicorn | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 06: wsgi.py, gunicorn.conf.py, 2 worker, 8000 portu, curl ilə health, login, CSRF, filtr, statik fayl və log yoxlamaları.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 06 · Gunicorn</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Qaydalar, WSGI və curl</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — Başlanğıc vəziyyəti</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — wsgi.py</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — gunicorn.conf.py</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — Gunicorn-u başlat</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — curl və status kodları</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — Login, CSRF, cookie</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — Girişli səhifələr</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — Worker-lər və yükləmə</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — yoxlama_06.py</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Yekun, log və commit</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — 44 curl kartı</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Qayda:</b> server bir terminalda işləyir, <code>curl</code> başqa terminalda işlədilir. Hər addımda <b>izah → kod → yoxlama</b>.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_05.html">
+<span class="n">05</span> Dərs 05 — Git və GitHub</a>
+    <a href="ders_06.html">
+<span class="n">●</span> Dərs 06 — Gunicorn</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 06 / <b>Gunicorn</b>
+</div>
+  <div class="badge">Dərs 06 · Mac-da istehsal sınağı</div>
+  <h1>Flask serverdən Gunicorn-a: <em>istehsala bir addım yaxın</em>
+</h1>
+  <p class="lead">
+    Tətbiq artıq tamdır: 19 route, 1000 şagird, HTMX dərs cədvəli. Amma
+    indiyə qədər onu <code>flask run</code> ilə, yəni inkişaf serveri ilə
+    işlədirdik. Bu dərsdə <code>wsgi.py</code> və Gunicorn əlavə edirik,
+    tətbiqi <b>2 işçi prosesi</b> ilə 127.0.0.1:8000-də qaldırırıq və
+    <b>curl</b> ilə hər vacib davranışı yoxlayırıq. Hələ VM deyil —
+    Mac-da istehsal formalı sınaqdır.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>2</b> worker</span>
+<span>
+<b>8000</b> port</span>
+<span>
+<b>19</b> route</span>
+<span>
+<b>1</b> health endpoint</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Bu dərs nədir: inkişaf serveri ilə istehsal serveri fərqi</h2>
+  <p class="lead-sm">
+    Flask-ın <code>flask run</code> əmri inkişaf üçün rahatdır: kodu
+    dəyişəndə avtomatik yenilənir, xətaları brauzerdə göstərir. Amma o,
+    bir prosesli, sadə serverdir. İstifadəçi yükünü qaldırmaq, dayanıqlı
+    işləmək və jurnal saxlamaq üçün <b>WSGI server</b> lazımdır. Bu dərsdə
+    Gunicorn-u seçirik: tətbiqi bir neçə işçi (worker) prosesində işlədir,
+    bir master prosesi onları idarə edir, jurnal yazır və sınmış işçini
+    yenidən başladır.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Xüsusiyyət</th>
+<th>
+<code>flask run</code>
+</th>
+<th>Gunicorn</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Məqsəd</td>
+<td>İnkişaf, rahat debug</td>
+<td>İstehsal formalı işləmə</td>
+</tr>
+      <tr>
+<td>Proses sayı</td>
+<td>Bir</td>
+<td>1 master + 2 worker (bizdə)</td>
+</tr>
+      <tr>
+<td>Avtomatik reload</td>
+<td>Var (--debug / --reload)</td>
+<td>Yox (dəyişiklik üçün restart)</td>
+</tr>
+      <tr>
+<td>Konfiqurasiya</td>
+<td>Əmr sətiri</td>
+<td>
+<code>gunicorn.conf.py</code>
+</td>
+</tr>
+      <tr>
+<td>Jurnal</td>
+<td>Terminala səpələnmiş</td>
+<td>access/error log ayrı-ayrı</td>
+</tr>
+      <tr>
+<td>Giriş nöqtəsi</td>
+<td>
+<code>app:create_app()</code> (Flask CLI)</td>
+<td>
+<code>wsgi:application</code>
+</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">“Mac-da istehsal sınağı” nə deməkdir?</span>
+    <p>Bu o deməkdir ki, biz istehsalda istifadə edəcəyimiz serveri
+    (Gunicorn) və tətbiqin giriş nöqtəsini (WSGI) Mac-da yoxlayırıq.
+    Amma bu hələ internetə açıq deyil: <code>bind</code> =
+    <code>127.0.0.1:8000</code>, yəni yalnız bu Mac-dan əlçatandır.
+    Dərs 07-də onu VM-də Nginx arxasında işə salacağıq.</p>
+</div>
+
+  <div class="cards grid-3">
+    <div class="card teal">
+<span class="pill">1 — Giriş nöqtəsi</span>
+<h3>
+<code>wsgi.py</code>
+</h3>
+<p>Gunicorn-a “tətbiqin hansı obyektdir?” sualına cavab verən iki sətir. <code>wsgi:application</code>.</p>
+</div>
+    <div class="card amber">
+<span class="pill">2 — Server konfiqurasiyası</span>
+<h3>
+<code>gunicorn.conf.py</code>
+</h3>
+<p>bind, workers, timeout, accesslog, errorlog. Bir yerdə, oxunaqlı.</p>
+</div>
+    <div class="card">
+<span class="pill">3 — Sübut</span>
+<h3>
+<code>curl</code> sınaqları</h3>
+<p>200, 302, 400, 404, 405; CSRF, cookie, filtr, cədvəl, statik fayl.</p>
+</div>
+  </div>
+
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>Başlanğıc vəziyyəti</td>
+<td>Gunicorn var, wsgi.py yoxdur, 8000 boşdur</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>wsgi.py</td>
+<td>application obyekti, 19 route, 6 blueprint</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>gunicorn.conf.py</td>
+<td>127.0.0.1:8000, 2 worker, loglar</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>Gunicorn-u başlat</td>
+<td>master + 2 worker, health 200</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>curl və status kodları</td>
+<td>200 / 302 / 404 / 405 düzgün</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>Login, CSRF, cookie</td>
+<td>cookie jar, token, yönləndirmə</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>Girişli səhifələr</td>
+<td>q=Məmməd → 50; 7D cədvəli</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>Worker-lər və yükləmə</td>
+<td>2 worker; paralel 40 sorğu</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>yoxlama_06.py</td>
+<td>avtomatik 50+ PASS</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Yekun, log və commit</td>
+<td>server dayandırılır, dərs commit olunur</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Qaydalar və yeni terminlər</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Sadə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>WSGI</b>
+</td>
+<td>Python veb tətbiqi ilə veb server arasında standart əlaqə: “mənə request gələndə bu funksiyanı çağır”.</td>
+</tr>
+      <tr>
+<td>
+<b>WSGI callable</b>
+</td>
+<td>İki arqument (environ, start_response) qəbul edən Python obyekti. Flask app belə callabledır.</td>
+</tr>
+      <tr>
+<td>
+<b>
+<code>wsgi:application</code>
+</b>
+</td>
+<td>“wsgi.py faylındakı application adlı obyekt”. Gunicorn-un oxuduğu ünvan.</td>
+</tr>
+      <tr>
+<td>
+<b>master process</b>
+</td>
+<td>Gunicorn-un əsas prosesi: worker-ləri başladır və nəzarət edir.</td>
+</tr>
+      <tr>
+<td>
+<b>worker</b>
+</td>
+<td>Sorğuları həqiqətən cavablandıran işçi prosesi. Bizdə iki dənə.</td>
+</tr>
+      <tr>
+<td>
+<b>bind</b>
+</td>
+<td>Serverin hansı IP və portu dinləyəcəyi: <code>127.0.0.1:8000</code>.</td>
+</tr>
+      <tr>
+<td>
+<b>timeout</b>
+</td>
+<td>Bir sorğunun maksimum nə qədər vaxt ala biləcəyi. Uzun işçi öldürülür.</td>
+</tr>
+      <tr>
+<td>
+<b>graceful shutdown</b>
+</td>
+<td>Server dayandırılarkən işçilərin hazırkı sorğunu başa çatdırmağa vaxt verilməsi.</td>
+</tr>
+      <tr>
+<td>
+<b>access log</b>
+</td>
+<td>Hər sorğunun bir sətri: metod, URL, status, ölçü.</td>
+</tr>
+      <tr>
+<td>
+<b>error log</b>
+</td>
+<td>Başlanğıc, xəta və worker xəbərləri.</td>
+</tr>
+      <tr>
+<td>
+<b>health endpoint</b>
+</td>
+<td>
+<code>/health</code> — “tətbiq və DB sağdırmı?” sualına JSON cavab.</td>
+</tr>
+      <tr>
+<td>
+<b>reverse proxy</b>
+</td>
+<td>Qarşıda dayanan server (Nginx, D07-də) — 443/80-i Gunicorn-a yönləndirir.</td>
+</tr>
+      <tr>
+<td>
+<b>curl</b>
+</td>
+<td>HTTP sorğuları göndərən terminal aləti.</td>
+</tr>
+      <tr>
+<td>
+<b>cookie jar</b>
+</td>
+<td>
+<code>curl -c fayl</code> ilə saxlanılan cookie-lər: sessiyanı “xatırlamaq” üçün.</td>
+</tr>
+      <tr>
+<td>
+<b>CSRF token</b>
+</td>
+<td>Formanın həqiqi server səhifəsindən gəldiyini sübut edən gizli sətir.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">İş qaydası — iki terminal</span>
+    <ol>
+      <li>
+<b>Terminal 1:</b> Gunicorn işləyir, çıxışı canlı görünür. Onu bağlamayın.</li>
+      <li>
+<b>Terminal 2:</b> <code>curl</code> sorğuları göndəririk, nəticələri oxuyuruq.</li>
+      <li>Serveri dayandırmaq: Terminal 1-də <b>Ctrl+C</b>.</li>
+      <li>Server işləyərkən kod faylını dəyişsəniz, Gunicorn özü yenilənmir — yenidən başladın.</li>
+    </ol>
+  </div>
+  <div class="callout tip">
+<span class="label">curl-ın 7 vacib açarı</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Açar</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<code>-i</code>
+</td>
+<td>Cavabın başlıqlarını da göstər (status, Content-Type...).</td>
+</tr>
+        <tr>
+<td>
+<code>-I</code>
+</td>
+<td>Yalnız başlıqlar — HEAD sorğusu.</td>
+</tr>
+        <tr>
+<td>
+<code>-sS</code>
+</td>
+<td>Səssiz, amma xəta varsa göstər.</td>
+</tr>
+        <tr>
+<td>
+<code>-o fayl</code>
+</td>
+<td>Cavab gövdəsini fayla yaz (terminala yox).</td>
+</tr>
+        <tr>
+<td>
+<code>-w '%{http_code}'</code>
+</td>
+<td>Status kodunu sərbəst formatda çap et.</td>
+</tr>
+        <tr>
+<td>
+<code>-c / -b</code>
+</td>
+<td>Cookie yaz / oxu (cookie jar).</td>
+</tr>
+        <tr>
+<td>
+<code>-X POST --data-urlencode</code>
+</td>
+<td>POST sorğusu və URL-ə uyğun göndərilən dəyər.</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="callout warn">
+<span class="label">Təhlükəsizlik qeydi</span>
+    <p>
+<code>--bind 0.0.0.0:8000</code> serveri bütün şəbəkə interfeyslərinə açır;
+    Mac-da buna ehtiyac yoxdur. Biz <code>127.0.0.1:8000</code> saxlayırıq.
+    İstehsalda Gunicorn yalnız <code>127.0.0.1</code>-i dinləyir, qarşıda isə
+    Nginx durur. Açıq portu internetə çıxarmaq ayrıca firewall/security mövzusudur.</p>
+</div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Başlanğıc vəziyyəti: hər şey hazırdırmı?</h2>
+  <p class="lead-sm">
+    Serveri başlatmazdan əvvəl yoxlayırıq: Git təmizdir, gunicorn quraşdırılıb,
+    <code>wsgi.py</code> hələ yoxdur, 8000 portu boşdur. Bu mərhələdə
+    heç nəyi dəyişmirik. “Nə var, nə yox?” sualına konkret cavab alırıq.
+  </p>
+  <div class="callout note">
+<span class="label">Əvvəlki dərsdən qalan xırda təmizlik</span>
+    <p>Dərs 05-dən sonra <code>.gitignore</code> faylına <code>.Rhistory</code>
+    sətri iki dəfə yazılmışdı. Təkrar sətir zərərsiz olsa da, səliqə üçün
+    <code>git restore .gitignore</code> ilə əvvəlki təmiz versiyaya qaytarırıq.
+    Bu, yalnız təkrarı silir. İstədiyiniz halda yenidən tək sətir əlavə edə
+    bilərsiniz — amma artıq commit olunmuş versiyada .Rhistory var.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · başlanğıc yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git status -sb
+git remote -v
+git log --oneline -1
+ls -l wsgi.py gunicorn.conf.py 2&gt;&amp;1
+.venv/bin/gunicorn --version
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+.venv/bin/python --version</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git status -sb</code> <code>## main...origin/main</code>
+  və təmizdir. Son commit <code>Dərs 05: Git və GitHub təhlükəsiz yayım</code>-dır.
+  <code>ls -l</code> <code>No such file</code> deyir — hələ yaratmalıyıq.
+  <code>gunicorn --version</code> <code>gunicorn (version 27.0.1)</code>.
+  <code>lsof</code> boş çıxış verir — 8000 portu boşdur.
+  <code>git remote -v</code> <code>origin</code> → mekteb-erp-v2, <code>kohne</code>
+  → köhnə repo göstərir.</div>
+  <div class="callout warn">
+<span class="label">Port doludursa</span>
+    <p>
+<code>lsof</code> nəticə verirsə, 8000-də artıq bir server var. Onu
+    əvvəl tapıb dayandırın: <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code>,
+    sonra <code>kill &lt;PID&gt;</code>. O, sizin köhnə <code>flask run</code>
+    serveriniz də ola bilər. İki server eyni portda işləyə bilməz.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>Nə üçün <code>flask run</code> inkişaf serveri adlanır?</li>
+    <li>Gunicorn-un iki əsas proses növü nədir?</li>
+    <li>
+<code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code> nə göstərir?</li>
+    <li>Nə üçün <code>0.0.0.0</code> əvəzinə <code>127.0.0.1</code> işlədirik?</li>
+    <li>Bu dərsdə niyə hələ VM-ə keçmirik?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Rahatlıq üçün nəzərdə tutulub: bir proses, avtomatik reload, debug məlumatı.</li>
+    <li>Master (nəzarət edir) və worker (sorğuları cavablandırır).</li>
+    <li>8000 portunu dinləyən prosesin olub-olmadığını və PID-ni.</li>
+    <li>127.0.0.1 yalnız bu Mac-dan əlçatandır; 0.0.0.0 şəbəkəyə açır.</li>
+    <li>Əvvəl Mac-da Gunicorn/wsgi davranışını sınaqdan keçiririk; VM deploy növbəti dərsdir.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — <code>wsgi.py</code>: Gunicorn-a tətbiqin qapısı</h2>
+  <p class="lead-sm">
+    Gunicorn tətbiqi tanımır; ona yalnız bir “ünvan” lazımdır:
+    <code>wsgi:application</code>. Bu ünvan iki hissədən ibarətdir:
+    fayl adı (<code>wsgi.py</code>) və həmin faylın daxilindəki obyektin adı
+    (<code>application</code>). Fayl tək sətirdir: tətbiqi yaradan
+    <code>create_app()</code> çağırışını <code>application</code> adına verir.
+  </p>
+  <div class="callout tip">
+<span class="label">Yeni anlayış: WSGI callable</span>
+    <p>
+<b>WSGI</b> — Python veb tətbiqi ilə veb server arasında razılaşmadır.
+    Server hər sorğuda sizin tətbiqinizi çağırır. Flask app (yəni
+    <code>create_app()</code>-nin qaytardığı obyekt) həmin razılaşmaya uyğundur.
+    Ona görə onu sadəcə bir dəyişənə qoyub Gunicorn-a göstərmək kifayətdir.
+    Bizim ünvan: <code>wsgi:application</code>.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>wsgi.py</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>&quot;&quot;&quot;Məktəb ERP üçün WSGI giriş nöqtəsi.
+
+Gunicorn bu faylı belə oxuyur: wsgi:application
+create_app() çağırışı hər Gunicorn işçi prosesində ayrıca baş verir.
+Bu səbəbdən konfiqurasiya, route-lar və DB hovuzu hər prosesə məxsus olur.
+&quot;&quot;&quot;
+from app import create_app
+
+application = create_app()</code></pre></div>
+  <div class="callout note">
+<span class="label">Sətir-sətir izah</span>
+    <ol>
+      <li>
+<code>from app import create_app</code> — <code>app/__init__.py</code>-dəki
+      fabriki gətirir. O, konfiqurasiyanı oxuyur, blueprint-ləri qeydiyyatdan
+      keçirir və Flask obyektini qaytarır.</li>
+      <li>
+<code>application = create_app()</code> — tətbiqi yaradır və
+      nəticəni <code>application</code> adlı dəyişənə qoyur. Gunicorn bu adı
+      axtarır. Adı dəyişmək olmaz (yaxud Gunicorn əmrinə yeni adı yazmalısan).</li>
+      <li>Üç sətirli docstring — sadəcə izahdır, icra olunmur. Faylın nə üçün
+      olduğunu gələcəkdə oxuyana deyir.</li>
+    </ol>
+  </div>
+  <div class="callout warn">
+<span class="label">Nə üçün <code>app = create_app()</code> yox?</span>
+    <p>Ad istənilən ola bilər — amma o zaman Gunicorn əmrində də həmin adı
+    yazmalısan: <code>wsgi:app</code>. Biz veb standartına uyğun
+    <code>application</code> adını seçirik. İki adı eyni anda vermək
+    adi halda lazım deyil; tək ad, tək ünvan.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · wsgi.py yarat və import et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+cat &gt; wsgi.py &lt;&lt;'PY'
+from app import create_app
+
+application = create_app()
+PY
+.venv/bin/python -c "from wsgi import application; print(application.name)"
+.venv/bin/python -c "from wsgi import application; print(len(list(application.url_map.iter_rules())))"
+.venv/bin/python -c "from wsgi import application; print(sorted(application.blueprints))"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Birinci əmr <code>app</code>, ikinci <code>19</code>,
+  üçüncüsü <code>['auth', 'classes', 'main', 'students', 'teachers', 'timetable']</code>
+  çap etməlidir. Bu, tətbiqin WSGI vasitəsilə düzgün yükləndiyini göstərir.
+  <code>wsgi.py</code> faylı işçi proseslərin hər biri tərəfindən ayrıca import
+  olunacaq — <code>create_app()</code> hər prosesdə yenidən çağırılacaq.</div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>
+<code>wsgi:application</code> ünvanı nə deməkdir?</li>
+    <li>WSGI callable nədir?</li>
+    <li>
+<code>create_app()</code> wsgi.py-də niyə çağırılır?</li>
+    <li>application adını app etsək əmr necə olardı?</li>
+    <li>Hər worker öz app nüsxəsini yaradır, yoxsa hamısı bir nüsxəni paylaşır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>wsgi.py</code> faylındakı <code>application</code> adlı WSGI obyekti.</li>
+    <li>Serverin sorğuları ötürdüyü Python çağırılan obyekti (Flask app).</li>
+    <li>Tətbiqi tam qurmaq: konfiqurasiya, blueprint-lər, DB hovuzu.</li>
+    <li>
+<code>wsgi:app</code>.</li>
+    <li>Hər worker ayrıca çağırır — öz app və DB hovuzu olur.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>ModuleNotFoundError: app</code>: <code>~/mekteb-erp</code> qovluğunda deyilsiniz.</li>
+    <li>
+<code>NameError: create_app</code>: <code>from app import create_app</code> sətrini dəqiq yazın.</li>
+    <li>19 əvəzinə başqa say: route əlavə etmisinizsə normaldır; Dərs 04-də 19 idi.</li>
+    <li>
+<code>.env</code> yoxdursa: Dərs 01-in mühit faylını bərpa edin.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — <code>gunicorn.conf.py</code>: konfiqurasiyanı bir yerdə saxla</h2>
+  <p class="lead-sm">
+    Gunicorn-a bütün parametrləri uzun əmr sətrində vermək olar:
+    <code>--workers 2 --bind 127.0.0.1:8000 --timeout 30 ...</code>.
+    Amma bunları ayrıca Python faylında saxlamaq daha yaxşıdır: oxumaq,
+    versiya nəzarətinə salmaq və təkrar istifadə etmək asan olur.
+    <code>gunicorn.conf.py</code> sadəcə Python dəyişənlərindən ibarətdir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>gunicorn.conf.py</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>&quot;&quot;&quot;Gunicorn konfiqurasiyası — Mac üzərində istehsal sınağı.
+
+İstifadə:
+    .venv/bin/gunicorn -c gunicorn.conf.py wsgi:application
+&quot;&quot;&quot;
+
+bind = &quot;127.0.0.1:8000&quot;      # yalnız bu Mac-dan əlçatan
+workers = 2                   # iki işçi proses
+worker_class = &quot;sync&quot;         # sadə, standart işçi növü
+timeout = 30                  # bir sorğuya maksimum 30 saniyə
+graceful_timeout = 30         # bağlanma üçün 30 saniyə
+accesslog = &quot;-&quot;               # giriş jurnalı terminala
+errorlog = &quot;-&quot;                # xəta jurnalı terminala
+loglevel = &quot;info&quot;</code></pre></div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Sətir</th>
+<th>Nə edir?</th>
+<th>Dəyişsə nə olar?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>bind</code>
+</td>
+<td>Serverin ünvanı: 127.0.0.1 və 8000 portu.</td>
+<td>Başqa port → URL-lər də dəyişməlidir.</td>
+</tr>
+      <tr>
+<td>
+<code>workers</code>
+</td>
+<td>Neçə işçi prosesi sorğuları cavablandıracaq.</td>
+<td>1 → daha az yaddaş; 4 → daha çox paralel iş.</td>
+</tr>
+      <tr>
+<td>
+<code>worker_class</code>
+</td>
+<td>İşçinin işləmə modeli. <code>sync</code> — bir sorğunu bir prosesə verir.</td>
+<td>Başqa növ (gevent, gthread) xüsusi səbəb tələb edir.</td>
+</tr>
+      <tr>
+<td>
+<code>timeout</code>
+</td>
+<td>Sorğu 30 saniyədən çox çəksə, işçi öldürülür.</td>
+<td>Çox kiçik → ağır sorğular kəsilir; böyük → xəta gec görünür.</td>
+</tr>
+      <tr>
+<td>
+<code>graceful_timeout</code>
+</td>
+<td>Dayandırarkən işçilərə 30 saniyə tamamlama vaxtı.</td>
+<td>0 → dərhal kəsilir.</td>
+</tr>
+      <tr>
+<td>
+<code>accesslog = "-"</code>
+</td>
+<td>Hər HTTP sorğusu terminala yazılır.</td>
+<td>Fayl adı → fayla yazılır.</td>
+</tr>
+      <tr>
+<td>
+<code>errorlog = "-"</code>
+</td>
+<td>Başlanğıc/worker xəbərləri terminala.</td>
+<td>Fayl adı → ayrıca xəta jurnalı.</td>
+</tr>
+      <tr>
+<td>
+<code>loglevel</code>
+</td>
+<td>Nə qədər təfərrüatlı xəbər.</td>
+<td>
+<code>debug</code> → daha çox mətn; <code>warning</code> → az.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout tip">
+<span class="label">Niyə 2 worker?</span>
+    <p>Dərslik və yoxlama üçün iki işçi rahatdır: birincisi sorğu öldürsə,
+    ikincisi işləyir; Gunicorn-un master+worker modelini görmək olur.
+    Həqiqi istehsalda işçi sayı CPU nüvələri, yaddaş və sorğu xarakterinə
+    görə seçilir. Biz hələ 2-də saxlayırıq. Həyr ki, hər işçi öz
+    DB hovuzunu ayrıca açır: 2 işçi × maksimum 5 bağlantı = ən çox 10.</p>
+</div>
+  <div class="callout warn">
+<span class="label">
+<code>preload_app</code> niyə yoxdur?</span>
+    <p>Gunicorn əsas prosesin tətbiqi əvvəlcədən yükləməsi üçün
+    <code>preload_app = True</code> seçimi var. O, işçi prosesləri yaranmazdan
+    əvvəl <code>create_app()</code> çağırır. Bizim DB hovuzu tətbiq yarananda
+    açılır; fork-dan sonra eyni bağlantıları iki proses paylaşa bilməz.
+    Ona görə <b>preload yoxdur</b>: hər worker öz app-ını və hovuzunu ayrıca yaradır.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · konfiqurasiyanı yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/gunicorn --check-config -c gunicorn.conf.py wsgi:application
+.venv/bin/python -c "import runpy; c=runpy.run_path('gunicorn.conf.py'); print(c['bind'], c['workers'], c['worker_class'])"
+.venv/bin/python -m py_compile gunicorn.conf.py</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>--check-config</code> xətasız bitməlidir;
+  ikinci əmr <code>127.0.0.1:8000 2 sync</code> çap edir.
+  <code>py_compile</code> da xəta vermir. <code>--check-config</code> serveri
+  başlatmır — konfiqurasiyanı yoxlayıb çıxır.</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>
+<code>bind</code> nədir?</li>
+    <li>
+<code>workers = 2</code> nə deməkdir?</li>
+    <li>
+<code>timeout</code> nə üçün lazımdır?</li>
+    <li>
+<code>accesslog = "-"</code> nə deməkdir?</li>
+    <li>Nə üçün <code>preload_app</code> istifadə etmirik?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Serverin hansı IP və portda dinləyəcəyi: 127.0.0.1:8000.</li>
+    <li>İki işçi prosesi sorğuları paralel cavablandıracaq.</li>
+    <li>Uzun sürmüş sorğunun işçini əbədi tutmaması üçün.</li>
+    <li>Giriş jurnalı terminala (stdout) yazılır.</li>
+    <li>Çünki DB hovuzu hər worker-də ayrıca yaradılmalıdır; fork-dan əvvəl açılan hovuzu paylaşmaq təhlükəlidir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>Invalid value for ...</code>: sətrin dəyərini yoxlayın, dırnaqları itirməyin.</li>
+    <li>
+<code>can't find application object 'wsgi:application'</code>: m1-dəki wsgi.py-ni yaratmamışsınız.</li>
+    <li>
+<code>Invalid port number</code>: <code>bind = "127.0.0.1:8000"</code> düzgün format.</li>
+    <li>Conf faylı tapılmırsa: <code>ls -l gunicorn.conf.py</code>, adı dəqiq yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — Gunicorn-u başlat: master, worker, port</h2>
+  <p class="lead-sm">
+    Bu mərhələdə serveri həqiqətən işədirik. Terminal 1-də Gunicorn
+    ön planda qalır. Terminal 2-də <code>lsof</code> və <code>pgrep</code>
+    ilə prosesləri, <code>curl</code> ilə <code>/health</code> cavabını
+    yoxlayırıq. İlk dəfə gördüyünüz xəbər sətirləri sizi qorxutmasın:
+    “Booting worker” normal xəbərdir, xəta deyil.
+  </p>
+  <div class="callout note">
+<span class="label">Gunicorn nəyi çap edir? (nümunə log)</span>
+    <div class="codeblock"><pre><code>[INFO] Starting gunicorn 27.0.1
+[INFO] Listening at: http://127.0.0.1:8000 (3255)
+[INFO] Using worker: sync
+[INFO] Booting worker with pid: 3257
+[INFO] Booting worker with pid: 3259
+[INFO] Control socket listening at /Users/royatalibova/.gunicorn/gunicorn.ctl</code></pre></div>
+    <p>
+<b>3255</b> master prosesidir. <b>3257</b> və <b>3259</b> onun
+    iki worker-ləridir. “Control socket” Gunicorn-un öz daxili idarə
+    kanalıdır; normaldır. PID-lər sizdə fərqli olacaq.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 1</b> · Gunicorn-u başlat (bu pəncərə məşğul qalır)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/gunicorn -c gunicorn.conf.py wsgi:application</code></pre></div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · port, proses və health yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+pgrep -fl 'gunicorn.*wsgi:application' | head -5
+curl -sS -i http://127.0.0.1:8000/health</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>lsof</code> 8000 portunda dinləyən
+  proses(lər) göstərir. <code>pgrep</code> bir master və iki worker
+  sətri verir. <code>curl</code> cavabı:
+  <code>HTTP/1.1 200 OK</code>, <code>Server: gunicorn</code> və
+  <code>{"db":true,"status":"ok"}</code>. Bu, serverin işlədiyini və
+  DB bağlantısının sağ olduğunu birlikdə təsdiqləyir.</div>
+  <div class="callout decision">
+<span class="label">
+<code>/health</code> nə üçün var?</span>
+    <p>
+<code>/health</code> login tələb etmir — monitorinq və yoxlama üçün
+    qısa cavabdır. İçində <code>db: true</code> olduğu üçün “server işləyir,
+    amma DB yoxdur” vəziyyətini də dərhal göstərir. Əgər 500/503 alsaq,
+    problem tətbiqdə və ya DB bağlantısındadır. Yalnız <code>200</code>
+    “hər şey yaxşıdır” demək deyil — cavabın məzmununu da oxuyuruq.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 1</b> · serveri dayandır</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>Ctrl+C</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <kbd>Ctrl+C</kbd> sonrası terminala
+  “Shutting down: Master” / “Reason: Worker shutdown” kimi sətirlər gəlir.
+  Terminal 2-də <code>curl</code> artıq bağlantı xətası verir:
+  <code>Failed to connect to 127.0.0.1 port 8000</code>. Bu, normaldır:
+  server bağlanıb. Növbəti mərhələdə yenidən başladacağıq.</div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>“Booting worker with pid” sətri xətanırmı?</li>
+    <li>Master ilə worker arasında fərq nədir?</li>
+    <li>
+<code>/health</code> nə qaytarır?</li>
+    <li>Serveri necə dayandırırıq?</li>
+    <li>Dayandırdıqdan sonra curl nə qaytarır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Xeyr — uğurlu işçi başlaması bildirişidir.</li>
+    <li>Master idarə edir; worker-lər sorğuları cavablandırır.</li>
+    <li>
+<code>{"status":"ok","db":true}</code> JSON-u (200 OK).</li>
+    <li>Terminal 1-də Ctrl+C (və ya <code>kill</code> master PID).</li>
+    <li>“Failed to connect” — server işləmir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>Address already in use</code>: <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code> → köhnə serveri dayandırın.</li>
+    <li>
+<code>Application object not found</code>: <code>wsgi.py</code>-dəki `application` adını yoxlayın.</li>
+    <li>
+<code>/health</code> 500 verirsə: Terminal 1-də son <code>Traceback</code> sətrini oxuyun; DB işləyirmi? <code>pg_isready</code>.</li>
+    <li>İşçilər görünmürsə: <code>pgrep -fl gunicorn</code> (pattern ada uyğun olmaya bilər).</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — <code>curl</code> və HTTP status kodları</h2>
+  <p class="lead-sm">
+    Server işləyir. İndi brauzer əvəzinə <code>curl</code> ilə yoxlayırıq.
+    Bu, təkrar yoxlamaları avtomatlaşdırmağa imkan verir:<br>
+    <code>HTTP status</code> rəqəmi cavabın nəticəsini bildirir:
+    200 uğur, 302 yönləndirmə, 400 səhv sorğu (CSRF), 404 tapılmadı,
+    405 metod icazəli deyil. “Brauzerdə açılır” hissi kifayət deyil —
+    kodu, başlığı və gözlənilən dəyəri dəqiq yoxlayırıq.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 1</b> · Gunicorn-u yenidən başlat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/gunicorn -c gunicorn.conf.py wsgi:application</code></pre></div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · status kodları (girişsiz)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>BASE=http://127.0.0.1:8000
+curl -sS -o /dev/null -w '/health %{http_code}\n' "$BASE/health"
+curl -sS -o /dev/null -w '/login %{http_code}\n' "$BASE/login"
+curl -sS -o /dev/null -w '/ %{http_code} -> %{redirect_url}\n' "$BASE/"
+curl -sS -o /dev/null -w '/yoxdur-bu-url %{http_code}\n' "$BASE/yoxdur-bu-url"
+curl -sS -o /dev/null -w '/logout %{http_code}\n' "$BASE/logout"
+curl -sS -o /dev/null -w '/static/app.css %{http_code} %{content_type}\n' "$BASE/static/app.css"
+curl -sS -o /dev/null -w '/static/vendor/htmx.min.js %{http_code} %{content_type}\n' "$BASE/static/vendor/htmx.min.js"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama — gözlənilən sətirlər:</b>
+  <code>/health 200</code>, <code>/login 200</code>,
+  <code>/ 302 -&gt; http://127.0.0.1:8000/login?next=/?</code>,
+  <code>/yoxdur-bu-url 404</code>, <code>/logout 405</code>,
+  <code>/static/app.css 200 text/css; charset=utf-8</code>,
+  <code>/static/vendor/htmx.min.js 200 text/javascript; charset=utf-8</code>.
+  İlk 302-nin <code>next=/?</code> sətri normaldır: Flask
+  <code>request.full_path</code> boş query üçün də sual işarəsi saxlayır.</div>
+  <div class="callout note">
+<span class="label">Status kodları nə deməkdir?</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Kod</th>
+<th>Məna</th>
+<th>Bu layihədə nümunə</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>200 OK</td>
+<td>Sorğu uğurla cavablandı.</td>
+<td>
+<code>/health</code>, <code>/login</code>, <code>/students/</code>
+</td>
+</tr>
+        <tr>
+<td>302 Found</td>
+<td>Başqa ünvana yönləndirmə.</td>
+<td>girişsiz <code>/</code> → login; login → dashboard</td>
+</tr>
+        <tr>
+<td>400 Bad Request</td>
+<td>Sorğu natamam/səhvdir.</td>
+<td>CSRF tokeni olmayan POST</td>
+</tr>
+        <tr>
+<td>403 Forbidden</td>
+<td>Tanınır, amma icazə yoxdur.</td>
+<td>müəllim <code>/timetable/new</code>
+</td>
+</tr>
+        <tr>
+<td>404 Not Found</td>
+<td>Belə ünvan yoxdur.</td>
+<td>
+<code>/yoxdur-bu-url</code>
+</td>
+</tr>
+        <tr>
+<td>405 Method Not Allowed</td>
+<td>Ünvan var, amma bu HTTP metodu icazəli deyil.</td>
+<td>
+<code>GET /logout</code> (yalnız POST)</td>
+</tr>
+        <tr>
+<td>500 Internal Server Error</td>
+<td>Tətbiqdə gözlənilməz xəta.</td>
+<td>Traceback-i logdan oxuyun</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="callout tip">
+<span class="label">Nə üçün <code>-o /dev/null</code>?</span>
+    <p>Bizə bu sınaqlarda yalnız status kodu lazımdır; böyük HTML gövdəsini
+    terminala yazmağa ehtiyac yoxdur. <code>-o /dev/null</code> cavabı
+    “boşluğa” yazır, <code>-w</code> isə istədiyimiz formatı çap edir.
+    <code>%{http_code}</code> — status, <code>%{content_type}</code> —
+    Content-Type, <code>%{redirect_url}</code> — yönləndirmənin hədəfi.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>200 ilə 302 arasında fərq nədir?</li>
+    <li>CSRF-siz POST hansı kodu qaytarır?</li>
+    <li>Nə üçün <code>GET /logout</code> 405 verir?</li>
+    <li>
+<code>curl -w '%{http_code}'</code> nə çap edir?</li>
+    <li>
+<code>/health</code> 500 verirsə haradan axtarırıq?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>200 — uğurlu cavab; 302 — başqa ünvana yönləndirmə.</li>
+    <li>400 Bad Request.</li>
+    <li>Çünki <code>/logout</code> route-u yalnız POST qəbul edir.</li>
+    <li>HTTP status kodunu məsələn <code>200</code>.</li>
+    <li>Gunicorn error logundakı son Traceback-dən və <code>pg_isready</code> ilə DB vəziyyətindən.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>curl: (7) Failed to connect</code>: serveri başlatmağı unutmusunuz (Terminal 1).</li>
+    <li>404 əvəzinə 200 çıxırsa: səhv URL yazmısınız.</li>
+    <li>
+<code>/logout</code> 405 əvəzinə 302: əvvəl login olunub? Route yalnız POST-dur; girişli halda da GET 405 olmalıdır.</li>
+    <li>
+<code>Server: gunicorn</code> görünmürsə: başqa serverə (flask run) gedirsiniz — portu yoxlayın.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — Login, CSRF və cookie jar: əl ilə ən mühüm axın</h2>
+  <p class="lead-sm">
+    Brauzer login edəndə cookie-ləri özü saxlayır. <code>curl</code> isə
+    hər sorğunu “təzə” göndərir — ona görə sessiyanı <b>cookie jar</b>
+    faylında saxlamalıyıq. Axın belədir: (1) login səhifəsini
+    <code>-c jar</code> ilə alıb saxla; (2) həmin səsildən CSRF tokenini
+    götür; (3) <code>-b jar -c jar</code> ilə POST et; (4) gələn
+    <code>Set-Cookie</code> sessiyanı jar-a yazır. Bundan sonra
+    <code>-b jar</code> əlavə etsəniz, login etmiş kimi davranırıq.
+  </p>
+  <div class="callout tip">
+<span class="label">Cookie, sessiya və CSRF — üç fərqli anlayış</span>
+    <ul>
+      <li>
+<b>Cookie</b> — brauzerdəki kiçik mətn; burada <code>session=...</code>.</li>
+      <li>
+<b>Sessiya</b> — serverdə cookie-nin yönləndirdiyi giriş məlumatı: <code>user_id</code>, <code>csrf_token</code>.</li>
+      <li>
+<b>CSRF token</b> — formada gələn gizli dəyər; POST edəndə sessiyadakı ilə uyğun olmalıdır.</li>
+    </ul>
+    <p>Flask sessiyanı <b>imzalı cookie</b> kimi saxlayır: cookie-nin məzmunu
+    oxuna bilər, amma dəyişdirilsə imza pozulur. <code>HttpOnly</code> onu
+    JavaScript-dən qoruyur; <code>SameSite=Lax</code> isə başqa saytın
+    POST-u ilə getməsinin qarşısını alır.</p>
+</div>
+
+  <div class="callout note">
+<span class="label">1) Login səhifəsini al və tokeni çıxar</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · səhifə + cookie jar</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>BASE=http://127.0.0.1:8000
+JAR=/tmp/mekteb_d06_cookies.txt
+rm -f "$JAR"
+curl -sS -c "$JAR" "$BASE/login" -o /tmp/mekteb_login.html
+TOKEN=$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' /tmp/mekteb_login.html | head -1)
+printf 'token uzunluğu: %s\n' "${#TOKEN}"</code></pre></div>
+    <p>
+<b>Sətir-sətir:</b> <code>-c "$JAR"</code> — <code>Set-Cookie</code>
+    başlıqlarını fayla yaz. <code>-o</code> — HTML-i fayla yaz.
+    <code>sed -n 's/.../\1/p'</code> — HTML-dəki <code>name="csrf_token"
+    value="..."</code> dəyərini yalnız çıxarır. <code>head -1</code> —
+    ilk uyğunluğu götür. <code>${#TOKEN}</code> — uzunluğu; 43 civarı
+    gözlənir. Tokeni ekrana tam çap etmək lazım deyil.</p>
+</div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>token uzunluğu: 43</code> (və ya
+  oxşar rəqəm) görünməlidir. <code>cat "$JAR"</code> içində
+  <code>session</code> sətri olur. Token boşdursa, HTML-də token atributu
+  fərqli sıradadır — növbəti “nəticə belə deyilsə” bölməsinə baxın.</div>
+
+  <div class="callout note">
+<span class="label">2) POST login — uğurlu giriş</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · admin login (302)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -i -b "$JAR" -c "$JAR" -X POST "$BASE/login" \
+  --data-urlencode "username=admin" \
+  --data-urlencode "password=DemoPass123!" \
+  --data-urlencode "csrf_token=$TOKEN" | head -20</code></pre></div>
+    <p>
+<b>Diqqət:</b> hər üç dəyəri <code>--data-urlencode</code> ilə
+    göndəririk ki, xüsusi simvollar (boşluq, <code>@</code> və s.) düzgün
+    kodlaşsın. <code>-b "$JAR"</code> — köhnə sessiya cookie-sini göndər,
+    <code>-c "$JAR"</code> — cavabın yeni cookie-sini jar-a yaz.
+    <code>-X POST</code> — HTTP metodunu göstərir.</p>
+</div>
+  <div class="verify">
+<b>Yoxlama:</b> İlk sətir <code>HTTP/1.1 302 FOUND</code>,
+  <code>Location: /</code> olmalıdır. <code>Set-Cookie: session=...</code>
+  sətrində <code>HttpOnly</code> və <code>SameSite=Lax</code> olur.
+  Diqqət: <b>uğurlu login zamanı server sessiyanı təmizləyir</b>
+  (<code>session.clear()</code>) və yeni CSRF tokeni yaranır. Köhnə
+  <code>$TOKEN</code> artıq logout üçün yaramaz — yenisini dashboard-dan
+  alacağıq.</div>
+
+  <div class="callout note">
+<span class="label">3) Yeni səhifəni cookie jar ilə al: girişi təsdiqlə</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · dashboard-da yeni CSRF + giriş nişanı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -b "$JAR" -c "$JAR" "$BASE/" -o /tmp/mekteb_dash.html -w 'HTTP %{http_code}\n'
+grep -o 'Sistem Administratoru' /tmp/mekteb_dash.html | head -1
+NEWTOKEN=$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' /tmp/mekteb_dash.html | head -1)
+printf 'yeni token uzunluğu: %s\n' "${#NEWTOKEN}"</code></pre></div>
+    <p>Dashboard HTML-də logout forması da var:
+    <code>&lt;form method="post" action="/logout"&gt;</code>. Onun CSRF
+    tokenini <code>NEWTOKEN</code>-ə yazdıq. Bu token sessiyada yeni yaranmış
+    token ilə eynidir; logout üçün məhz bunu işlədəcəyik.</p>
+</div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>HTTP 200</code>, çıxışda
+  <code>Sistem Administratoru</code>, <code>yeni token uzunluğu: 43</code>.
+  Dashboard-da <code>1000</code> rəqəmi də görünməlidir. Görünmürsə, login
+  cookie-si jar-a yazılmayıb — <code>-c "$JAR"</code> olan GET etdiyinizə əmin olun.</div>
+
+  <div class="callout warn">
+<span class="label">CSRF-nin işlədiyini ayrıca sübut et</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · CSRF-siz POST = 400</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -b "$JAR" -o /dev/null -w 'CSRF-siz POST: %{http_code}\n' \
+  -X POST "$BASE/login" -d 'username=admin&amp;password=DemoPass123!'</code></pre></div>
+    <p>Bu sorğuda CSRF tokeni yoxdur. Flask <code>before_request</code>-də
+    formu yoxlayır və route-a çatmadan <b>400</b> qaytarır.
+    <b>Nəticə:</b> <code>CSRF-siz POST: 400</code>. Əgər 200/302 görsəniz,
+    qoruma işləmir — Dərs 03-ü yoxlayın.</p>
+</div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>CSRF-siz POST: 400</code>.
+  Bu, Dərs 03-də qurduğumuz CSRF qorumasının Gunicorn altında da olduğu
+  kimi işlədiyini göstərir. Bir şey dəyişmədi: WSGI server dəyişsə də
+  tətbiqin öz qoruyucu qatı eyni qalır.</div>
+
+  <div class="callout note">
+<span class="label">4) Səhv parol sınağı (ayrı jar)</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · səhv parol mesajı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>J2=/tmp/mekteb_d06_wrong.txt; rm -f "$J2"
+curl -sS -c "$J2" "$BASE/login" -o /tmp/mekteb_wrong.html
+WT=$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' /tmp/mekteb_wrong.html | head -1)
+curl -sS -b "$J2" -c "$J2" -X POST "$BASE/login" \
+  --data-urlencode "username=admin" --data-urlencode "password=wrong" \
+  --data-urlencode "csrf_token=$WT" -o /tmp/mekteb_wrong_resp.html -w 'HTTP %{http_code}\n'
+grep -o 'İstifadəçi adı və ya parol səhvdir' /tmp/mekteb_wrong_resp.html | head -1</code></pre></div>
+    <p>Səhv parol 200 qaytarır — bu, xəta deyil: login forması yenidən
+    göstərilir və flaş mesaj gəlir. 302 <b>olmasaydı</b> giriş uğurlu
+    olmazdı; bizdə 200-dür. Ayrı <code>J2</code> jar işlətdik ki,
+    yaxşı sessiyamızı korlamayaq.</p>
+</div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>HTTP 200</code> və
+  <code>İstifadəçi adı və ya parol səhvdir</code> sətri. Sonra
+  <code>curl -sS -b "$J2" -o /dev/null -w '%{http_code}' "$BASE/"</code>
+  içərisi 302 olmalıdır: səhv parol giriş yaratmadı.</div>
+
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>curl-da cookie jar nə üçün lazımdır?</li>
+    <li>
+<code>-c</code> ilə <code>-b</code> fərqi nədir?</li>
+    <li>Uğurlu login-dən sonra köhnə CSRF tokeni nə üçün yaramır?</li>
+    <li>CSRF-siz POST hansı statusu qaytarır?</li>
+    <li>Səhv parol niyə 302 deyil, 200 qaytarır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Sessiya cookie-lərini sorğular arası saxlamaq üçün.</li>
+    <li>
+<code>-c</code> cavabın cookie-sini fayla yazır, <code>-b</code> fayldakı cookie-ni sorğuya qoşur.</li>
+    <li>Server <code>session.clear()</code> edib yeni CSRF token yaradır.</li>
+    <li>400 Bad Request.</li>
+    <li>Çünki login uğurlu deyil; forma yenidən göstərilir və xəta mesajı yazılır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>“token uzunluğu: 0”: <code>grep -n 'csrf_token' /tmp/mekteb_login.html | head -3</code> ilə HTML-ə baxın.</li>
+    <li>400 alırsınız: tokeni düzgün çıxarmamısınız və ya cookie jar köhnədir.</li>
+    <li>login 200 qaytarırsa: parol yanlışdır? Nümunə parolu dəqiq yazın; <code>admin</code> istifadəçisi aktivdir?</li>
+    <li>
+<code>curl: (3) URL rejected</code>: URL-də boşluq/səhv simvol var; <code>BASE</code> dəyərini yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — Girişli səhifələr: filtr, cədvəl, HTMX qismi</h2>
+  <p class="lead-sm">
+    İndi həmin cookie jar ilə tətbiqin əsas səhifələrini yoxlayırıq.
+    Burada əsas sual “səhifə açıldı” deyil, “düzgün məlumat gəldi”
+    sualıdır: axtarış <b>50 nəticə</b> qaytarır? 7D cədvəlində
+    <b>Plan 26 / Cədvəldə 26 / Boş 14</b> göstərilir? HTMX qismi
+    <code>id="schedule"</code> ilə gəlir və tam HTML deyil?
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · girişli şagird axtarışı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -b "$JAR" -G "$BASE/students/" \
+  --data-urlencode "q=Məmməd" -o /tmp/mekteb_students.html -w 'HTTP %{http_code}\n'
+grep -o 'Cəmi [0-9]* nəticə' /tmp/mekteb_students.html | head -1
+grep -o 'Məmməd[a-zA-Zəçğıöşü]*' /tmp/mekteb_students.html | head -3</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>HTTP 200</code> və
+  <code>Cəmi 50 nəticə</code>. <code>-G</code> məlumatı URL query-string-ə
+  çevirir: <code>/students/?q=M%C9%99mm%C9%99d</code>.
+  <code>--data-urlencode</code> Azərbaycan hərflərini düzgün kodlaşdırır.
+  Nəticədə <code>Məmməd...</code> soyadları görünür.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · 7D cədvəli və qalıq göstəricilər</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -b "$JAR" "$BASE/timetable/?view=class&amp;class_id=16&amp;day=5" \
+  -o /tmp/mekteb_tt.html -w 'HTTP %{http_code}\n'
+grep -o 'Dərs cədvəli' /tmp/mekteb_tt.html | wc -l
+.venv/bin/python - &lt;&lt;'PY'
+import re
+h=open('/tmp/mekteb_tt.html').read()
+print(re.findall(r'summary-pill[^&lt;]*&lt;span[^&lt;]*&lt;/span&gt;&lt;b&gt;(\d+)&lt;/b&gt;', h))
+print('schedule:', 'id="schedule"' in h)
+PY
+curl -sS -b "$JAR" "$BASE/timetable/grid?view=class&amp;class_id=16&amp;day=5" -o /tmp/mekteb_grid.html -w 'grid HTTP %{http_code}\n'
+grep -c 'id="schedule"' /tmp/mekteb_grid.html
+grep -c '&lt;html' /tmp/mekteb_grid.html || true</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Cədvəl səhifəsi <code>HTTP 200</code>,
+  <code>Dərs cədvəli</code> sözü görünür. Python nəticəsi
+  <code>['26', '26', '14']</code> (Plan, Cədvəldə, Boş) olmalıdır.
+  <code>schedule: True</code>. <code>/timetable/grid</code> cavabında
+  <code>id="schedule"</code> var, amma <code>&lt;html&gt;</code> yoxdur:
+  bu, HTMX üçün qismən (partial) cavabdır. <code>grep -c</code> 1 və 0
+  göstərəcək.</div>
+  <div class="callout note">
+<span class="label">Nə üçün 7D / cümə?</span>
+    <p>7D sinfinin id-si 16-dır; cümə günü 5 ilə işarə olunur.
+    Bu filtrin nəticəsi sabitdirsə, cədvəl modulunun nəmələri
+    düzgün işləyir deməkdir. Başqa gün seçsəniz rəqəmlər dəyişər —
+    gözlənti dəyişir. Yoxlama standartı ilə təkrar müqayisə etmək üçün
+    həmişə eyni URL-i işlədirik.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · girişli adminə xas səhifə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -b "$JAR" -o /dev/null -w '/students/new -> %{http_code}\n' "$BASE/students/new"
+curl -sS -b "$JAR" -o /dev/null -w '/timetable/new -> %{http_code}\n' "$BASE/timetable/new"
+curl -sS -o /dev/null -w 'girişsiz /students/ -> %{http_code}\n' "$BASE/students/"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Admin üçün ilk iki əmr <code>200</code>,
+  girişsiz <code>/students/</code> isə <code>302</code> olmalıdır.
+  Bu, autentifikasiyanın Gunicorn altında da hər sorğuda təkrar
+  yoxlandığını göstərir. Cookie yoxdursa qorunan səhifə açılmır.</div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>
+<code>curl -G</code> və <code>--data-urlencode</code> nə edir?</li>
+    <li>7D cümə cədvəlində hansı üç rəqəm gözlənilir?</li>
+    <li>HTMX cavabının tam HTML olmadığını necə yoxladıq?</li>
+    <li>Girişsiz <code>/students/</code> nə qaytarır?</li>
+    <li>Admin üçün <code>/students/new</code> 200, girişsiz 302 — niyə?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Məlumatı URL query-string-ə çevirir və xüsusi hərfləri kodlaşdırır.</li>
+    <li>Plan 26, Cədvəldə 26, Boş 14.</li>
+    <li>Cavabda <code>id="schedule"</code> var, amma <code>&lt;html&gt;</code> teqi yoxdur.</li>
+    <li>302 → login səhifəsinə yönləndirmə.</li>
+    <li>Girişli admin <code>students.edit</code> icazəsinə malikdir; girişsiz sorğu login_required ilə yönləndirilir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>“Cəmi 50” əvəzinə 0: axtarış sözünün kodlaşmasını yoxlayın; <code>--data-urlencode</code> istifadə edin.</li>
+    <li>Girişli səhifə 302 verirsə: jar-da cookie yoxdur — m5-dəki login axınını təkrarlayın.</li>
+    <li>HTMX qismi 302-dirsə: cookie li <code>/timetable/grid</code> sorğu göndərilməyib.</li>
+    <li>Rəqəmlər fərqlidirsə: 7D (id 16) və gün=5 (cümə) seçimini yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — Worker-lər və yükləmə: 2 işçi sorğuları necə bölür?</h2>
+  <p class="lead-sm">
+    Gunicorn master prosesi iki worker saxlayır. Synс worker bir anda bir
+    sorğu ilə məşğul olur; deməli iki worker eyni vaxtda iki sorğu
+    cavablandıra bilər. Qısa <code>/health</code> sorğuları ilə yükləmə
+    edib statusların hamısının 200 olduğunu yoxlayırıq. Bu, həm serverin
+    dayanıqlılığını, həm də DB hovuzunun işləməsini göstərir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · master və worker-ləri gör</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>pgrep -fl 'gunicorn.*wsgi:application'
+MASTER=$(pgrep -f 'gunicorn -c gunicorn.conf.py wsgi:application' | head -1)
+printf 'master: %s\n' "$MASTER"
+pgrep -P "$MASTER" | wc -l
+ps -o pid,ppid,command -p "$MASTER"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>pgrep -fl</code> üç sətir
+  (master + 2 worker) göstərir. <code>pgrep -P "$MASTER" | wc -l</code>
+  = <b>2</b>. <code>ps</code> master-in komandasını təsdiqləyir.
+  <code>ps</code> macOS-da icazə vermirsə, <code>pgrep -P</code> kifayətdir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · 40 paralel health sorğusu</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>seq 1 40 | xargs -P 10 -I{} curl -s -o /dev/null -w '%{http_code}\n' "$BASE/health" | sort | uniq -c</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Nəticə bir sətir olmalıdır:
+  <code>40 200</code>. Yəni 40 sorğunun hamısı uğurludur. Terminal 1-də
+  40 access log sətri görünəcək — hər sorğu üçün bir sətir (metod,
+  URL, status, ölçü). 2 sync worker olduğu üçün sorğular növbə ilə
+  işlənir; çox yükdə müraciətlər qısa müddət gözləyə bilər.</div>
+  <div class="callout warn">
+<span class="label">Bir işçi çöksə nə olur?</span>
+    <p>Gunicorn master-i worker-u izləyir. İşçi gözlənilmədən ölürsə
+    (məsələn <code>kill</code>), master onu yenidən başladır və
+    <code>Booting worker with pid: ...</code> xəbəri gəlir. Tətbiq
+    tam dayanmır — digər worker sorğuları cavablandırmaqda davam edir.
+    Ona görə 2 worker testləri daha güvənli edir. Bu səbəbdən serveri
+    bir-bir öldürmək üçün master-i deyil, worker PID-ni seçin.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 2</b> · worker-lərin PIDs və geri qayıtma (istəyə bağlı)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>WORKER=$(pgrep -P "$MASTER" | head -1)
+echo "öldürüləcək worker: $WORKER"
+kill "$WORKER"
+sleep 2
+pgrep -P "$MASTER" | wc -l
+curl -sS -o /dev/null -w 'health %{http_code}\n' "$BASE/health"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>sleep 2</code>-dən sonra yenə
+  <b>2</b> uşaq prosesi olmalıdır — master ölən worker-in yerinə yenisini
+  başladı. <code>health 200</code>. Terminal 1-də “Worker ... exited”
+  və “Booting worker...” sətirləri görünür. Bu addım istəyə bağlıdır:
+  yalnız işçi öldürmə və yenidən başlama modelini görmək üçündür.</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>İki sync worker eyni vaxtda neçə sorğu ilə məşğul ola bilər?</li>
+    <li>Master prosesi nə edir?</li>
+    <li>
+<code>pgrep -P "$MASTER"</code> nə göstərir?</li>
+    <li>40 sorğunun hamısı 200 olmalıdırsa bu nəyi sübut edir?</li>
+    <li>Bir worker ölsə server cavab verməkden dayanır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>İki (hər işçi bir sorğu, sync model).</li>
+    <li>Worker-ləri başladır, izləyir və ölənlərin yerinə yenisini yaradır.</li>
+    <li>Master-in uşaq prosesləri — worker PID-ləri.</li>
+    <li>Yükləmə altında serverin cavab verdiyini və DB-nin işlədiyini.</li>
+    <li>Xeyr; digər işçi işləməyə davam edir, master ölənin yerinə yenisini başladır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>xargs: command not found</code>: macOS-da quraşdırılıb; PATH-i yoxlayın.</li>
+    <li>
+<code>40 200</code> əvəzinə 500: Terminal 1-də Traceback-ə baxın.</li>
+    <li>Worker sayı 2 deyil: konfiqurasiyada <code>workers = 2</code>; serveri yenidən başladın.</li>
+    <li>
+<code>kill</code> sonrası worker sayı 2-dən azdırsa 2 saniyə gözləyin; master-in bərpası bir an çəkir.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — <code>yoxlama_06.py</code>: bütün sınaqlar tək əmrlə</h2>
+  <p class="lead-sm">
+    Əl ilə etdiyimiz yoxlamaları <code>scripts/yoxlama_06.py</code>-də
+    avtomatlaşdırırıq. Validator <b>Gunicorn-u özü başladır</b> (2 worker),
+    health/login/CSRF/filtr/cədvəl/statik/404 sınaqlarını edir, 40 paralel
+    sorğu göndərir, sonda serveri dayandırır. O, portun boş olmasını
+    gözləyir: əvvəlcə Terminal 1-də Ctrl+C ilə əl serverini dayandırın.
+  </p>
+  <div class="callout warn">
+<span class="label">Nə üçün port boş olmalıdır?</span>
+    <p>
+<code>gunicorn.conf.py</code> <code>127.0.0.1:8000</code>-i bağlayır.
+    Əgər 8000-də artıq server varsa, validatorun başlatdığı Gunicorn
+    “Address already in use” ilə çökər. Buna görə validator başlamazdan əvvəl
+    portu yoxlayır və dolu olsa aydın mesajla dayanır. Bu, nəzarətçi
+    proqramların da işləmə prinsipidir: əvvəl mühiti yoxla, sonra işlə.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Terminal 1</b> və <b>Terminal 2</b> · növbə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code># Terminal 1: əl ilə başlattığınız Gunicorn-u Ctrl+C ilə dayandırın.
+# Terminal 2: portun boş olduğunu yoxlayın, sonra validatoru işlədin.
+cd ~/mekteb-erp
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+.venv/bin/python scripts/yoxlama_06.py | tail -4
+bash scripts/tam_yukleme_yoxlama_06.sh --yoxla | tail -4</code></pre></div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_06.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 06 — Mac-da istehsal sınağı (Gunicorn) validatoru.
+
+İstifadə:
+    cd ~/mekteb-erp
+    .venv/bin/python scripts/yoxlama_06.py
+
+Validator Gunicorn-u 127.0.0.1:8000-də özü başladır, HTTP sınaqlarını edir
+və sonda serveri dayandırır. 8000 portu işləkdirsə, əvvəlcə onu boşaldın.
+&quot;&quot;&quot;
+
+from pathlib import Path
+from urllib.request import Request, build_opener, HTTPCookieProcessor, HTTPRedirectHandler, ProxyHandler, urlopen
+from urllib.parse import urlencode, urlparse
+from urllib.error import HTTPError, URLError
+from http.cookiejar import CookieJar
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+import re
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
+BASE = &quot;http://127.0.0.1:8000&quot;
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(condition, message):
+    global passed, failed
+    if condition:
+        passed += 1
+        print(f&quot;  [PASS] {message}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {message}&quot;)
+    return bool(condition)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def opener_with_jar(jar, no_redirect=False):
+    handlers = [ProxyHandler({}), HTTPCookieProcessor(jar)]
+    if no_redirect:
+        handlers.append(NoRedirect())
+    return build_opener(*handlers)
+
+
+def request(opener, path, data=None, method=None):
+    url = path if path.startswith(&quot;http&quot;) else BASE + path
+    if data is not None and isinstance(data, dict):
+        data = urlencode(data).encode()
+    req = Request(url, data=data, method=method)
+    try:
+        r = opener.open(req, timeout=10)
+        return r.status, r.headers, r.read().decode(&quot;utf-8&quot;, &quot;replace&quot;), r.geturl()
+    except HTTPError as e:
+        return e.code, e.headers, e.read().decode(&quot;utf-8&quot;, &quot;replace&quot;), e.geturl()
+
+
+def token_of(html):
+    m = re.search(r&#x27;name=&quot;csrf_token&quot;\s+value=&quot;([^&quot;]+)&quot;&#x27;, html)
+    return m.group(1) if m else None
+
+
+def port_open():
+    s = socket.socket()
+    s.settimeout(0.5)
+    try:
+        return s.connect_ex((&quot;127.0.0.1&quot;, 8000)) == 0
+    finally:
+        s.close()
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 06 YOXLAMASI (Gunicorn / wsgi.py / curl)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR VƏ STATİK QURULUŞ&quot;)
+for f in [&quot;wsgi.py&quot;, &quot;gunicorn.conf.py&quot;, &quot;scripts/yoxlama_06.py&quot;,
+          &quot;scripts/tam_yukleme_yoxlama_06.sh&quot;, &quot;dersler/ders_06.html&quot;,
+          &quot;docs/ders06_gunicorn_qeydləri.md&quot;]:
+    check((ROOT / f).is_file(), f&quot;fayl var: {f}&quot;)
+
+page = (ROOT / &quot;dersler/ders_06.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(len(page.splitlines()) &gt;= 1700, f&quot;Dərs 06 səhifəsi 1700+ sətir (faktiki {len(page.splitlines())})&quot;)
+check(page.count(&#x27;class=&quot;tests&quot;&#x27;) == 10, &quot;səhifədə 10 test bloku var&quot;)
+q_counts = [len(re.findall(r&quot;&lt;li&gt;&quot;, m.group(1).split(&quot;&lt;details&gt;&quot;)[0]))
+            for m in re.finditer(r&#x27;&lt;div class=&quot;tests&quot;&gt;(.*?)&lt;/div&gt;&#x27;, page, re.S)]
+check(len(q_counts) == 10 and all(q == 5 for q in q_counts),
+      f&quot;hər mərhələdə 5 sual, cəmi 50 (faktiki {sum(q_counts)})&quot;)
+for needle in [&quot;wsgi.py&quot;, &quot;gunicorn.conf.py&quot;, &quot;curl&quot;, &quot;csrf&quot;, &quot;worker&quot;]:
+    check(needle.lower() in page.lower(), f&quot;səhifədə anlayış var: {needle}&quot;)
+index = (ROOT / &quot;dersler/index.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_06.html&quot;&#x27; in index and &quot;Dərs 06 · hazır&quot; in index,
+      &quot;index-də Dərs 06 kartı hazırdır&quot;)
+d5 = (ROOT / &quot;dersler/ders_05.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_06.html&quot;&#x27; in d5, &quot;Dərs 05-dən Dərs 06-ya link var&quot;)
+readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;Dərs 06&quot; in readme, &quot;README Dərs 06-nı qeyd edir&quot;)
+
+section(&quot;2. WSGI VƏ GUNİCORN KONFİQURASİYASI&quot;)
+try:
+    from wsgi import application
+    check(True, &quot;wsgi:application import olunur&quot;)
+    check(application.name == &quot;app&quot;, f&quot;application.name = app (faktiki {application.name})&quot;)
+    check(len(list(application.url_map.iter_rules())) == 19, &quot;application-da 19 route var&quot;)
+    check(sorted(application.blueprints) == [&quot;auth&quot;, &quot;classes&quot;, &quot;main&quot;, &quot;students&quot;, &quot;teachers&quot;, &quot;timetable&quot;],
+          &quot;6 blueprint: auth, main, students, teachers, classes, timetable&quot;)
+except Exception as exc:
+    check(False, f&quot;wsgi import xətası: {exc}&quot;)
+
+try:
+    import runpy
+    c = runpy.run_path(&quot;gunicorn.conf.py&quot;)
+    check(c.get(&quot;bind&quot;) == &quot;127.0.0.1:8000&quot;, &quot;bind = 127.0.0.1:8000&quot;)
+    check(c.get(&quot;workers&quot;) == 2, &quot;workers = 2&quot;)
+    check(c.get(&quot;worker_class&quot;) == &quot;sync&quot;, &quot;worker_class = sync&quot;)
+    check(c.get(&quot;accesslog&quot;) == &quot;-&quot; and c.get(&quot;errorlog&quot;) == &quot;-&quot;, &quot;accesslog/errorlog terminala&quot;)
+    check(c.get(&quot;timeout&quot;) == 30, &quot;timeout = 30&quot;)
+except Exception as exc:
+    check(False, f&quot;gunicorn.conf.py oxunmur: {exc}&quot;)
+
+gbin = str(Path(sys.executable).with_name(&quot;gunicorn&quot;))
+r = subprocess.run([gbin, &quot;--check-config&quot;, &quot;-c&quot;, &quot;gunicorn.conf.py&quot;, &quot;wsgi:application&quot;],
+                   cwd=ROOT, text=True, capture_output=True)
+check(r.returncode == 0, &quot;gunicorn --check-config xətasızdır&quot;)
+
+check(not port_open(), &quot;testdən əvvəl 8000 portu boşdur&quot;)
+if port_open():
+    print(&quot;  8000 portu işləyir. Əvvəlcə köhnə Gunicorn-u dayandırın.&quot;)
+    print(f&quot;\nYEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+    sys.exit(1)
+
+# Gunicorn-u validator özü başladır.
+log_path = tempfile.mktemp(prefix=&quot;mekteb_d06_&quot;, suffix=&quot;.log&quot;)
+log_file = open(log_path, &quot;wb&quot;)
+proc = None
+jar = CookieJar()
+opener = opener_with_jar(jar)
+opener_stop = opener_with_jar(jar, no_redirect=True)
+try:
+    proc = subprocess.Popen([gbin, &quot;-c&quot;, &quot;gunicorn.conf.py&quot;, &quot;wsgi:application&quot;],
+                            cwd=ROOT, stdout=log_file, stderr=subprocess.STDOUT,
+                            start_new_session=True)
+    ready = False
+    for _ in range(80):
+        if proc.poll() is not None:
+            break
+        try:
+            with urlopen(BASE + &quot;/health&quot;, timeout=1) as r:
+                if r.status == 200:
+                    ready = True
+                    break
+        except Exception:
+            time.sleep(0.25)
+    check(ready, &quot;Gunicorn 127.0.0.1:8000-də hazırdır&quot;)
+
+    if ready:
+        section(&quot;3. HTTP STATUS, BAŞLIQ VƏ HEALTH&quot;)
+        code, headers, body, _ = request(opener, &quot;/health&quot;)
+        data = json.loads(body)
+        check(code == 200, &quot;/health 200&quot;)
+        check(data == {&quot;status&quot;: &quot;ok&quot;, &quot;db&quot;: True}, f&quot;/health JSON: {data}&quot;)
+        check(&quot;gunicorn&quot; in headers.get(&quot;Server&quot;, &quot;&quot;).lower(), &quot;Server: gunicorn başlığı&quot;)
+        code, h, b, _ = request(opener_stop, &quot;/&quot;)
+        check(code == 302 and &quot;/login&quot; in h.get(&quot;Location&quot;, &quot;&quot;), &quot;girişsiz / -&gt; 302 login&quot;)
+        check(&quot;next=&quot; in h.get(&quot;Location&quot;, &quot;&quot;), &quot;yönləndirmədə next parametri var&quot;)
+        for path, want in [(&quot;/login&quot;, 200), (&quot;/students/&quot;, 302), (&quot;/timetable/&quot;, 302),
+                           (&quot;/static/app.css&quot;, 200), (&quot;/static/vendor/htmx.min.js&quot;, 200),
+                           (&quot;/yoxdur-bu-url&quot;, 404)]:
+            code, h, b, _ = request(opener_stop, path)
+            check(code == want, f&quot;girişsiz {path} -&gt; {want} (faktiki {code})&quot;)
+        code, h, b, _ = request(opener, &quot;/static/app.css&quot;)
+        check(&quot;text/css&quot; in h.get(&quot;Content-Type&quot;, &quot;&quot;), &quot;app.css Content-Type text/css&quot;)
+        code, h, b, _ = request(opener, &quot;/logout&quot;, data=b&quot;&quot;, method=&quot;GET&quot;)
+        check(code == 405, &quot;GET /logout -&gt; 405 (yalnız POST)&quot;)
+
+        section(&quot;4. LOGIN, CSRF VƏ COOKIE JAR&quot;)
+        code, h, body, _ = request(opener, &quot;/login&quot;)
+        tok = token_of(body)
+        check(code == 200 and bool(tok), &quot;login səhifəsi və CSRF tokeni&quot;)
+        code, h, body, _ = request(opener, &quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;wrong&quot;, &quot;csrf_token&quot;: tok})
+        check(code == 200 and &quot;səhvdir&quot; in body, &quot;səhv parol -&gt; 200 + mesaj&quot;)
+        code, h, body, _ = request(opener, &quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;wrong&quot;})
+        check(code == 400, &quot;CSRF-siz POST -&gt; 400&quot;)
+
+        # Token login-dən sonra dəyişir; yenidən login səhifəsindən alaq.
+        code, h, body, _ = request(opener, &quot;/login&quot;)
+        tok = token_of(body)
+        code, h, body, url = request(opener, &quot;/login&quot;, data={&quot;username&quot;: &quot;admin&quot;, &quot;password&quot;: &quot;DemoPass123!&quot;, &quot;csrf_token&quot;: tok})
+        check(code == 200 and url == BASE + &quot;/&quot;, &quot;admin login -&gt; 302 /, sonra dashboard 200&quot;)
+        check(&quot;Sistem Administratoru&quot; in body and &quot;1000&quot; in body, &quot;dashboard admin adı və 1000&quot;)
+        setcookies = h.get_all(&quot;Set-Cookie&quot;) or []
+        check(any(&quot;HttpOnly&quot; in x and &quot;SameSite=Lax&quot; in x for x in setcookies), &quot;session cookie HttpOnly + SameSite=Lax&quot;)
+        check(len(list(jar)) &gt;= 1, &quot;cookie jar-da sessiya cookie-si var&quot;)
+
+        section(&quot;5. GİRİŞLİ SƏHİFƏLƏR&quot;)
+        code, h, body, _ = request(opener, &quot;/students/?q=M%C9%99mm%C9%99d&quot;)
+        check(code == 200 and &quot;Cəmi 50 nəticə&quot; in body, &quot;q=Məmməd -&gt; 50 nəticə&quot;)
+        code, h, body, _ = request(opener, &quot;/timetable/?view=class&amp;class_id=16&amp;day=5&quot;)
+        pills = re.findall(r&#x27;summary-pill[^&lt;]*&lt;span[^&lt;]*&lt;/span&gt;&lt;b&gt;(\d+)&lt;/b&gt;&#x27;, body)
+        check(code == 200 and pills == [&quot;26&quot;, &quot;26&quot;, &quot;14&quot;], f&quot;7D cümə göstəriciləri 26/26/14 ({pills})&quot;)
+        code, h, body, _ = request(opener, &quot;/timetable/grid?view=class&amp;class_id=16&amp;day=5&quot;)
+        check(code == 200 and &#x27;id=&quot;schedule&quot;&#x27; in body and &quot;&lt;html&quot; not in body.lower(),
+              &quot;/timetable/grid qismən HTML qaytarır&quot;)
+        code, h, body, _ = request(opener, &quot;/students/new&quot;)
+        check(code == 200 and &#x27;name=&quot;csrf_token&quot;&#x27; in body, &quot;/students/new adminə açılır&quot;)
+        code, h, body, _ = request(opener, &quot;/timetable/new&quot;)
+        check(code == 200, &quot;/timetable/new adminə açılır&quot;)
+
+        section(&quot;6. WORKER-LƏR VƏ YÜKLƏMƏ&quot;)
+        try:
+            kids = subprocess.run([&quot;pgrep&quot;, &quot;-P&quot;, str(proc.pid)], text=True,
+                                  capture_output=True, timeout=5).stdout.split()
+            check(len(kids) == 2, f&quot;master-in 2 worker-u var (faktiki {len(kids)})&quot;)
+        except Exception as exc:
+            check(False, f&quot;worker yoxlaması xətası: {exc}&quot;)
+
+        def hit(_):
+            try:
+                with urlopen(BASE + &quot;/health&quot;, timeout=5) as r:
+                    return r.status
+            except Exception:
+                return 0
+
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            statuses = list(ex.map(hit, range(40)))
+        check(len(statuses) == 40 and all(x == 200 for x in statuses),
+              &quot;40 paralel /health sorğusu -&gt; hamısı 200&quot;)
+
+        section(&quot;7. COOKIE İLƏ LOGOUT VƏ YENİDƏN GİRİŞSİZ&quot;)
+        code, h, body, _ = request(opener, &quot;/&quot;)
+        newtok = token_of(body)
+        check(bool(newtok), &quot;dashboard-da logout CSRF tokeni var&quot;)
+        code, h, body, _ = request(opener_stop, &quot;/logout&quot;, data={&quot;csrf_token&quot;: newtok})
+        check(code == 302 and h.get(&quot;Location&quot;) == &quot;/login&quot;, &quot;logout -&gt; 302 /login&quot;)
+        code, h, body, _ = request(opener_stop, &quot;/students/&quot;)
+        check(code == 302 and &quot;/login&quot; in h.get(&quot;Location&quot;, &quot;&quot;), &quot;logout-dan sonra /students/ -&gt; login&quot;)
+finally:
+    if proc is not None:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait(timeout=5)
+    log_file.close()
+
+time.sleep(0.5)
+check(not port_open(), &quot;validator-dan sonra 8000 portu bağlıdır&quot;)
+log = Path(log_path).read_text(errors=&quot;replace&quot;)
+check(&quot;Starting gunicorn&quot; in log, &quot;log: Starting gunicorn&quot;)
+check(&quot;Listening at: http://127.0.0.1:8000&quot; in log, &quot;log: Listening at 127.0.0.1:8000&quot;)
+check(&quot;Using worker: sync&quot; in log, &quot;log: Using worker: sync&quot;)
+check(log.count(&quot;Booting worker with pid&quot;) == 2, &quot;log: 2 worker booted&quot;)
+check(&#x27;&quot;GET /health HTTP/1.1&quot; 200&#x27; in log, &quot;access log: GET /health 200&quot;)
+os.unlink(log_path)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;HƏR ŞEY HAZIRDIR: Dərs 06 — Gunicorn ilə Mac istehsal sınağı işləyir.&quot;)
+sys.exit(0)</code></pre>
+</div>
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_06.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 06 — Mac-da istehsal sınağı (Gunicorn).
+#   bash scripts/tam_yukleme_yoxlama_06.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_06.sh --yoxla
+
+set -euo pipefail
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then
+    echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;; exit 2
+fi
+export PATH=&quot;/opt/homebrew/opt/postgresql@18/bin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH&quot;
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+if [[ ! -x .venv/bin/python ]]; then echo &quot;❌ .venv yoxdur&quot;; exit 1; fi
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+    uv pip install --python .venv/bin/python --requirement requirements.txt
+    uv pip check --python .venv/bin/python
+fi
+if [[ ! -f scripts/yoxlama_06.py ]]; then echo &quot;❌ scripts/yoxlama_06.py yoxdur&quot;; exit 1; fi
+echo &quot;=== DƏRS 06 YOXLAMASI ===&quot;
+exec .venv/bin/python scripts/yoxlama_06.py</code></pre>
+</div>
+<div class="verify">
+<b>Yoxlama:</b> <code>lsof</code> boş olmalıdır. Validatorun
+  sonu belə bitir:
+  <code>YEKUN NƏTİCƏ: 65 PASS, 0 FAIL</code> və
+  “HƏR ŞEY HAZIRDIR: Dərs 06 — Gunicorn ilə Mac istehsal sınağı işləyir.”
+  Validator səhifə faylındakı sətir sayı, 50 sual, linklər, wsgi, config,
+  HTTP statuslar, CSRF, cookie, login, filtr, cədvəl, worker sayı,
+  40 paralel sorğu və 2 worker logunu yoxlayır.</div>
+  <div class="callout note">
+<span class="label">Validatorun yoxladıqları</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Qat</th>
+<th>Yoxlama</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>Sənəd</td>
+<td>Dərs 06 → 1700+ sətir, 10 mərhələ, 50 sual, index linki</td>
+</tr>
+        <tr>
+<td>WSGI</td>
+<td>
+<code>wsgi:application</code>, 19 route, 6 blueprint</td>
+</tr>
+        <tr>
+<td>Konfiqurasiya</td>
+<td>127.0.0.1:8000, 2 worker, sync, timeout, loglar</td>
+</tr>
+        <tr>
+<td>HTTP</td>
+<td>200, 302, 404, 405; Server: gunicorn; health JSON</td>
+</tr>
+        <tr>
+<td>Auth</td>
+<td>login, CSRF-siz 400, səhv parol, cookie, logout</td>
+</tr>
+        <tr>
+<td>Məzmun</td>
+<td>q=Məmməd → 50 nəticə; 7D cədvəli 26/26/14; grid partial</td>
+</tr>
+        <tr>
+<td>Yükləmə</td>
+<td>40 paralel /health → hamısı 200; 2 worker</td>
+</tr>
+        <tr>
+<td>Log</td>
+<td>Starting gunicorn, Listening at, 2 Booting worker, access log</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="callout warn">
+<span class="label">Validatoru işlədikdən sonra server qalmır</span>
+    <p>Validator sonda SIGTERM ilə Gunicorn-u dayandırır və portun bağlandığını
+    yoxlayır. Səhv olsa belə <code>finally</code> bloku təmizləyir.
+    Sizdən ayrıca server söndürmək tələb olunmur — bir şərtlə ki, validatoru
+    başladarkən 8000 portu əvvəlcədən boş olsun.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Validator nə üçün portu boş gözləyir?</li>
+    <li>Validator Gunicorn-u necə sonlandırır?</li>
+    <li>Validator fayllardan başqa nəyi yoxlayır?</li>
+    <li>40 paralel sorğu sınağı nəyi təsdiqləyir?</li>
+    <li>Validatorun sonu nə ilə bitməlidir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Çünki konfiqurasiya 8000-i bağlayır; port dolu olsa server başlamaz.</li>
+    <li>SIGTERM ilə, finally blokunda; portun bağlandığını da yoxlayır.</li>
+    <li>HTTP statuslar, login/CSRF, cookie, məzmun, worker sayı, yükləmə, log.</li>
+    <li>Serverin eyni anda çox sorğuya 200 ilə cavab verdiyini.</li>
+    <li>
+<code>YEKUN NƏTİCƏ: N PASS, 0 FAIL</code>.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>“8000 portu işləyir”: Terminal 1-də Ctrl+C; yəni <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code>.</li>
+    <li>“fayl var ... FAIL”: Dərs 06 səhifəsini və validatoru tam köçürmüsünüz?</li>
+    <li>“səhifə 1700+ sətir”: sənəd tam deyil — əvvəlki hissələri də qoşun.</li>
+    <li>“40 paralel ... FAIL”: server logunda Traceback-i oxuyun; DB işləyirmi?</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun, log və commit</h2>
+  <p class="lead-sm">
+    Dərs 06-nın bütün fayllarını commit edirik: <code>wsgi.py</code>,
+    <code>gunicorn.conf.py</code>, Dərs 06 səhifəsi, validator, tam skript
+    və sənəd. Commit-dən əvvəl <code>git status</code> ilə yalnız
+    gözlədiyimiz faylları seçirik. Sonra Dərs 01–06 validatorlarını
+    işlədirik. Hər şey 0 FAIL olmalıdır. Sonda Gunicorn-un qaldırdığı
+    portun bağlı olduğunu təsdiqləyirik.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Dərs 06 commit-i</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git add wsgi.py gunicorn.conf.py scripts/yoxlama_06.py scripts/tam_yukleme_yoxlama_06.sh dersler/ders_06.html dersler/index.html dersler/ders_05.html README.md docs/ders06_gunicorn_qeydləri.md
+git diff --cached --check
+git commit -m "Dərs 06: Gunicorn ilə Mac istehsal sınağı"
+git log --oneline --decorate -3
+.venv/bin/python scripts/yoxlama_06.py | tail -4
+git status -sb</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Commit-dən sonra <code>git status -sb</code>
+  <code>## main...origin/main</code> göstərməlidir. Dərs 06 validatoru
+  yenə <code>65 PASS, 0 FAIL</code> verməlidir. Son commit mesajı
+  “Dərs 06: Gunicorn ilə Mac istehsal sınağı”dır.
+  <code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code> boş qalmalıdır.</div>
+  <div class="callout decision">
+<span class="label">Dərs 06-dan sonra: yekun yoxlama vərəqi</span>
+    <ul>
+      <li>
+<code>wsgi.py</code> import olunur, <code>application</code> 19 route-lu app-dir.</li>
+      <li>
+<code>gunicorn.conf.py</code>: 127.0.0.1:8000, 2 sync worker, timeout 30, loglar terminala.</li>
+      <li>Gunicorn altında bütün əsas axınlar işləyir: login, cookie, CSRF, filtr, 7D cədvəli.</li>
+      <li>40 paralel sorğu → 40 × 200; 2 worker-lə yükləmə davamlıdır.</li>
+      <li>Server yalnız 127.0.0.1-dədir — internetə açıq deyil. Nginx/HTTPS Dərs 07-də gəlir.</li>
+      <li>Validator hər dəfə serveri özü başladır və dayandırır; port qalmır.</li>
+    </ul>
+  </div>
+  <div class="callout note">
+<span class="label">Növbəti dərs</span>
+    <p>
+<b>Dərs 07 — VM-ə deploy.</b> Gunicorn yalnız 127.0.0.1-i dinləyəcək,
+    önündə Nginx duracaq, <code>systemd</code> xidməti serveri özü başladacaq
+    və <code>mekteb.local</code> kimi domenlə əlçatan olacaq. Mac-dakı bu
+    istehsal sınağı orada "nəyi yoxlamalıyıq?" siyahısının əsasıdır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>Dərs 06-da hansı yeni fayllar commit olunur?</li>
+    <li>Commit-dən əvvəl <code>git diff --cached --check</code> nə üçündür?</li>
+    <li>Dərs 06-dan sonra nə üçün portun bağlı olduğunu yoxlayırıq?</li>
+    <li>Dərs 07-də Gunicorn-un qarşısında nə olacaq?</li>
+    <li>Dərs 06-nın sübutlarını üç cümlə ilə göstərin.</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>wsgi.py, gunicorn.conf.py, ders_06.html, yoxlama_06.py, tam skript, sənəd.</li>
+    <li>Staging-dəki dəyişikliklərdə boşluq xətalarını erkən görmək üçün.</li>
+    <li>Validatorun sonda serveri dayandırdığını və iş yeri təmiz qoyduğunu təsdiqləmək üçün.</li>
+    <li>Nginx (əks-proxy) və HTTPS.</li>
+    <li>Gunicorn altında login/CSRF/filtr 200; 7D cədvəli 26/26/14; 40 paralel health → 40×200.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — 44 curl və Gunicorn komanda kartı</h2>
+  <p class="lead-sm">Dərs 06-da istifadə olunan əmrlərin qısa lüğəti. Hər komandadan əvvəl <code>cd ~/mekteb-erp</code> və lazımsa <code>BASE=http://127.0.0.1:8000</code> təyin edin.</p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Əmr</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>cd ~/mekteb-erp</code>
+</td>
+<td>Layihə qovluğuna keç.</td>
+</tr>
+      <tr>
+<td>
+<code>git status -sb</code>
+</td>
+<td>Qısa Git statusu.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/gunicorn --version</code>
+</td>
+<td>Gunicorn versiyası.</td>
+</tr>
+      <tr>
+<td>
+<code>lsof -nP -iTCP:8000 -sTCP:LISTEN</code>
+</td>
+<td>8000 portunu dinləyən proses.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/python -c "from wsgi import application; print(application.name)"</code>
+</td>
+<td>WSGI app-in adı.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/python -m py_compile wsgi.py gunicorn.conf.py</code>
+</td>
+<td>Sintaksis yoxlaması.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/gunicorn --check-config -c gunicorn.conf.py wsgi:application</code>
+</td>
+<td>Konfiqurasiya yoxla, başlatma.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/gunicorn -c gunicorn.conf.py wsgi:application</code>
+</td>
+<td>Serveri başlat (ön planda).</td>
+</tr>
+      <tr>
+<td>
+<code>Ctrl+C</code>
+</td>
+<td>Serveri dayandır.</td>
+</tr>
+      <tr>
+<td>
+<code>pgrep -fl 'gunicorn.*wsgi:application'</code>
+</td>
+<td>Gunicorn prosesləri.</td>
+</tr>
+      <tr>
+<td>
+<code>pgrep -P "$MASTER"</code>
+</td>
+<td>Master-in worker-ləri.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -i http://127.0.0.1:8000/health</code>
+</td>
+<td>Health yoxlaması, başlıqlarla.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{http_code}\n' URL</code>
+</td>
+<td>Yalnız status kodu.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{content_type}\n' URL</code>
+</td>
+<td>Content-Type.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{redirect_url}\n' URL</code>
+</td>
+<td>Yönləndirmənin hədəfi.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -D - -o /dev/null URL</code>
+</td>
+<td>Bütün cavab başlıqları.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -I URL</code>
+</td>
+<td>HEAD sorğusu — başlıqlar.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -c "$JAR" URL -o fayl.html</code>
+</td>
+<td>Cookie saxla, HTML-i fayla yaz.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -b "$JAR" URL</code>
+</td>
+<td>Cookie göndər.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -b "$JAR" -c "$JAR" URL</code>
+</td>
+<td>Köhnə cookie-ni göndər, yenisini saxla.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -G URL --data-urlencode 'q=Məmməd'</code>
+</td>
+<td>Query-string ilə GET.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -X POST URL --data-urlencode 'ad=dəyər'</code>
+</td>
+<td>URL-encoded POST.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -L URL</code>
+</td>
+<td>Yönləndirməni izlə.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS --fail URL</code>
+</td>
+<td>4xx/5xx-də xəta ilə çıx.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS --max-time 5 URL</code>
+</td>
+<td>5 saniyədən çox gözləmə.</td>
+</tr>
+      <tr>
+<td>
+<code>sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' fayl.html | head -1</code>
+</td>
+<td>Formadan CSRF tokeni çıxar.</td>
+</tr>
+      <tr>
+<td>
+<code>grep -o 'Cəmi [0-9]* nəticə' fayl.html</code>
+</td>
+<td>Şagird sayı sətrini tap.</td>
+</tr>
+      <tr>
+<td>
+<code>grep -o 'id="schedule"' fayl.html</code>
+</td>
+<td>HTMX qismini yoxla.</td>
+</tr>
+      <tr>
+<td>
+<code>grep -c '&lt;html' fayl.html</code>
+</td>
+<td>Tam HTML olub-olmadığını yoxla.</td>
+</tr>
+      <tr>
+<td>
+<code>seq 1 40 | xargs -P 10 -I{} curl -s -o /dev/null -w '%{http_code}\n' "$BASE/health"</code>
+</td>
+<td>40 paralel health sorğusu.</td>
+</tr>
+      <tr>
+<td>
+<code>... | sort | uniq -c</code>
+</td>
+<td>Statusları say.</td>
+</tr>
+      <tr>
+<td>
+<code>python -m compileall -q app scripts</code>
+</td>
+<td>Python fayllarını yoxla.</td>
+</tr>
+      <tr>
+<td>
+<code>bash scripts/tam_yukleme_yoxlama_06.sh --qur</code>
+</td>
+<td>Paketləri yenilə və yoxla.</td>
+</tr>
+      <tr>
+<td>
+<code>bash scripts/tam_yukleme_yoxlama_06.sh --yoxla</code>
+</td>
+<td>Yalnız validatoru işlət.</td>
+</tr>
+      <tr>
+<td>
+<code>git add wsgi.py gunicorn.conf.py ...</code>
+</td>
+<td>Yalnız lazım olan faylları səhnəyə qoş.</td>
+</tr>
+      <tr>
+<td>
+<code>git commit -m "Dərs 06: Gunicorn ilə Mac istehsal sınağı"</code>
+</td>
+<td>Dərs 06-nı tarixçəyə yaz.</td>
+</tr>
+      <tr>
+<td>
+<code>git log --oneline --decorate -3</code>
+</td>
+<td>Son commit-lər.</td>
+</tr>
+      <tr>
+<td>
+<code>kill &lt;PID&gt;</code>
+</td>
+<td>Konkret prosesi dayandır.</td>
+</tr>
+      <tr>
+<td>
+<code>pg_isready</code>
+</td>
+<td>PostgreSQL hazırdır?</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -b "$JAR" "$BASE/students/" -o f.html</code>
+</td>
+<td>Girişli şagird siyahısı.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -b "$JAR" "$BASE/timetable/?view=class&amp;class_id=16&amp;day=5"</code>
+</td>
+<td>7D cümə cədvəli.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -b "$JAR" "$BASE/timetable/grid?view=class&amp;class_id=16&amp;day=5"</code>
+</td>
+<td>HTMX grid qismi.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{http_code}' "$BASE/yoxdur-bu-url"</code>
+</td>
+<td>404 yoxlaması.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{http_code}' "$BASE/logout"</code>
+</td>
+<td>405 yoxlaması.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 06-nın bütün anlayışları</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>WSGI</td>
+<td>Python veb tətbiqi ilə server arasında standart interfeys.</td>
+</tr>
+      <tr>
+<td>WSGI callable</td>
+<td>environment + start_response qəbul edən çağırılan obyekt.</td>
+</tr>
+      <tr>
+<td>wsgi:application</td>
+<td>Fayl:obyekt ünvanı; Gunicorn ona baxır.</td>
+</tr>
+      <tr>
+<td>create_app()</td>
+<td>Flask app-ini quran fabrik funksiyası.</td>
+</tr>
+      <tr>
+<td>Gunicorn</td>
+<td>Python WSGI serveri; master-worker modeli.</td>
+</tr>
+      <tr>
+<td>master</td>
+<td>Worker-ləri başladan və nəzarət edən əsas proses.</td>
+</tr>
+      <tr>
+<td>worker</td>
+<td>Sorğuları cavablandıran işçi prosesi.</td>
+</tr>
+      <tr>
+<td>sync worker</td>
+<td>Bir anda bir sorğu ilə məşğul olan ən sadə worker növü.</td>
+</tr>
+      <tr>
+<td>bind</td>
+<td>Hansı IP:port dinlənəcəyi: 127.0.0.1:8000.</td>
+</tr>
+      <tr>
+<td>port</td>
+<td>Şəbəkə qapısı: 8000; 80/443 veb üçün tanınmış portlardır.</td>
+</tr>
+      <tr>
+<td>timeout</td>
+<td>Sorğunun maksimum icra vaxtı.</td>
+</tr>
+      <tr>
+<td>graceful shutdown</td>
+<td>Açıq sorğulara vaxt verib serveri dayandırma.</td>
+</tr>
+      <tr>
+<td>access log</td>
+<td>Hər HTTP sorğusunun bir sətirli jurnalı.</td>
+</tr>
+      <tr>
+<td>error log</td>
+<td>Başlanğıc, xəta və worker xəbərləri.</td>
+</tr>
+      <tr>
+<td>health endpoint</td>
+<td>/health — SQL `SELECT 1` ilə DB-ni də yoxlayır.</td>
+</tr>
+      <tr>
+<td>HTTP status</td>
+<td>200 uğur, 302 redirect, 400 yanlış, 404 yoxdur, 405 metod yox, 500 server xətası.</td>
+</tr>
+      <tr>
+<td>curl</td>
+<td>HTTP sorğu aləti.</td>
+</tr>
+      <tr>
+<td>cookie jar</td>
+<td>curl-un cookie-lərini saxladığı fayl (-c/-b).</td>
+</tr>
+      <tr>
+<td>Set-Cookie</td>
+<td>Serverin brauzerə göndərdiyi "bu cookie-ni saxla" başlığı.</td>
+</tr>
+      <tr>
+<td>HttpOnly</td>
+<td>Cookie-nin JavaScript-dən oxuna bilməməsi.</td>
+</tr>
+      <tr>
+<td>SameSite=Lax</td>
+<td>Cookie-nin başqa saytdan POST ilə göndərilməməsi.</td>
+</tr>
+      <tr>
+<td>CSRF</td>
+<td>Cross-Site Request Forgery — başqa saytın adından sorğu; token qoruyur.</td>
+</tr>
+      <tr>
+<td>session</td>
+<td>Flask-ın imzalı cookie-də saxladığı giriş məlumatı.</td>
+</tr>
+      <tr>
+<td>-i</td>
+<td>curl-a yalnız cavab başlıqlarını da göstər.</td>
+</tr>
+      <tr>
+<td>-o</td>
+<td>Cavab mətnini fayla yaz.</td>
+</tr>
+      <tr>
+<td>-w</td>
+<td>İstədiyin formatda çıxış yaz.</td>
+</tr>
+      <tr>
+<td>-sS</td>
+<td>Səssiz, amma xətaları göstər.</td>
+</tr>
+      <tr>
+<td>-b/-c</td>
+<td>Cookie göndər / cookie saxla.</td>
+</tr>
+      <tr>
+<td>-G</td>
+<td>Veriləni URL query-string-ə qoş.</td>
+</tr>
+      <tr>
+<td>--data-urlencode</td>
+<td>Dəyəri URL üçün təhlükəsiz kodlaşdır.</td>
+</tr>
+      <tr>
+<td>reverse proxy</td>
+<td>Qarşıda durub sorğuları Gunicorn-a ötürən server (Dərs 07: Nginx).</td>
+</tr>
+      <tr>
+<td>127.0.0.1</td>
+<td>Yalnız bu kompüteri bildirən "loopback" IP.</td>
+</tr>
+      <tr>
+<td>0.0.0.0</td>
+<td>Bütün şəbəkə interfeysləri — lokal sınaqda istifadə etmirik.</td>
+</tr>
+      <tr>
+<td>--check-config</td>
+<td>Gunicorn konfiqurasiyasını başlatmadan yoxlayır.</td>
+</tr>
+      <tr>
+<td>preload_app</td>
+<td>App-i fork-dan əvvəl yükləmək; bizim DB hovuzu səbəbindən istifadə etmirik.</td>
+</tr>
+      <tr>
+<td>DB hovuzu</td>
+<td>psycopg_pool ConnectionPool; hər worker öz hovuzunu açır.</td>
+</tr>
+      <tr>
+<td>paralel sorğu</td>
+<td>Eyni anda göndərilən bir neçə HTTP sorğusu.</td>
+</tr>
+      <tr>
+<td>thread</td>
+<td>İşləmənin ayrı icra axını; bu dərsdə yalnız client tərəfdə 10 thread işlətdik.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 06 — Mac-da istehsal sınağı: Gunicorn, wsgi.py, curl.</b>
+     Məktəb ERP · Mac-first kurs · 26 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_05.html">Dərs 05</a> · <a href="ders_04.html">Dərs 04</a>.</p>
+  <p class="footnote">Növbəti dərs: <b>Dərs 07 — VM-ə deploy (Nginx, systemd, HTTPS).</b>
+</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>
