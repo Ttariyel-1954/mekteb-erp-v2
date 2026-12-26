@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 07 — VM-ə deploy: systemd, Nginx, HTTPS | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 07: Ubuntu VM-də Gunicorn service, systemd, Nginx reverse proxy, daxili CA ilə HTTPS, UFW və canlı yoxlamalar.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 07 · VM deploy</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Bu dərs nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Memarlıq və terminlər</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — VM-də baxış</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — Ehtiyat və təmizlik</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — Kodu VM-ə gətir</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — .venv və .env</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — Gunicorn əl ilə</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — systemd xidməti</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — Nginx HTTP proxy</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — Daxili CA ilə HTTPS</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — UFW və canlı yoxlama</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Reboot, update, rollback</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — 50 deploy əmri</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Qayda:</b> yerli Mac terminalı, VM SSH sessiyası və <code>sudo</code> əmrlərini qarışdırmayın. Hər mərhələdə <b>izah → kod → yoxlama</b> var.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_06.html">
+<span class="n">06</span> Dərs 06 — Gunicorn</a>
+    <a href="ders_07.html">
+<span class="n">●</span> Dərs 07 — VM deploy</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 07 / <b>VM deploy</b>
+</div>
+  <div class="badge">Dərs 07 · Ubuntu VM · systemd · Nginx · HTTPS</div>
+  <h1>VM-ə deploy: <em>tətbiqi daim işləyən xidmətə çevir</em>
+</h1>
+  <p class="lead">
+    Dərs 06-da Gunicorn-u Mac-da yoxladıq. İndi tətbiqi Ubuntu VM-də
+    daim işləyən xidmətə çeviririk: <b>systemd</b> Gunicorn-u nəzarətdə saxlayır,
+    <b>Nginx</b> 80/443-də TLS-i açıb sorğuları 127.0.0.1:8000-ə ötürür,
+    <b>daxili CA</b> ilə HTTPS etimadlı olur, <b>UFW</b> isə yalnız lazımlı
+    portları açıq saxlayır. Sonda Mac-dan <code>https://mekteb-erp.local/health</code>
+    cavabı 200 olmalıdır.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>1</b> VM</span>
+<span>
+<b>2</b> xidmət</span>
+<span>
+<b>443</b> HTTPS</span>
+<span>
+<b>0</b> açıq 8000</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Bu dərs nədir: Mac-dan Ubuntu serverə</h2>
+  <p class="lead-sm">
+    Mac-dakı <code>gunicorn -c gunicorn.conf.py</code> əl ilə işlədilən prosesdir:
+    terminal bağlansa dayanır, kompüter yatsa susur. Serverdə isə tətbiq
+    <b>xidmət</b> olmalıdır: <b>systemd</b> onu avtomatik başladır, çökəndə
+    yenidən qaldırır, jurnal yazır. Qarşıda isə <b>Nginx</b> durur:
+    brauzerdən gələn HTTPS sorğusunu qarşılayıb içəridəki Gunicorn-a ötürür.
+    Tətbiq heç vaxt birbaşa 8000-ə çıxmır — yalnız 127.0.0.1-də dinləyir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">Böyük şəkil — sorğunun yolu</span>
+</div>
+<pre><code>Brauzer / curl
+     │  https://mekteb-erp.local  (443, TLS)
+     ▼
+Nginx  (Ubuntu VM, 0.0.0.0:80 → 301, 0.0.0.0:443 → proxy)
+     │  http://127.0.0.1:8000  (yalnız VM içərisi)
+     ▼
+Gunicorn  (systemd: mekteb-erp.service; 2 sync worker)
+     │  SQL
+     ▼
+PostgreSQL  (VM-in öz serveri, mekteb_erp bazası)
+
+SSH (22) yalnız inzibatçı üçün açıqdır; UFW qalan portları bağlayır.</code></pre></div>
+  <div class="callout warn">
+<span class="label">Bu dərsin başlanğıcındakı VM-də nə var?</span>
+    <ul>
+      <li>Host: <b>linux-lab</b>, IP <b>192.168.252.7</b>, istifadəçi <b>tariyel</b>, arxitektura aarch64.</li>
+      <li>Python 3.14.4, Gunicorn 27.0.1, Nginx 1.28.3; PostgreSQL və UFW aktivdir.</li>
+      <li>
+<code>/home/tariyel/mekteb-erp</code> qovluğu var; Git tarixçəsi isə köhnə repoda <code>258c07f</code>-dədir.</li>
+      <li>Köhnə deploy cəhdindən iki xidmət qalıb: <code>mekteb-erp.service</code> (8000) və <code>mekteb.service</code> (5001).</li>
+      <li>Nginx-də iki sayt var: <code>mekteb-erp</code> (443 → 8000) və <code>mekteb</code> (443 → 5001).</li>
+      <li>Köhnə <code>wsgi.py</code> <code>wsgi:app</code> adını işlədir; bizim D06 faylımız <code>wsgi:application</code> istifadə edir.</li>
+    </ul>
+  </div>
+  <div class="callout decision">
+<span class="label">Dərsin qərarı: tək, aydın xidmət xətti</span>
+    <p>İki fərqli xidmət və iki fərqli nginx saytı ilə işləmək qarışıqlıqdır.
+    Bu dərsdə <b>bir xidmət — <code>mekteb-erp.service</code>
+</b>,
+    <b>bir sayt — <code>mekteb-erp</code>
+</b>, <b>bir TLS sertifikatı — <code>/etc/mekteb-ssl/</code>
+</b>
+    xəttini saxlayırıq. Köhnə <code>mekteb.service</code> və <code>mekteb</code>
+    saytı əvvəlcə arxivlənir, sonra deaktiv edilir. Heç bir şey dərhal silinmir:
+    hər dəyişiklikdən əvvəl ehtiyat olunur.</p>
+</div>
+
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>VM-də baxış</td>
+<td>SSH, xidmətlər, portlar, konfiqlər oxunur</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>Ehtiyat və təmizlik</td>
+<td>DB dump, konfiq ehtiyatı, köhnə xidmətin arxivlənməsi</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>Kodu VM-ə gətir</td>
+<td>GitHub v2 → VM <code>mekteb-erp</code> ilə uyğunlaşdırılır</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>.venv və .env</td>
+<td>Paketlər yoxlanır, DB bağlantısı test olunur</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>Gunicorn əl ilə</td>
+<td>127.0.0.1:8000-də health 200</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>systemd xidməti</td>
+<td>enable + start; status aktiv, loglar journalda</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>Nginx HTTP proxy</td>
+<td>80 → 127.0.0.1:8000; curl 200</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>HTTPS və daxili CA</td>
+<td>443, TLS, <code>mekteb-erp.local</code>, etimadlı sertifikat</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>UFW və canlı yoxlama</td>
+<td>yalnız 22/80/443; Mac-dan HTTPS testlər</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Reboot, update, rollback</td>
+<td>yenidən başladıqdan sonra işləyir; yekun</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Memarlıq, təhlükəsizlik və terminlər</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Sadə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>deploy</b>
+</td>
+<td>Tətbiqi işləyən, davamlı server mühitinə qurmaq.</td>
+</tr>
+      <tr>
+<td>
+<b>systemd</b>
+</td>
+<td>Linux-un xidmət meneceri: başlat, dayandır, restart et, log yaz.</td>
+</tr>
+      <tr>
+<td>
+<b>unit</b>
+</td>
+<td>
+<code>/etc/systemd/system/*.service</code> faylı: xidmətin tərifi.</td>
+</tr>
+      <tr>
+<td>
+<b>daemon-reload</b>
+</td>
+<td>systemd-ə “unit faylları dəyişdi, yenidən oxu” demək.</td>
+</tr>
+      <tr>
+<td>
+<b>enable</b>
+</td>
+<td>Xidməti boot zamanı avtomatik başladılacaq siyahıya salmaq.</td>
+</tr>
+      <tr>
+<td>
+<b>journalctl</b>
+</td>
+<td>systemd jurnallarını oxumaq aləti.</td>
+</tr>
+      <tr>
+<td>
+<b>reverse proxy</b>
+</td>
+<td>Qarşıda duran server; sorğunu arxadakı tətbiqə ötürür.</td>
+</tr>
+      <tr>
+<td>
+<b>TLS / HTTPS</b>
+</td>
+<td>Trafiki şifrələyən protokol; 443 portunda işləyir.</td>
+</tr>
+      <tr>
+<td>
+<b>CA</b>
+</td>
+<td>Certificate Authority — sertifikatları imzalayan etimad mərkəzi.</td>
+</tr>
+      <tr>
+<td>
+<b>daxili CA</b>
+</td>
+<td>Öz serverimiz üçün özümüzün yaratdığı sertifikat mərkəzi.</td>
+</tr>
+      <tr>
+<td>
+<b>SAN</b>
+</td>
+<td>Sertifikatın hansı adlara/IP-lərə etibarlı olduğu siyahı.</td>
+</tr>
+      <tr>
+<td>
+<b>UFW</b>
+</td>
+<td>Ubuntu Firewall — sadə firewall qaydaları.</td>
+</tr>
+      <tr>
+<td>
+<b>ExecStart</b>
+</td>
+<td>systemd-in başladacağı əsas əmr.</td>
+</tr>
+      <tr>
+<td>
+<b>Restart=on-failure</b>
+</td>
+<td>Proses xəta ilə çökəndə yenidən başlat.</td>
+</tr>
+      <tr>
+<td>
+<b>daemon</b>
+</td>
+<td>Arxa fonda işləyən xidmət prosesi.</td>
+</tr>
+      <tr>
+<td>
+<b>staging</b>
+</td>
+<td>Dəyişiklikləri canlıya çıxmazdan əvvəl yoxlama mühiti.</td>
+</tr>
+      <tr>
+<td>
+<b>rollback</b>
+</td>
+<td>Problemsiz işləyən əvvəlki versiyaya qaytarmaq.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Giriş qaydaları</span>
+    <ul>
+      <li>Mac terminalı və VM SSH terminalını qarıştırmayın: yuxarıda “Yerli Mac” və “VM SSH” etiketləri var.</li>
+      <li>VM-də <code>sudo</code> interaktiv parol istəyə bilər. Parolu sətirdə yazmayın; terminalın öz gizli sorğusuna daxil edin.</li>
+      <li>Hər <code>sudo</code>-lu dəyişiklikdən əvvəl ehtiyat alın: konfiq faylını <code>.bak.TARİX</code> adlandırın.</li>
+      <li>
+<code>sudo systemctl restart nginx</code> əvəzinə əvvəlcə <code>sudo nginx -t</code>, sonra <code>sudo systemctl reload nginx</code>.</li>
+      <li>8000 portunu internetə açmayın. Gunicorn <code>127.0.0.1:8000</code>-də qalmalıdır.</li>
+      <li>SSH açarı və <code>.env</code> faylı Git-ə girmir; onları chat-da, ekranda paylaşmayın.</li>
+    </ul>
+  </div>
+  <div class="callout note">
+<span class="label">Bu dərsdə istifadə olunan real VM dəyərləri</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Dəyər</th>
+<th>Nədir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<code>192.168.252.7</code>
+</td>
+<td>VM-in LAN IP-si (Mac-da bridge100 şəbəkəsi).</td>
+</tr>
+        <tr>
+<td>
+<code>linux-lab</code>
+</td>
+<td>VM host adı.</td>
+</tr>
+        <tr>
+<td>
+<code>tariyel</code>
+</td>
+<td>VM istifadəçisi; layihə ona məxsusdur.</td>
+</tr>
+        <tr>
+<td>
+<code>/home/tariyel/mekteb-erp</code>
+</td>
+<td>Layihə qovluğu.</td>
+</tr>
+        <tr>
+<td>
+<code>/home/tariyel/mekteb-erp/.venv</code>
+</td>
+<td>Python 3.14.4 virtual mühiti.</td>
+</tr>
+        <tr>
+<td>
+<code>127.0.0.1:8000</code>
+</td>
+<td>Gunicorn-un dinlədiyi yer — yalnız VM içi.</td>
+</tr>
+        <tr>
+<td>
+<code>mekteb-erp.local</code>
+</td>
+<td>TLS sertifikatının əsas adı (CN).</td>
+</tr>
+        <tr>
+<td>
+<code>/etc/mekteb-ssl/</code>
+</td>
+<td>CA və server sertifikatı qovluğu.</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — VM-də baxış: nə işləyir, nə qalıb?</h2>
+  <p class="lead-sm">
+    Deploy-a “nə qurmuşuq?” sualı ilə başlamırıq — “serverdə indi nə var?”
+    sualı ilə başlayırıq. SSH ilə girib host adı, IP, Python/Gunicorn versiyası,
+    systemd xidmətləri, portlar, Nginx saytları və sertifikatı yoxlayırıq.
+    Bu mərhələ yalnız oxuyur. Burada heç nə dəyişmirik.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Yerli Mac terminalı</b> · SSH qısa yolu</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>SSHKEY=~/mekteb-erp/backups/ssh/mekteb_vm_d02
+ssh -i "$SSHKEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tariyel@192.168.252.7</code></pre></div>
+  <div class="callout note">
+<span class="label">VM SSH sessiyasında ilk yoxlamalar</span>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · OS, Python, Nginx, PostgreSQL</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>hostname
+hostname -I
+whoami
+uname -m
+python3 --version
+~/mekteb-erp/.venv/bin/python --version
+~/mekteb-erp/.venv/bin/gunicorn --version
+nginx -v
+systemctl is-active postgresql
+systemctl is-active nginx</code></pre></div>
+  </div>
+  <div class="verify">
+<b>Yoxlama:</b> host <code>linux-lab</code>, IP <code>192.168.252.7</code>,
+  istifadəçi <code>tariyel</code>, arxitektura <code>aarch64</code>.
+  <code>.venv</code> Python 3.14.4, Gunicorn 27.0.1. Nginx 1.28.3.
+  PostgreSQL və nginx <code>active</code> olmalıdır.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · xidmətlər, portlar, konfiqlər</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>systemctl list-units --type=service --all 'mekteb*' --no-pager --plain
+sudo ss -ltnp | grep -E ':80 |:443 |:8000 |:5001 '
+ls /etc/nginx/sites-enabled
+ls -l /etc/systemd/system/mekteb*.service
+systemctl show mekteb-erp.service -p MainPID -p ExecStart --no-pager
+journalctl -u mekteb-erp.service -n 5 --no-pager
+ls -l /etc/mekteb-ssl/</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>mekteb-erp.service</code> və köhnə
+  <code>mekteb.service</code> aktivdir. Portlarda <code>0.0.0.0:80</code>,
+  <code>0.0.0.0:443</code> Nginx, <code>127.0.0.1:8000</code> Gunicorn və
+  <code>127.0.0.1:5001</code> köhnə xidmət görünür. <code>sites-enabled</code>
+  içində <code>mekteb</code> və <code>mekteb-erp</code> var.
+  <code>/etc/mekteb-ssl/</code>-da CA və server sertifikatı olmalıdır.</div>
+  <div class="callout decision">
+<span class="label">Gördüklərimizin mənası</span>
+    <p>Server artıq “boş” deyil. Əvvəlki cəhddən qalma iki ayrı tətbiq/xidmət var.
+    Bu, təhlükəsizlik baxımından qarışıqdır: hansı app-in hansı portda
+    işlədiyini aydın bilmək lazımdır. Ona görə dərhal yeni heç nə quraşdırmırıq;
+    əvvəl ehtiyat alıb tək xidmət xəttinə keçəcəyik.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>Deploy-a niyə mövcud vəziyyəti oxumaqla başlayırıq?</li>
+    <li>VM-də hansı iki systemd xidməti var?</li>
+    <li>Nginx hansı portları dinləyir?</li>
+    <li>Gunicorn hansı IP:portda dinləməlidir?</li>
+    <li>SSH key harada yerləşir və kimə aiddir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Köhnə konfiqlər və servislər konflikt yarada bilər; əvvəl vəziyyəti bilmək lazımdır.</li>
+    <li>
+<code>mekteb-erp.service</code> (8000) və <code>mekteb.service</code> (5001).</li>
+    <li>80 və 443 (IPv4 və IPv6).</li>
+    <li>
+<code>127.0.0.1:8000</code> — yalnız VM-in içindən.</li>
+    <li>Mac-dakı <code>~/mekteb-erp/backups/ssh/mekteb_vm_d02</code>; SSH üçün <code>tariyel@192.168.252.7</code>.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>SSH timeout: UTM-də VM işləyirmi? IP dəyişibmi? <code>ping 192.168.252.7</code>.</li>
+    <li>Host key xəbərdarlığı: <code>-o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no</code> ilə keçin (təlim mühiti).</li>
+    <li>
+<code>Permission denied</code>: açarın icazəsini yoxlayın: <code>chmod 600 backups/ssh/mekteb_vm_d02</code>.</li>
+    <li>
+<code>sudo</code> parol istəsə: terminalın gizli sorğusuna parolu yazın; parolu skriptə yazmayın.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — Ehtiyat və təmizlik: canlıya toxunmazdan əvvəl</h2>
+  <p class="lead-sm">
+    Deploy-da ən bahalı səhv “heç nəyi ehtiyatlamadan dəyişdirmək”dir.
+    Bu mərhələdə DB-nin dump-ını, konfiqurasiyaları və köhnə unit fayllarını
+    ehtiyat qovluğuna yığırıq. Sonra köhnə xidmətlərdən hansının artıq
+    olduğunu qərarlaşdırıb onu <b>silmədən</b> deaktiv edirik: faylları
+    <code>sites-available</code>-də qalır, yalnız <code>sites-enabled</code>-dən
+    çıxarılır. Beləliklə “geri qaytarmaq” həmişə mümkündür.
+  </p>
+  <div class="callout warn">
+<span class="label">Hansı ehtiyat nədir?</span>
+    <ul>
+      <li>
+<b>DB dump</b> — bütün məlumatın bir faylda surəti. Sınaqdan sonra lazım ola bilər.</li>
+      <li>
+<b>systemd unit faylı</b> — köhnə <code>mekteb-erp.service</code> (və lazımsa köhnə <code>mekteb.service</code>).</li>
+      <li>
+<b>Nginx saytı</b> — <code>sites-available/mekteb-erp</code> və <code>mekteb</code>.</li>
+      <li>
+<b>TLS sertifikatı</b> — <code>/etc/mekteb-ssl/</code>; private key hər kəsə oxunaqlı deyil.</li>
+      <li>
+<b>Köhə <code>wsgi.py</code>
+</b> — <code>git stash</code> ilə ayrıca saxlanacaq (m2).</li>
+    </ul>
+  </div>
+
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · ehtiyat qovluğu və DB dump</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+DATE=$(date +%Y%m%d-%H%M%S)
+mkdir -p ~/backups/d07-$DATE
+pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f ~/backups/d07-$DATE/mekteb_erp.dump
+ls -lh ~/backups/d07-$DATE/mekteb_erp.dump
+pg_restore --list ~/backups/d07-$DATE/mekteb_erp.dump | head -5</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>pg_dump</code> xətasız bitir,
+  fayl ölçüsü təxminən yarım meqabayt olur (bizim dump ~421 KB),
+  <code>pg_restore --list</code> onlarla cədvəl sətri göstərir.
+  Parol soruşursa <code>~/.pgpass</code> düzgündür; parolu yazmayın.
+  Yeni qovluğun adı <code>~/backups/d07-YYYYMMDD-HHMMSS</code>-dir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · konfiqurasiyaların ehtiyatı (sudo)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+DATE=$(date +%Y%m%d-%H%M%S)
+sudo cp /etc/systemd/system/mekteb-erp.service ~/backups/d07-$DATE/
+sudo cp /etc/systemd/system/mekteb.service ~/backups/d07-$DATE/ 2>/dev/null || true
+sudo cp /etc/nginx/sites-available/mekteb-erp ~/backups/d07-$DATE/
+sudo cp /etc/nginx/sites-available/mekteb ~/backups/d07-$DATE/ 2>/dev/null || true
+sudo cp -a /etc/mekteb-ssl ~/backups/d07-$DATE/mekteb-ssl
+ls -la ~/backups/d07-$DATE/</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> ehtiyat qovluğunda ən azı
+  <code>mekteb-erp.service</code>, <code>mekteb-erp</code> (nginx),
+  <code>mekteb_erp.dump</code> və <code>mekteb-ssl/</code> görünməlidir.
+  <code>mekteb-ssl</code> içində <code>mekteb-ca.crt</code>,
+  <code>mekteb-erp.crt</code> var. <b>Bu ehtiyat qovluğunu Git-ə əlavə etməyin</b> —
+  içində private key ola bilər. <code>backups/</code> artıq ignoredur.</div>
+  <div class="callout decision">
+<span class="label">Köhnə xidmətlərin taleyi</span>
+    <p>
+<code>mekteb.service</code> 5001 portunda köhnə başqa tətbiqdir; yeni
+    tətbiqlə qarışıqlıq yaradır. D07 xətti yalnız <code>mekteb-erp.service</code>-dir.
+    Köhnəni silmək yerinə əvvəl <code>systemctl disable --now mekteb.service</code>
+    edirik (boot-da başlamasın, indi də dayansın). Nginx-də isə
+    <code>sites-enabled/mekteb</code> simvolik linkini arxivə aparıb
+    <code>nginx -t</code> ilə yoxlayırıq. <b>Faylları silmirik.</b>
+</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · köhnəni deaktiv et, amma silmə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>sudo systemctl disable --now mekteb.service
+sudo systemctl is-active mekteb.service || true
+sudo mv /etc/nginx/sites-enabled/mekteb /etc/nginx/sites-enabled/mekteb.d07.off
+sudo nginx -t
+sudo systemctl reload nginx
+sudo systemctl status mekteb-erp.service --no-pager --lines=5</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>mekteb.service</code> artıq
+  <code>inactive</code> və boot-da başlamayacaq. Nginx <code>nginx -t</code>
+  “syntax is ok” deyir. <code>mekteb-erp.service</code> isə hələ işləyir.
+  5001 portu artıq dinlənmir (<code>ss -ltnp | grep 5001</code> boşdur).
+  <b>Diqqət:</b> bu addımı yalnız köhnə 5001 tətbiqinə ehtiyacınız yoxdursa edin.</div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>Deploy-dan əvvəl niyə DB dump alırıq?</li>
+    <li>Köhnə xidməti niyə silmirik, disable edirik?</li>
+    <li>
+<code>sites-enabled/mekteb</code>-i <code>.off</code> adla nə etdik?</li>
+    <li>Nginx-i reload etməzdən əvvəl hansı əmr işlədilir?</li>
+    <li>Ehtiyat qovluğunu niyə Git-ə əlavə etmirik?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Problemsiz geri qayıtmaq üçün: lazım olsa dump-dan bərpa edirik.</li>
+    <li>“Silinməz” əməliyyatdan qaçırıq; disable geri qaytarıla bilər, silmək olmaz.</li>
+    <li>Simvolik linki söndürdük: Nginx artıq həmin saytı yükləmir, fayl yerdə qalır.</li>
+    <li>
+<code>sudo nginx -t</code> — konfiqurasiya sintaksisi yoxlanır.</li>
+    <li>İçində private key və ehtiyat DB ola bilər; <code>backups/</code> Git-dən kənardır.</li>
+  </ol>
+</details>
+</div>
+  <div class="callout warn">
+<span class="label">Bir qayda: <code>sudo</code> parolu</span>
+    <p>VM-də <code>sudo</code> parol soruşursa, onu terminalın gizli sorğusuna
+    siz daxil edin. Qeydlərə, dərslik faylına, ekrana çap etməyin. Bizim
+    əmrlərdə <code>sudo</code> yalnız systemd/nginx fayllarına toxunur;
+    baxış əmrlərinin çoxu parolsuz işləyir.</p>
+</div>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — Kodu VM-ə gətir: köhnə Git remote-dan yeni v2-yə</h2>
+  <p class="lead-sm">
+    VM-dəki <code>~/mekteb-erp</code> reponu köhnə GitHub repo-suna baxır:
+    <code>Ttariyel-1954/mekteb-erp</code> (5 köhnə commit). Mac-da yeni v2
+    repo-su var: <code>Ttariyel-1954/mekteb-erp-v2</code> (D06 son commit-i
+    <code>dae2d2b</code>). D07-də VM-in kodu <b>v2 ilə uyğunlaşdırılır</b>.
+    Ona görə VM-dəki Git remote URL-i dəyişdiririk və tarixçəni v2 main-ə
+    gətiririk. Bu, diqqət tələb edir: VM-də kommit edilməmiş deploy faylları var.
+  </p>
+  <div class="callout warn">
+<span class="label">Əvvəlcə nəyin itəcəyini yoxla</span>
+    <p>
+<code>git status</code> VM-də <code>wsgi.py</code>-in dəyişdiyini və
+    <code>.github/</code>, <code>deploy/</code>, bəzi scriptlərin untracked
+    olduğunu göstərir. Onları birbaşa silmək olmaz. Bunun üçün
+    <code>git stash push --include-untracked -m "D07-ehtiyat"</code> işlədib
+    hər şeyi ayrıca saxlayacağıq. Lazım olsa: <code>git stash list</code> və
+    <code>git stash show -p stash@{0}</code>.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · köhnə remote və vəziyyət</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git status --short
+git remote -v
+git log --oneline -3
+git stash push --include-untracked -m "D07-ehtiyat"
+git status --short
+git stash list</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> ilk statusda <code>M wsgi.py</code>,
+  <code>?? .github/</code>, <code>?? deploy/</code> kimi sətirlər var.
+  Stash-dan sonra status boş olmalıdır: <code>git status --short</code>
+  heç nə göstərmir. <code>git stash list</code>-də
+  <code>stash@{0}: On main: D07-ehtiyat</code> görünür.
+  Köhnə remote SSH URL-i (<code>git@github.com:Ttariyel-1954/mekteb-erp.git</code>) idi.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · remote-u v2-yə çevir və fetch et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git remote set-url origin https://github.com/Ttariyel-1954/mekteb-erp-v2.git
+git remote -v
+git fetch origin
+git log --oneline origin/main -3
+git rev-list --count HEAD
+git rev-list --count origin/main</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>origin</code> artıq
+  <code>https://github.com/Ttariyel-1954/mekteb-erp-v2.git</code> URL-ini göstərir.
+  <code>git fetch</code> uğurludur. <code>origin/main</code>-in son 3 commit-i
+  Mac-dakı D06 commit-ləridir (məsələn <code>dae2d2b</code>,
+  <code>f435758</code>, <code>b89fe18</code>). Köhnə <code>HEAD</code> hələ
+  <code>258c07f</code>-dədir; say fərqini görürsünüz.</div>
+  <div class="callout decision">
+<span class="label">İndi nə etməli: iki yol</span>
+    <ol>
+      <li>
+<b>Tövsiyə:</b> <code>git reset --hard origin/main</code> — VM-dəki
+      işçi faylları v2 main-ə bərabərləşdirir. Öncə stash etdiyimiz üçün
+      local dəyişikliklər itmir.</li>
+      <li>
+<b>Ehtiyatlı:</b> <code>git switch -c d07-v2 origin/main</code> —
+      yeni budaqda işləyib sonra main-ə birləşdirmək. Əgər komanda işləyəcəksə
+      1-ci daha sadədir; başqaları da VM-də işləyirsə 2-ci seçin.</li>
+    </ol>
+    <p>Biz <code>git reset --hard origin/main</code> işlədirik. Bu,
+    <b>yerli date</b> commit-ləri (bir neçə unikal deploy commit-i) v2 tarixçəsi
+    ilə əvəz edir; onlar artıq stash-dadır. Əgər həmin commit-lər lazımdırsa,
+    onları da ayrıca branch-ə bağlaya bilərsiniz.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · v2 main-ə keç</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git reset --hard origin/main
+git branch --set-upstream-to=origin/main main
+git status -sb
+git log --oneline --decorate -4
+ls -l wsgi.py gunicorn.conf.py .github/workflows/sintaksis.yml</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git status -sb</code>
+  <code>## main...origin/main</code> və təmizdir. Log-da D06 commit-ləri görünür.
+  <code>wsgi.py</code>, <code>gunicorn.conf.py</code> və
+  <code>.github/workflows/sintaksis.yml</code> yeni v2 fayllarıdır.
+  <code>wsgi.py</code>-də artıq <code>application = create_app()</code> yazılıb;
+  köhnə <code>wsgi:app</code> adı artıq yoxdur.</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>VM-dəki köhnə remote hansı repoya baxırdı?</li>
+    <li>Nə üçün <code>git stash --include-untracked</code> işlətdik?</li>
+    <li>
+<code>git remote set-url origin ...</code> nə edir?</li>
+    <li>
+<code>git reset --hard origin/main</code> nəyi dəyişir?</li>
+    <li>D06-dan sonra <code>wsgi.py</code> hansı obyekt adını təqdim edir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>Ttariyel-1954/mekteb-erp.git</code> (köhnə repoya).</li>
+    <li>VM-də commit edilməmiş deploy fayllarını saxlayıb təmiz main-ə keçmək üçün.</li>
+    <li>Mövcud <code>origin</code>-in URL-ini v2 repo-suna dəyişir.</li>
+    <li>Yerli main göstəricisini v2 <code>origin/main</code>-ə bərabərləşdirir; fayllar v2 ilə əvəzlənir.</li>
+    <li>
+<code>application = create_app()</code>. Gunicorn ünvanı <code>wsgi:application</code> olur.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>fatal: repository not found</code>: v2 repo-nun adını yoxlayın; public olduğu üçün HTTPS auth tələb etməməlidir.</li>
+    <li>
+<code>Your local changes would be overwritten</code>: əvvəlcə <code>git stash -u</code> edin.</li>
+    <li>
+<code>stash</code> yoxdursa: fayllar hələ işçi qovluqdadır; həm <code>git status</code>, həm də ehtiyat qovluğunu yoxlayın.</li>
+    <li>VM-də internet yoxdursa: <code>curl -I https://github.com</code>; DNS/şəbəkəni yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — <code>.venv</code> və <code>.env</code>: VM-də mühiti hazırla</h2>
+  <p class="lead-sm">
+    Kod gəldi; indi onun işləməsi üçün Python mühiti və konfiqurasiya lazımdır.
+    VM-də artıq <code>.venv</code> var, amma onun paketlərinin v2
+    <code>requirements.txt</code>-ə uyğun olduğunu yoxlamalıyıq.
+    <code>.env</code> isə ciddi sirdir: <b>600</b> icazə, Git-dən kənar.
+    Sonda tətbiqin öz funksiyaları ilə bazaya bağlanıb 1000 şagirdi görürük.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · virtual mühit və paketlər</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python --version
+.venv/bin/python -m pip --version
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip check
+.venv/bin/gunicorn --version | head -1
+.venv/bin/python -c "import flask, psycopg, psycopg_pool, dotenv, gunicorn; print('paketlər OK')"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Python 3.14.4, pip; paketlər xətasız yazılır,
+  <code>pip check</code> “No broken requirements found” deməlidir.
+  Gunicorn 27.0.1. Beş paket import olunur. <code>.venv</code> Git-ə girmir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · .env faylı — dəyərləri çap etmə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+ls -l .env
+stat -c '%a %U %G' .env
+sed 's/=.*//' .env | sort
+grep -c '^SECRET_KEY=' .env
+git check-ignore -v .env
+git ls-files .env | wc -l</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>stat</code> <code>600 tariyel tariyel</code>
+  göstərməlidir. <code>sed</code> yalnız açarların adlarını: APP_ENV,
+  APP_TIMEZONE, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, SECRET_KEY.
+  <code>grep -c ^SECRET_KEY=</code> = 1; <code>git check-ignore -v .env</code>
+  ignore qaydasını göstərir; <code>git ls-files .env</code> = 0.
+  <b>Dəyərləri ekrana çap etməyin!</b>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · tətbiq və DB bağlantısı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python - &lt;&lt;'PY'
+from app import create_app
+from app.db import query
+app = create_app()
+with app.app_context():
+    print(query("SELECT current_database() AS d, current_user AS u", one=True))
+    print(query("SELECT count(*) AS n FROM mekteb.students", one=True))
+    print(query("SELECT count(*) AS n FROM mekteb.timetable_entries", one=True))
+PY</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Üç sətir:
+  <code>{'d': 'mekteb_erp', 'u': 'mekteb_app'}</code>,
+  <code>{'n': 1000}</code>, <code>{'n': 1131}</code>.
+  Bu, DB bağlantısının və <code>.env</code>-in VM-də düzgün olduğunu sübut edir.
+  Xəta olsa, DB servisini və <code>DB_HOST=127.0.0.1</code> dəyərini yoxlayın.</div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>Nə üçün <code>pip install -r requirements.txt</code> işlədirik?</li>
+    <li>
+<code>.env</code> icazəsi nə qədər olmalıdır?</li>
+    <li>
+<code>git ls-files .env</code> niyə 0 qaytarmalıdır?</li>
+    <li>VM-də şagird sayı nə qədərdir?</li>
+    <li>DB bağlantısını hansı tətbiq funksiyası ilə yoxladıq?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Virtual mühiti v2-nin tələb etdiyi paket versiyaları ilə uyğunlaşdırmaq üçün.</li>
+    <li>600 — yalnız sahib oxuyub-yaza bilər.</li>
+    <li>O, Git-də izlənmir (ignore); secret dəyərləri tarixçəyə düşməməlidir.</li>
+    <li>1000; cədvəl yazıları 1131.</li>
+    <li>
+<code>create_app()</code> və <code>query()</code> ilə.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>ModuleNotFoundError</code>: <code>.venv/bin/python</code> ilə işlədin, sistem <code>python3</code> ilə yox.</li>
+    <li>DB <code>connection refused</code>: <code>systemctl is-active postgresql</code>; PostgreSQL portunu yoxlayın.</li>
+    <li>
+<code>.env</code> yoxdursa: Mac-dan təhlükəsiz ötürün (scp) və <code>chmod 600</code> edin; dəyərləri chat-a yazmayın.</li>
+    <li>
+<code>permission denied</code>: fayl sahibi <code>tariyel</code> deyilmi? <code>ls -l .env</code>.</li>
+  </ul>
+</details>
+</section>
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — Gunicorn-u VM-də əl ilə yoxla</h2>
+  <p class="lead-sm">
+    systemd-ə keçməzdən əvvəl eyni əmri bir dəfə əl ilə işlədirik.
+    Bu, problemi təcrid etməyə kömək edir: əgər Gunicorn əl ilə işləyirsə,
+    problem systemd-dədir; işləmirsə, problem kodda, `.env`-də və ya DB-dədir.
+    Öncə köhnə <code>mekteb-erp.service</code>-i dayandırıb 8000 portunu
+    boşaldırıq. Sonra <code>wsgi:application</code> ilə Gunicorn-u başladırıq.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · köhnə xidməti dayandır, portu yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+sudo systemctl stop mekteb-erp.service
+sudo ss -ltnp | grep ':8000 ' || echo '8000 boşdur'
+.venv/bin/python -c "from wsgi import application; print(application.name, len(list(application.url_map.iter_rules())))"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> stop-dan sonra 8000 portu boş görünməlidir.
+  Python nəticəsi <code>app 19</code> olmalıdır: D06-dan gələn
+  <code>application</code> obyekti 19 route-lu app-dir.
+  Əgər <code>ImportError</code> olsa, kod v2-yə keçməmişdir (m2).</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · Gunicorn-u ön planda başlat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/gunicorn -c gunicorn.conf.py wsgi:application</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> Terminalda <code>Starting gunicorn 27.0.1</code>,
+  <code>Listening at: http://127.0.0.1:8000</code>, <code>Using worker: sync</code>
+  və iki <code>Booting worker with pid</code> sətri görünür. Bu terminal
+  məşğul qalır. Bu terminalı bağlamağın; başqa terminalda SSH açıb
+  <code>curl</code> edəcəksiniz.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH — ikinci terminal</b> · health yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS -i http://127.0.0.1:8000/health
+curl -sS -o /dev/null -w 'girişsiz /: %{http_code}\n' http://127.0.0.1:8000/
+ps -o pid,ppid,command -p "$(pgrep -f 'gunicorn -c gunicorn.conf.py wsgi:application' | head -1)"</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>/health</code> 200 və
+  <code>{"db":true,"status":"ok"}</code>; <code>Server: gunicorn</code>.
+  Girişsiz <code>/</code> 302. <code>ps</code> master-i göstərir.
+  Bu mərhələdə Nginx-dən istifadə etmirik — birbaşa 127.0.0.1:8000.
+  Sınaq bitəndə Gunicorn-u <b>Ctrl+C</b> ilə dayandırın.</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>systemd-dən əvvəl nə üçün əl ilə Gunicorn işlədirik?</li>
+    <li>8000 portunu niyə stop etməli olduq?</li>
+    <li>Hansı WSGI ünvanından istifadə edirik?</li>
+    <li>health endpoint nə yoxlayır?</li>
+    <li>əl ilə başlatmada faylları dəyişsək avtomatik reload olur?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Problemin kodda, yoxsa systemd-də olduğunu ayırmaq üçün.</li>
+    <li>8000 portunu köhnə Gunicorn tuturdu; ikinci server eyni portu bağlaya bilməz.</li>
+    <li>
+<code>wsgi:application</code>.</li>
+    <li>DB-yə <code>SELECT 1</code> edib <code>{"status":"ok","db":true}</code> qaytarır.</li>
+    <li>Xeyr; Gunicorn avtomatik reload etmir, serveri yenidən başlatmaq lazımdır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>Address already in use</code>: <code>sudo ss -ltnp | grep 8000</code>; köhnə servis hələ işləyir.</li>
+    <li>
+<code>Failed to find attribute 'application'</code>: m2-də kod v2-yə keçməmişdir; <code>grep application wsgi.py</code>.</li>
+    <li>
+<code>OperationalError</code>/DB xətası: m3-dəki <code>create_app</code> testini işlədin.</li>
+    <li>Gunicorn çıxışında <code>Traceback</code>: ən son sətri deyil, ilk <code>Traceback</code> sətrini oxuyun.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — systemd xidməti: Gunicorn artıq daim işləsin</h2>
+  <p class="lead-sm">
+    systemd unit faylı xidmətin “şəxsiyyət vəsiqəsi”dir: kim kimi işlədəcək,
+    hansı qovluqda, hansı əmrlə, xəta olsa nə vaxt yenidən başlayacaq.
+    Unit faylını <code>/etc/systemd/system/mekteb-erp.service</code>-ə qoyuruq.
+    <code>ExecStart</code> sətrində <code>wsgi:application</code> yazılmalı,
+    <code>wsgi:app</code> deyil. <code>daemon-reload</code> systemd-ə yeni faylı
+    oxutdurur; <code>enable --now</code> həm boot-da avtomatik başladır,
+    həm indi işə salır.
+  </p>
+  <div class="callout tip">
+<span class="label">Unit faylının sətir-sətir izahı</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Sətir</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<code>After=network-online.target</code>
+</td>
+<td>Şəbəkə hazır olmadan başlatma.</td>
+</tr>
+        <tr>
+<td>
+<code>After=postgresql@18-main.service</code>
+</td>
+<td>DB servisindən sonra başla.</td>
+</tr>
+        <tr>
+<td>
+<code>Requires=postgresql@18-main.service</code>
+</td>
+<td>DB olmadan bu xidmət başlamasın.</td>
+</tr>
+        <tr>
+<td>
+<code>User=tariyel</code>
+</td>
+<td>Proses root ilə deyil, tariyel ilə işləsin.</td>
+</tr>
+        <tr>
+<td>
+<code>WorkingDirectory=...</code>
+</td>
+<td>
+<code>.env</code>-in tapılacağı qovluq.</td>
+</tr>
+        <tr>
+<td>
+<code>ExecStart=...gunicorn ... wsgi:application</code>
+</td>
+<td>Başladılacaq əsas əmr.</td>
+</tr>
+        <tr>
+<td>
+<code>Restart=on-failure</code>
+</td>
+<td>Xəta ilə çökəndə 3 saniyə sonra yenidən başla.</td>
+</tr>
+        <tr>
+<td>
+<code>KillSignal=SIGQUIT</code>
+</td>
+<td>Gunicorn-a “yumşaq bağla” siqnalı.</td>
+</tr>
+        <tr>
+<td>
+<code>NoNewPrivileges=true</code>
+</td>
+<td>Proses əlavə imtiyaz ala bilməsin.</td>
+</tr>
+        <tr>
+<td>
+<code>StandardOutput=journal</code>
+</td>
+<td>Çıxış sistem jurnalına yazılsın.</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · systemd unit faylını quraşdır</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+sudo cp deploy/mekteb-erp.service /etc/systemd/system/mekteb-erp.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now mekteb-erp.service
+systemctl is-enabled mekteb-erp.service
+systemctl is-active mekteb-erp.service
+systemctl show mekteb-erp.service -p ExecStart -p MainPID --no-pager
+sudo ss -ltnp | grep ':8000 '</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>enabled</code>, <code>active</code>,
+  <code>ExecStart</code> sətrində <code>wsgi:application</code>,
+  <code>MainPID</code> boş deyil, 8000 portunda Gunicorn dinləyir.
+  <code>curl http://127.0.0.1:8000/health</code> 200 deməlidir.
+  <code>sudo systemctl daemon-reload</code> unit faylı dəyişəndən sonra vacibdir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · jurnal və restart sınağı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>journalctl -u mekteb-erp.service -n 12 --no-pager
+sudo systemctl restart mekteb-erp.service
+sleep 1
+systemctl is-active mekteb-erp.service
+curl -sS -o /dev/null -w '/health %{http_code}\n' http://127.0.0.1:8000/health
+systemctl show mekteb-erp.service -p NRestarts -p Result --no-pager</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> journal son sətirlərində “Booting worker”
+  və <code>GET /health ... 200</code> görünür. Restart-dan sonra xidmət
+  <code>active</code>, health 200. <code>NRestarts</code> sayı 0-dan yuxarı
+  ola bilər; <code>Result=success</code>. Əgər <code>NRestarts</code>
+  sürətlə artırsa, xidmət crash-loop-dadır — jurnalı oxuyun.</div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>Unit faylı nədir və harada saxlanılır?</li>
+    <li>
+<code>daemon-reload</code> nə üçündür?</li>
+    <li>
+<code>enable --now</code> nə edir?</li>
+    <li>Unit-də hansı WSGI ünvanı yazılmalıdır?</li>
+    <li>
+<code>Restart=on-failure</code> nə deməkdir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Xidmətin tərifi: <code>/etc/systemd/system/*.service</code>.</li>
+    <li>systemd-in dəyişdirilmiş unit fayllarını yenidən oxuması üçün.</li>
+    <li>Boot-da avtomatik başlamağı aktivləşdirir və xidməti dərhal başladır.</li>
+    <li>
+<code>wsgi:application</code> (D06-dan sonra).</li>
+    <li>Proses xəta ilə çökəndə təkrarən başladılır (3 saniyə sonra).</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>status=203/EXEC</code>: ExecStart-dakı Python yolu/fayl icazəsi səhvdir.</li>
+    <li>
+<code>status=216/GROUP</code> və ya <code>User</code> xətası: istifadəçi/group adını yoxlayın.</li>
+    <li>
+<code>Active: failed</code>: <code>journalctl -u mekteb-erp -n 30 --no-pager</code> ilə Traceback-i oxuyun.</li>
+    <li>
+<code>Address already in use</code>: əl ilə başlattığınız Gunicorn hələ işləyir; Ctrl+C edin.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — Nginx HTTP reverse proxy: xarici qapı</h2>
+  <p class="lead-sm">
+    Gunicorn 127.0.0.1:8000-də yalnız VM-in özü üçün işləyir. Brauzer isə
+    əsasən 80/443 portlarına gəlir. Nginx bu “qapıçı”dır: 80-ə gələn sorğunu
+    qarşılayır, sonra daxildə 8000-ə ötürür. <code>proxy_pass</code> —
+    “sorğunu bu ünvana ötür”; <code>proxy_set_header</code> sətirləri isə
+    tətbiqə əsl istifadəçi IP-si və protokolu barədə məlumat verir.
+    Əvvəl HTTP ilə (sertifikatsız) yoxlayırıq; bu, TLS səhvlərini ayırmağı
+    asanlaşdırır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · HTTP proxy konfiqini qoy</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+sudo cp deploy/mekteb-erp.http.conf /etc/nginx/sites-available/mekteb-erp
+sudo ln -sfn /etc/nginx/sites-available/mekteb-erp /etc/nginx/sites-enabled/mekteb-erp
+sudo nginx -t
+sudo systemctl reload nginx
+curl -sS -i http://127.0.0.1/health
+curl -sS -o /dev/null -w 'HTTP / -> %{http_code}\n' http://127.0.0.1/
+sudo ss -ltnp | grep -E ':80 |:443 |:8000 '</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>nginx -t</code> “syntax is ok”,
+  <code>reload</code> uğurlu; <code>curl http://127.0.0.1/health</code> 200
+  <code>{"db":true,"status":"ok"}</code>. <code>HTTP /</code> 302 → login.
+  <code>ss</code>: 80/443 Nginx-də, 8000 hələ yalnız 127.0.0.1-də.
+  Nginx starting olmursa, <code>nginx -t</code> mesajını birinci oxuyun.</div>
+  <div class="callout warn">
+<span class="label">Nginx-də diqqət lazım olan 5 sətir</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Sətir</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<code>proxy_pass http://127.0.0.1:8000;</code>
+</td>
+<td>Sorğuyu Gunicorn-a verir.</td>
+</tr>
+        <tr>
+<td>
+<code>proxy_set_header Host $host;</code>
+</td>
+<td>Flask-ın gördüyü host adı qorunur.</td>
+</tr>
+        <tr>
+<td>
+<code>proxy_set_header X-Forwarded-For ...;</code>
+</td>
+<td>Əsl müştəri IP-si başlıqla ötürülür.</td>
+</tr>
+        <tr>
+<td>
+<code>proxy_set_header X-Forwarded-Proto $scheme;</code>
+</td>
+<td>HTTP, yoxsa HTTPS olduğunu tətbiq bilir.</td>
+</tr>
+        <tr>
+<td>
+<code>proxy_read_timeout 60s;</code>
+</td>
+<td>Gunicorn-un cavabı üçün 60 saniyə gözləmə.</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>Nginx nə üçün “reverse proxy” adlanır?</li>
+    <li>
+<code>proxy_pass</code> nə edir?</li>
+    <li>
+<code>X-Forwarded-For</code> başlığı nə daşıyır?</li>
+    <li>Nginx konfiqini dəyişdikdən sonra ilk nə yoxlanılır?</li>
+    <li>Bu mərhələdə 8000 portu xaricdən açıqdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Ön planda gələn sorğunu arxadakı tətbiqə ötürür.</li>
+    <li>Nginx-in sorğunu hansı arxa ünvana göndərəcəyini bildirir.</li>
+    <li>Əsl müştərinin IP-sini (və vasitəçi IP-lər zəncirini).</li>
+    <li>
+<code>sudo nginx -t</code> — sintaksis testi.</li>
+    <li>Xeyr; Gunicorn yalnız <code>127.0.0.1:8000</code>-də qalır, 80/443 isə Nginx-dir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>502 Bad Gateway</code>: Gunicorn işləmir; <code>systemctl status mekteb-erp</code>.</li>
+    <li>
+<code>nginx -t</code> xətası: <code>; }</code> işarələrini yoxlayın, səhifədəki konfiqi dəqiq köçürün.</li>
+    <li>
+<code>403 Forbidden</code>: <code>location /</code> və proxy sətirləri varmı?</li>
+    <li>
+<code>404</code>: proxy başqa portə gedir? <code>proxy_pass</code>-u yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — HTTPS: daxili CA və sertifikat</h2>
+  <p class="lead-sm">
+    HTTP ilə işləyir. İndi trafiki şifrələyirik. Real internetdə sertifikatı
+    Let's Encrypt kimi CA verir. Bizim VM LAN-da isə <b>daxili CA</b> yaradırıq:
+    öz kök sertifikatımız (CA) server sertifikatını imzalayır. Mac-da bu CA-ya
+    etimad etsək, brauzerde qırmızı xəbərdarlıq olmaz. Sertifikatın
+    <code>SAN</code> siyahısında <code>mekteb-erp.local</code>, <code>localhost</code>,
+    <code>127.0.0.1</code> və VM-in IP-si olmalıdır — əks halda ad uyğunsuzluğu olur.
+  </p>
+  <div class="callout note">
+<span class="label">Yeni anlayışlar: CA, SAN, HSTS</span>
+    <ul>
+      <li>
+<b>CA</b> (Certificate Authority) — sertifikat imzalayan orqan. Daxili CA = bizim öz “kök”ümüz.</li>
+      <li>
+<b>SAN</b> — sertifikatın etibarlı olduğu adlar/IP-lər: <code>subjectAltName</code>.</li>
+      <li>
+<b>HSTS</b> — brauzerə “bu saytı həmişə HTTPS ilə aç” deyən başlıq.</li>
+      <li>
+<b>self-signed</b> — özü özünü imzalayan sertifikat. Bizim halda CA imzaladığı üçün “daxili CA ilə imzalanmış” demək daha doğrudur.</li>
+    </ul>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · sertifikat yarat və Nginx-ə qoş</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+sudo bash deploy/sertifikat_yarat_07.sh
+sudo cp deploy/mekteb-erp.nginx.conf /etc/nginx/sites-available/mekteb-erp
+sudo nginx -t
+sudo systemctl reload nginx
+curl -ksS -i https://127.0.0.1/health | head -12
+curl -sS -I http://127.0.0.1/health | head -5
+openssl x509 -in /etc/mekteb-ssl/mekteb-erp.crt -noout -ext subjectAltName</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> sertifikat yarandı. <code>nginx -t</code>
+  “ok”, reload uğurlu. <code>https://127.0.0.1/health</code> — 200 (ilk dəfə
+  <code>-k</code> ilə). <code>http://127.0.0.1/health</code> indi
+  <b>301</b> qaytarır. SAN siyahısında <code>mekteb-erp.local</code>,
+  <code>localhost</code>, <code>127.0.0.1</code> və <code>192.168.252.7</code>
+  görünür. Sertifikatın <code>subject</code> CN dəyəri <code>mekteb-erp.local</code>-dir.</div>
+  <div class="callout decision">
+<span class="label">Mac-da CA-ya etimad edək (CA-faylı ilə)</span>
+    <p>CA sertifikatını Mac-a köçürüb <code>curl</code>-a göstərə bilərik:</p>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · CA faylını götür və HTTPS-i yoxla</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+scp -i backups/ssh/mekteb_vm_d02 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tariyel@192.168.252.7:/etc/mekteb-ssl/mekteb-ca.crt /tmp/mekteb-ca.crt
+curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 https://mekteb-erp.local/health
+curl -sS -o /dev/null -w 'HTTP → %{http_code} %{redirect_url}\n' http://mekteb-erp.local/health --resolve mekteb-erp.local:80:192.168.252.7</code></pre></div>
+    <p>Bununla brauzerə qırmızı xəbərdarlıq vermədən HTTPS-i yoxlamaq olur.
+    Brauzerə CA etimadı əlavə etmək üçün macOS-da “Keychain Access” →
+    Sistem etimadı; amma dərsin avtomatik validatoru <code>--cacert</code>
+    ilə işləyir, sistemə toxunmur. <code>--resolve</code> isə
+    <code>/etc/hosts</code> faylını dəyişmədən host adını IP-yə yönləndirir.</p>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>Daxili CA nədir?</li>
+    <li>SAN siyahısı nə üçün lazımdır?</li>
+    <li>HTTP indi hansı statusu qaytarır?</li>
+    <li>
+<code>curl -k</code> nə edir?</li>
+    <li>
+<code>--cacert</code> niyə <code>-k</code>-dan yaxşıdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Özümüzün yaratdığı, server sertifikatını imzalayan kök etimad mərkəzi.</li>
+    <li>Sertifikatın hansı domen və IP-lərə uyğun olduğunu göstərir.</li>
+    <li>301 — HTTPS-ə yönləndirmə.</li>
+    <li>Sertifikat yoxlamasını tamamilə söndürür (təhlükəli; yalnız test üçün).</li>
+    <li>CA-nı göstərib sertifikatı düzgün yoxlayır: şifrələməni itirmədən təsdiq edir.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>
+<code>cannot load certificate</code>: <code>/etc/mekteb-ssl/</code> faylları varmı? <code>ls -l</code>.</li>
+    <li>Brauzer “certificate not trusted”: CA-nı Mac keychain-ə əlavə edin və ya <code>--cacert</code> işlədin.</li>
+    <li>Sertifikat səhv adlıdır: SAN-də istifadə etdiyiniz ad varmı? <code>openssl x509 ... -ext subjectAltName</code>.</li>
+    <li>
+<code>curl</code> 404 verirsə: Nginx-də server_name/host uyğunsuzdur; <code>--resolve</code> ilə host başlığını yoxlayın.</li>
+  </ul>
+</details>
+  <div class="callout warn">
+<span class="label">Daxili CA-nın private key-i haqqında</span>
+    <p>
+<code>/etc/mekteb-ssl/mekteb-ca.key</code> root-a aiddir, icazəsi 600-dür.
+    Onu heç yerə paylaşmayın, Git-ə əlavə etməyin. CA key əlinə keçən istənilən
+    sertifikat yarada bilər; buna görə ehtiyat qovluğunda da diqqətli olun və
+    yalnız 600 icazəli saxlayın.</p>
+</div>
+</section>
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — UFW, portlar və Mac-dan canlı yoxlama</h2>
+  <p class="lead-sm">
+    Tətbiq işləyir; indi “kim girə bilər?” sualına cavab veririk.
+    UFW yalnız SSH (22), HTTP (80) və HTTPS (443) portlarını açıq saxlamalıdır.
+    Gunicorn-un 8000 portu yalnız 127.0.0.1-də dinləndiyi üçün kənardan
+    əlçatan deyil — onu UFW-də açmırıq. Sonda Mac-dan HTTPS ilə health,
+    redirect, login səhifəsi və girişli dashboard yoxlanılır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · UFW və port vəziyyəti</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>sudo ufw status numbered
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw status numbered
+sudo ss -ltnp | grep -E ':22 |:80 |:443 |:8000 '
+sudo lsof -nP -iTCP:8000 -sTCP:LISTEN | head -4</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>ufw status</code> <code>active</code>;
+  yalnız 22, 80, 443 açıqdır. <code>8000</code> UFW siyahısında yoxdur.
+  <code>ss</code>: 22 SSH (sshd), 80/443 nginx, 8000 isə
+  <code>127.0.0.1:8000</code> (0.0.0.0 yox!). <code>lsof</code>
+  Gunicorn-un master və 2 worker-ini göstərir.</div>
+  <div class="callout warn">
+<span class="label">8000-i UFW-də açmaq səhvdir</span>
+    <p>“İşləmir, portu açım” həvəsi ilə <code>sudo ufw allow 8000</code>
+    yazsanız, tətbiq birbaşa internetə çıxar. Gunicorn-u 8000-də
+    <code>0.0.0.0</code> etmək də yanlışdır: qarşıda Nginx-in TLS, log,
+    statik fayl, rate-limit üstünlükləri itir. Doğru model:
+    <b>yalnız Nginx xaricə, Gunicorn daxildə</b>.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · CA və HTTPS health</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+scp -i backups/ssh/mekteb_vm_d02 -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tariyel@192.168.252.7:/etc/mekteb-ssl/mekteb-ca.crt /tmp/mekteb-ca.crt
+curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 https://mekteb-erp.local/health
+curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 -o /dev/null -w 'girişsiz /: %{http_code}\n' https://mekteb-erp.local/
+curl -sS -o /dev/null -w 'HTTP: %{http_code} -> %{redirect_url}\n' --resolve mekteb-erp.local:80:192.168.252.7 http://mekteb-erp.local/health
+echo | openssl s_client -connect 192.168.252.7:443 -servername mekteb-erp.local -CAfile /tmp/mekteb-ca.crt 2>/dev/null | grep -E 'Verify return code|subject='</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> health <code>{"db":true,"status":"ok"}</code>;
+  girişsiz <code>/</code> 302; HTTP 301 → <code>https://mekteb-erp.local/...</code>;
+  <code>openssl s_client</code> <code>Verify return code: 0 (ok)</code>.
+  Bu — sertifikatın, host adının və CA zəncirinin düzgünlüyünü sübut edir.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · HTTPS üzərindən login sınağı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>BASE=https://mekteb-erp.local
+CURL="curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7"
+JAR=/tmp/mekteb_d07_cookies.txt; rm -f "$JAR"
+$CURL -c "$JAR" "$BASE/login" -o /tmp/mekteb_d07_login.html
+TOKEN=$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' /tmp/mekteb_d07_login.html | head -1)
+$CURL -b "$JAR" -c "$JAR" -D /tmp/mekteb_d07_login_headers.txt -o /tmp/mekteb_d07_login_body.html -X POST "$BASE/login" --data-urlencode "username=admin" --data-urlencode "password=DemoPass123!" --data-urlencode "csrf_token=$TOKEN"
+$CURL -b "$JAR" -c "$JAR" "$BASE/" -o /tmp/mekteb_d07_dash.html -w 'dashboard: %{http_code}\n'
+grep -o 'Sistem Administratoru' /tmp/mekteb_d07_dash.html | head -1
+grep -i '^set-cookie:' /tmp/mekteb_d07_login_headers.txt | head -1 | cut -c1-220</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> login cavabı 302, dashboard 200,
+  “Sistem Administratoru” görünür. Cookie başlığında <code>HttpOnly</code>
+  və <code>SameSite=Lax</code> olmalıdır. Bu, D06-da öyrəndiyimiz
+  cookie jar axınının Nginx+HTTPS arxasında da işlədiyini göstərir.
+  Cookie-ni xarici faylda saxlamaq qaydası eynidir (D06-dakı tələni təkrarlamayın).</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · jurnal son 10 sətir</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>journalctl -u mekteb-erp.service -n 10 --no-pager
+journalctl -u nginx.service -n 10 --no-pager
+sudo tail -5 /var/log/nginx/access.log
+sudo tail -5 /var/log/nginx/error.log</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>journalctl -u mekteb-erp</code> içində
+  son Mac sorğuları <code>GET /health ... 200</code>, <code>GET /login ... 200</code>,
+  <code>POST /login ... 302</code>, <code>GET / ... 200</code> görünür.
+  <code>nginx/access.log</code> da həmin sorğuları göstərir: Nginx → Gunicorn yolu.
+  <code>nginx/error.log</code> boş və ya köhnə/siyahıdakı xəbərlər olmalıdır.</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>UFW-də hansı portlar açıq olmalıdır?</li>
+    <li>Nə üçün 8000 portunu UFW-də açmırıq?</li>
+    <li>
+<code>--resolve</code> nə edir?</li>
+    <li>Nə üçün <code>--cacert</code> istifadə edirik?</li>
+    <li>HTTPS-də login uğurlu olduğunu necə yoxlayırıq?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>22 (SSH), 80 (HTTP redirect), 443 (HTTPS).</li>
+    <li>Gunicorn yalnız 127.0.0.1-də olmalıdır; xaricə çıxış Nginx-dən keçir.</li>
+    <li>
+<code>mekteb-erp.local</code> adını <code>/etc/hosts</code> dəyişmədən verilən IP-yə bağlayır.</li>
+    <li>Daxili CA-nın imzasını yoxlayıb sertifikata etimad etmək üçün.</li>
+    <li>login POST 302, dashboard 200, “Sistem Administratoru” və cookie başlığı.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>UFW SSH-ı bağladısa: UTM konsolundan <code>sudo ufw allow OpenSSH</code>; ilk dəfə qoşmazdan əvvəl SSH qaydasının olduğuna əmin olun.</li>
+    <li>
+<code>curl: (60) SSL certificate problem</code>: <code>--cacert /tmp/mekteb-ca.crt</code> əlavə edin.</li>
+    <li>
+<code>Could not resolve host</code>: <code>--resolve</code> hissəsini unutmusunuz.</li>
+    <li>Nginx 502: <code>systemctl status mekteb-erp</code>; Gunicorn servisi işləyirmi?</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Reboot, yeniləmə, rollback və yekun qəbul</h2>
+  <p class="lead-sm">
+    Server “indiyə qədər işləyirdi” demək kifayət deyil. Əsl sınaq:
+    serveri yenidən başlat, SSH-ın və xidmətin öz-özünə qalxmasını yoxla.
+    Sonra gələcək yeniləmə prosedurunu yaz: Mac-da commit/push → VM-də
+    <code>git pull --ff-only</code> → gerekirse pip → <code>systemctl restart</code> →
+    health. Və nəhayət, problemli versiyadan geri qayıtma yolunu göstər.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · reboot əvvəli yoxlama</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>systemctl is-enabled mekteb-erp.service
+systemctl is-enabled nginx
+systemctl is-enabled postgresql@18-main.service
+systemctl is-active mekteb-erp.service nginx postgresql@18-main.service
+sudo systemctl reboot</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> üçü də <code>enabled</code>, üçü də
+  <code>active</code> olmalıdır. <code>reboot</code> göndərdikdən sonra SSH
+  bağlantısı qırılır. 20–60 saniyə gözləyib aşağıdakı Mac yoxlamasını
+  işlədin.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · VM qalxandan sonra</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>for i in $(seq 1 30); do
+  if ssh -i backups/ssh/mekteb_vm_d02 -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=3 tariyel@192.168.252.7 'systemctl is-active mekteb-erp.service' 2>/dev/null | grep -q active; then echo 'VM hazırdır'; break; fi
+  sleep 2
+done
+curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 https://mekteb-erp.local/health</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> “VM hazırdır” və <code>{"db":true,"status":"ok"}</code>.
+  Reboot-dan sonra heç bir əlavə əmr sizə lazım olmamalıdır: systemd
+  <code>mekteb-erp.service</code>-i, nginx-i və PostgreSQL-i özü başladır.
+  Bu, “deploy bitdi” deməyin ən yaxşı sübutudur.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Normal yeniləmə axını — Mac → GitHub → VM</b></span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code># 1. Mac-da: dəyişikliyi commit edib push et
+cd ~/mekteb-erp
+git add fayl_adı
+git commit -m "Dərs 07: ..."
+git push
+
+# 2. VM SSH: kodu çək, restart et, yoxla
+cd ~/mekteb-erp
+git pull --ff-only
+.venv/bin/python -m pip install -r requirements.txt
+sudo systemctl restart mekteb-erp.service
+systemctl is-active mekteb-erp.service
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/health
+journalctl -u mekteb-erp.service -n 8 --no-pager</code></pre></div>
+  <div class="callout decision">
+<span class="label">Yeniləməni geri qaytarma (rollback)</span>
+    <ol>
+      <li>
+<code>git log --oneline -5</code> ilə əvvəlki commit-i tapın: məsələn <code>dae2d2b</code>.</li>
+      <li>
+<code>git reset --hard dae2d2b</code> — kodu həmin commit-ə qaytarır.</li>
+      <li>
+<code>sudo systemctl restart mekteb-erp.service</code> və health yoxla.</li>
+      <li>Mümkünsə, normal yolla geri qaytarmag üçün <code>git revert</code> də işlədə bilərsiniz: tarixçə pozulmur, yeni əks commit yaranır.</li>
+    </ol>
+    <p>Yeni versiya çökəndə ilk iş logdur: <code>journalctl -u mekteb-erp -n 50 --no-pager</code>.
+    Səbəbi görüb düzəltmədən “yenidən başlat” etmək, az sonra eyni səhvi təkrarlayacaq.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · son qəbul yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+git log --oneline --decorate -2
+git status -sb
+systemctl is-active mekteb-erp nginx postgresql@18-main.service
+systemctl show mekteb-erp.service -p ExecStart -p NRestarts --no-pager
+sudo ss -ltnp | grep -E ':80 |:443 |:8000 '
+sudo ufw status | head -12
+curl -sS http://127.0.0.1:8000/health</code></pre></div>
+  <div class="verify">
+<b>Yoxlama:</b> <code>git status</code> təmiz; servislər
+  active; <code>ExecStart</code> <code>wsgi:application</code>;
+  80/443 Nginx, 8000 yalnız 127.0.0.1; UFW yalnız 22/80/443;
+  health 200. “Dərs 07 qəbul olunub”.</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>Reboot-dan sonra xidmətin qalxmasını nə təmin edir?</li>
+    <li>Yeniləmədən əvvəl/sonra hansı yoxlamalar var?</li>
+    <li>Problemli versiyanı necə geri qaytarırıq?</li>
+    <li>Xəta olsa ilk olaraq nə oxuyuruq?</li>
+    <li>Dərs 07-nin son qəbul meyarları nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>systemctl enable</code> edilmiş unit faylları (Gunicorn, Nginx, PostgreSQL).</li>
+    <li>
+<code>git pull --ff-only</code>, tələb olunarsa pip, <code>systemctl restart</code>, health və journal.</li>
+    <li>
+<code>git reset --hard &lt;əvvəlki commit&gt;</code> və ya <code>git revert</code>; sonra restart.</li>
+    <li>
+<code>journalctl -u mekteb-erp.service -n 50 --no-pager</code>.</li>
+    <li>Servislər active, HTTPS 200, 8000 yalnız local, UFW 22/80/443, reboot-dan sonra işlək.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — 50 deploy əmri</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Əmr</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>ssh -i ~/mekteb-erp/backups/ssh/mekteb_vm_d02 tariyel@192.168.252.7</code>
+</td>
+<td>VM-ə SSH giriş.</td>
+</tr>
+      <tr>
+<td>
+<code>hostname -I</code>
+</td>
+<td>VM-in IP ünvanı.</td>
+</tr>
+      <tr>
+<td>
+<code>uname -m</code>
+</td>
+<td>CPU arxitekturası (aarch64).</td>
+</tr>
+      <tr>
+<td>
+<code>systemctl list-units --type=service --all 'mekteb*'</code>
+</td>
+<td>Məktəb xidmətləri.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ss -ltnp | grep -E ':80 |:443 |:8000 '</code>
+</td>
+<td>Açıq portlar və proseslər.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl stop mekteb-erp.service</code>
+</td>
+<td>Xidməti dayandır.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl start mekteb-erp.service</code>
+</td>
+<td>Xidməti başlat.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl restart mekteb-erp.service</code>
+</td>
+<td>Xidməti yenidən başlat.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl enable --now mekteb-erp.service</code>
+</td>
+<td>Avtomatik başlatmanı qoş, indi başlat.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl disable --now mekteb.service</code>
+</td>
+<td>Köhnə xidməti söndür və boot-dan çıxar.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl daemon-reload</code>
+</td>
+<td>Unit fayllarını yenidən oxu.</td>
+</tr>
+      <tr>
+<td>
+<code>systemctl status mekteb-erp.service --no-pager</code>
+</td>
+<td>Xidmətin statusu.</td>
+</tr>
+      <tr>
+<td>
+<code>systemctl is-enabled mekteb-erp.service</code>
+</td>
+<td>Boot-da başlayırmı?</td>
+</tr>
+      <tr>
+<td>
+<code>systemctl is-active mekteb-erp.service</code>
+</td>
+<td>Hazırda işləyirmi?</td>
+</tr>
+      <tr>
+<td>
+<code>systemctl show mekteb-erp.service -p ExecStart</code>
+</td>
+<td>ExecStart nədir?</td>
+</tr>
+      <tr>
+<td>
+<code>journalctl -u mekteb-erp.service -n 50 --no-pager</code>
+</td>
+<td>Son 50 log sətri.</td>
+</tr>
+      <tr>
+<td>
+<code>journalctl -u mekteb-erp.service -f</code>
+</td>
+<td>Canlı log izləmə.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo cp deploy/mekteb-erp.service /etc/systemd/system/</code>
+</td>
+<td>Unit faylını quraşdır.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo cp deploy/mekteb-erp.nginx.conf /etc/nginx/sites-available/mekteb-erp</code>
+</td>
+<td>Nginx saytını quraşdır.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ln -sfn /etc/nginx/sites-available/mekteb-erp /etc/nginx/sites-enabled/mekteb-erp</code>
+</td>
+<td>Saytı aktiv et.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo nginx -t</code>
+</td>
+<td>Nginx konfiq sintaksisi.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl reload nginx</code>
+</td>
+<td>Nginx-i yenilə.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl restart nginx</code>
+</td>
+<td>Nginx-i yenidən başlat.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -i http://127.0.0.1/health</code>
+</td>
+<td>HTTP health testi.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -k -sS -i https://127.0.0.1/health</code>
+</td>
+<td>HTTPS health (sertifikat yoxlanmadan).</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS --cacert /tmp/mekteb-ca.crt --resolve mekteb-erp.local:443:192.168.252.7 https://mekteb-erp.local/health</code>
+</td>
+<td>CA ilə düzgün HTTPS testi.</td>
+</tr>
+      <tr>
+<td>
+<code>curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' http://mekteb-erp.local/</code>
+</td>
+<td>HTTP → HTTPS yönləndirmə.</td>
+</tr>
+      <tr>
+<td>
+<code>openssl x509 -in /etc/mekteb-ssl/mekteb-erp.crt -noout -ext subjectAltName</code>
+</td>
+<td>SAN siyahısı.</td>
+</tr>
+      <tr>
+<td>
+<code>openssl s_client -connect 192.168.252.7:443 -servername mekteb-erp.local -CAfile /tmp/mekteb-ca.crt</code>
+</td>
+<td>TLS əl sıxma və sertifikat.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo bash deploy/sertifikat_yarat_07.sh</code>
+</td>
+<td>Daxili CA + server sertifikatı.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ufw status numbered</code>
+</td>
+<td>Firewall qaydaları.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ufw allow OpenSSH</code>
+</td>
+<td>SSH portu (22).</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ufw allow 80/tcp</code>
+</td>
+<td>HTTP portu.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo ufw allow 443/tcp</code>
+</td>
+<td>HTTPS portu.</td>
+</tr>
+      <tr>
+<td>
+<code>pg_dump -h 127.0.0.1 -U mekteb_app -d mekteb_erp --format=custom -f ...</code>
+</td>
+<td>DB dump ehtiyatı.</td>
+</tr>
+      <tr>
+<td>
+<code>pg_restore --list fayl.dump</code>
+</td>
+<td>Dump-ın məzmununu siyahıla.</td>
+</tr>
+      <tr>
+<td>
+<code>git stash push -u -m "D07-ehtiyat"</code>
+</td>
+<td>VM-dəki commit edilməmiş faylları saxla.</td>
+</tr>
+      <tr>
+<td>
+<code>git stash list</code>
+</td>
+<td>Stash siyahısı.</td>
+</tr>
+      <tr>
+<td>
+<code>git remote set-url origin URL</code>
+</td>
+<td>Remote URL-ni dəyiş.</td>
+</tr>
+      <tr>
+<td>
+<code>git remote -v</code>
+</td>
+<td>Remote URL-ləri göstər.</td>
+</tr>
+      <tr>
+<td>
+<code>git fetch origin</code>
+</td>
+<td>v2 tarixçəsini gətir.</td>
+</tr>
+      <tr>
+<td>
+<code>git reset --hard origin/main</code>
+</td>
+<td>main-i v2-yə bərabərləşdir.</td>
+</tr>
+      <tr>
+<td>
+<code>git pull --ff-only</code>
+</td>
+<td>Yalnız təhlükəsiz yeniləmə.</td>
+</tr>
+      <tr>
+<td>
+<code>git revert HEAD</code>
+</td>
+<td>Son commit-i təhlükəsiz ləğv et.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/python -m pip install -r requirements.txt</code>
+</td>
+<td>Paketləri yenilə.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/python -m pip check</code>
+</td>
+<td>Paket uyğunsuzluğunu yoxla.</td>
+</tr>
+      <tr>
+<td>
+<code>.venv/bin/python -c "from wsgi import application; print(len(list(application.url_map.iter_rules())))"</code>
+</td>
+<td>WSGI import və 19 route.</td>
+</tr>
+      <tr>
+<td>
+<code>sudo systemctl reboot</code>
+</td>
+<td>VM-i yenidən başlat.</td>
+</tr>
+      <tr>
+<td>
+<code>ls -l /etc/mekteb-ssl</code>
+</td>
+<td>Sertifikat qovluğu.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="section" id="elave-b">
+<h2><span class="reqem">Ə</span> Əlavə B — deploy faylları və validator (tam kod)</h2>
+<p class="lead-sm">Bu fayllar repo-dadır; aşağıda oxumaq üçün verilir. <code>deploy/</code> faylları VM-də <code>sudo</code> ilə quraşdırılır; validator isə yalnız yerli yoxlamadır.</p>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>deploy/mekteb-erp.service</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Dərs 07 — Mekteb ERP Gunicorn xidməti.
+# Quraşdırma: sudo cp deploy/mekteb-erp.service /etc/systemd/system/
+[Unit]
+Description=Mekteb ERP — Gunicorn (Dərs 07)
+After=network-online.target postgresql@18-main.service
+Wants=network-online.target
+Requires=postgresql@18-main.service
+
+[Service]
+Type=simple
+User=tariyel
+Group=tariyel
+WorkingDirectory=/home/tariyel/mekteb-erp
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/tariyel/mekteb-erp/.venv/bin/gunicorn --config /home/tariyel/mekteb-erp/gunicorn.conf.py wsgi:application
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGQUIT
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mekteb-erp
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>deploy/mekteb-erp.http.conf</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Dərs 07 — Nginx: əvvəl HTTP ilə tək proxy (m6).
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    server_tokens off;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 5s;
+    }
+}</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>deploy/mekteb-erp.nginx.conf</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code># Dərs 07 — Nginx: HTTP → HTTPS + Gunicorn reverse proxy.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+
+    server_tokens off;
+
+    ssl_certificate     /etc/mekteb-ssl/mekteb-erp.crt;
+    ssl_certificate_key /etc/mekteb-ssl/mekteb-erp.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header X-Content-Type-Options &quot;nosniff&quot; always;
+    add_header X-Frame-Options &quot;SAMEORIGIN&quot; always;
+    add_header Referrer-Policy &quot;strict-origin-when-cross-origin&quot; always;
+    add_header Strict-Transport-Security &quot;max-age=31536000&quot; always;
+
+    client_max_body_size 4m;
+
+    location ~ /\. {
+        deny all;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_set_header Connection &quot;&quot;;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 5s;
+    }
+}</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>deploy/sertifikat_yarat_07.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 07 — daxili CA və server sertifikatı.
+# İstifadə (VM-də): sudo bash deploy/sertifikat_yarat_07.sh
+set -euo pipefail
+
+cd &quot;$(dirname &quot;$0&quot;)/..&quot;
+IP4=&quot;$(hostname -I | awk &#x27;{print $1}&#x27;)&quot;
+if [[ -z &quot;$IP4&quot; ]]; then echo &quot;❌ IPv4 tapılmadı&quot;; exit 1; fi
+
+SSL_DIR=/etc/mekteb-ssl
+sudo install -d -m 755 -o root -g root &quot;$SSL_DIR&quot;
+
+if [[ ! -s &quot;$SSL_DIR/mekteb-ca.crt&quot; || ! -s &quot;$SSL_DIR/mekteb-ca.key&quot; ]]; then
+  sudo openssl req -x509 -newkey rsa:4096 -nodes -sha256 -days 3650 \
+    -keyout &quot;$SSL_DIR/mekteb-ca.key&quot; -out &quot;$SSL_DIR/mekteb-ca.crt&quot; \
+    -subj &quot;/C=AZ/O=Mekteb ERP/CN=Mekteb ERP Internal CA&quot;
+  echo &quot;✅ Daxili CA yaradıldı&quot;
+else
+  echo &quot;✅ Mövcud daxili CA istifadə edilir&quot;
+fi
+
+sudo openssl req -new -newkey rsa:4096 -nodes -sha256 \
+  -keyout &quot;$SSL_DIR/mekteb-erp.key&quot; -out &quot;$SSL_DIR/mekteb-erp.csr&quot; \
+  -subj &quot;/C=AZ/O=Mekteb ERP/CN=mekteb-erp.local&quot;
+
+sudo tee &quot;$SSL_DIR/mekteb-erp.ext&quot; &gt;/dev/null &lt;&lt;EXT
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+subjectAltName=@alt_names
+
+[alt_names]
+DNS.1=mekteb-erp.local
+DNS.2=localhost
+IP.1=127.0.0.1
+IP.2=${IP4}
+EXT
+
+sudo openssl x509 -req -in &quot;$SSL_DIR/mekteb-erp.csr&quot; \
+  -CA &quot;$SSL_DIR/mekteb-ca.crt&quot; -CAkey &quot;$SSL_DIR/mekteb-ca.key&quot; \
+  -CAcreateserial -days 825 -sha256 \
+  -extfile &quot;$SSL_DIR/mekteb-erp.ext&quot; \
+  -out &quot;$SSL_DIR/mekteb-erp.crt&quot; &gt;/dev/null
+
+sudo chmod 600 &quot;$SSL_DIR/mekteb-ca.key&quot; &quot;$SSL_DIR/mekteb-erp.key&quot;
+sudo chmod 644 &quot;$SSL_DIR/mekteb-ca.crt&quot; &quot;$SSL_DIR/mekteb-erp.crt&quot; \
+              &quot;$SSL_DIR/mekteb-erp.ext&quot; &quot;$SSL_DIR/mekteb-erp.csr&quot;
+sudo install -m 644 &quot;$SSL_DIR/mekteb-ca.crt&quot; /usr/local/share/ca-certificates/mekteb-erp-ca.crt
+sudo update-ca-certificates &gt;/dev/null
+
+openssl verify -CAfile &quot;$SSL_DIR/mekteb-ca.crt&quot; &quot;$SSL_DIR/mekteb-erp.crt&quot;
+openssl x509 -in &quot;$SSL_DIR/mekteb-erp.crt&quot; -noout -subject -issuer -dates
+openssl x509 -in &quot;$SSL_DIR/mekteb-erp.crt&quot; -noout -ext subjectAltName
+echo &quot;✅ Sertifikat hazırdır. SAN-da IP: $IP4&quot;</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/yoxlama_07.py</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Dərs 07 — VM-ə deploy (systemd, Nginx, HTTPS) validatoru.
+
+Yalnız yerli faylları və deploy konfiqlərini oxuyur; VM-də heç nə
+dəyişmir, sudo istəmir. VM-də əl əməliyyatları üçün Dərs 07 səhifəsindəki
+mərhələləri izləyin.
+&quot;&quot;&quot;
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+passed = 0
+failed = 0
+
+
+def section(title):
+    print(&quot;\n&quot; + title)
+    print(&quot;-&quot; * len(title))
+
+
+def check(cond, msg):
+    global passed, failed
+    if cond:
+        passed += 1
+        print(f&quot;  [PASS] {msg}&quot;)
+    else:
+        failed += 1
+        print(f&quot;  [FAIL] {msg}&quot;)
+    return bool(cond)
+
+
+print(&quot;=&quot; * 72)
+print(&quot;MƏKTƏB ERP — DƏRS 07 YOXLAMASI (VM deploy / Nginx / systemd / HTTPS)&quot;)
+print(&quot;=&quot; * 72)
+
+section(&quot;1. FAYLLAR VƏ SƏHİFƏ&quot;)
+files = [&quot;dersler/ders_07.html&quot;, &quot;scripts/yoxlama_07.py&quot;,
+         &quot;scripts/tam_yukleme_yoxlama_07.sh&quot;,
+         &quot;deploy/mekteb-erp.service&quot;, &quot;deploy/mekteb-erp.nginx.conf&quot;,
+         &quot;deploy/mekteb-erp.http.conf&quot;, &quot;deploy/sertifikat_yarat_07.sh&quot;,
+         &quot;deploy/README.md&quot;, &quot;docs/ders07_vm_deploy.md&quot;]
+for f in files:
+    check((ROOT / f).is_file(), f&quot;fayl var: {f}&quot;)
+
+page = (ROOT / &quot;dersler/ders_07.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+lines = len(page.splitlines())
+check(lines &gt;= 1700, f&quot;Dərs 07 səhifəsi 1700+ sətir (faktiki {lines})&quot;)
+for sid in [&quot;giris&quot;, &quot;qaydalar&quot;] + [f&quot;m{i}&quot; for i in range(10)] + [&quot;sozluk&quot;, &quot;elave-a&quot;]:
+    check(f&#x27;id=&quot;{sid}&quot;&#x27; in page, f&quot;bölmə var: {sid}&quot;)
+check(page.count(&#x27;class=&quot;tests&quot;&#x27;) == 10, &quot;10 test bloku var&quot;)
+qc = [len(re.findall(r&quot;&lt;li&gt;&quot;, m.group(1).split(&quot;&lt;details&gt;&quot;)[0]))
+      for m in re.finditer(r&#x27;&lt;div class=&quot;tests&quot;&gt;(.*?)&lt;/div&gt;&#x27;, page, re.S)]
+check(len(qc) == 10 and all(n == 5 for n in qc), f&quot;10×5 = 50 sual (faktiki {sum(qc)})&quot;)
+for term in [&quot;systemd&quot;, &quot;Nginx&quot;, &quot;wsgi:application&quot;, &quot;UFW&quot;, &quot;HTTPS&quot;, &quot;SSL&quot;]:
+    check(term.lower() in page.lower(), f&quot;səhifədə mövzu var: {term}&quot;)
+# wsgi:application check is separate exact token
+check(&quot;wsgi:application&quot; in page, &quot;səhifədə wsgi:application ünvanı var&quot;)
+
+bad = []
+for value in re.findall(r&#x27;(?:href|src)=&quot;([^&quot;]+)&quot;&#x27;, page):
+    if value.startswith((&quot;http&quot;, &quot;#&quot;, &quot;mailto:&quot;)):
+        continue
+    if not (ROOT / &quot;dersler&quot; / value).exists():
+        bad.append(value)
+check(not bad, f&quot;nisbi linklər mövcuddur ({len(bad)} sınıq)&quot;)
+for b in bad:
+    print(&quot;   &quot;, b)
+
+index = (ROOT / &quot;dersler/index.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_07.html&quot;&#x27; in index and &quot;Dərs 07 · hazır&quot; in index,
+      &quot;index-də Dərs 07 kartı hazırdır&quot;)
+d6 = (ROOT / &quot;dersler/ders_06.html&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;href=&quot;ders_07.html&quot;&#x27; in d6, &quot;Dərs 06-dan Dərs 07-yə link var&quot;)
+readme = (ROOT / &quot;README.md&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;Dərs 07&quot; in readme, &quot;README Dərs 07-ni qeyd edir&quot;)
+
+section(&quot;2. systemd UNIT FAYLI&quot;)
+unit = (ROOT / &quot;deploy/mekteb-erp.service&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;[Unit]&quot;, &quot;[Service]&quot;, &quot;[Install]&quot;, &quot;User=tariyel&quot;,
+              &quot;WorkingDirectory=/home/tariyel/mekteb-erp&quot;,
+              &quot;After=network-online.target&quot;,
+              &quot;Description=Mekteb ERP&quot;, &quot;Restart=on-failure&quot;,
+              &quot;NoNewPrivileges=true&quot;, &quot;StandardOutput=journal&quot;,
+              &quot;ExecStart=/home/tariyel/mekteb-erp/.venv/bin/gunicorn&quot;,
+              &quot;wsgi:application&quot;, &quot;WantedBy=multi-user.target&quot;]:
+    check(token in unit, f&quot;unit-də var: {token}&quot;)
+check(&quot;.venv/bin/gunicorn&quot; in unit and &quot;--config&quot; in unit and &quot;gunicorn.conf.py&quot; in unit,
+      &quot;unit ExecStart gunicorn + config göstərir&quot;)
+check(not re.search(r&quot;wsgi:app(?![a-z])&quot;, unit), &quot;unit köhnə wsgi:app ünvanını işlətmir&quot;)
+
+section(&quot;3. NGINX HTTP VƏ HTTPS KONFİQLƏRİ&quot;)
+http = (ROOT / &quot;deploy/mekteb-erp.http.conf&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&quot;listen 80&quot; in http and &quot;proxy_pass http://127.0.0.1:8000&quot; in http,
+      &quot;HTTP konfiq 80-dən 127.0.0.1:8000-ə proxy edir&quot;)
+check(&quot;ssl_certificate&quot; not in http, &quot;HTTP konfiq hələ TLS tələb etmir&quot;)
+
+ng = (ROOT / &quot;deploy/mekteb-erp.nginx.conf&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;listen 80&quot;, &quot;listen 443 ssl&quot;, &quot;ssl_certificate&quot;,
+              &quot;ssl_certificate_key&quot;, &quot;/etc/mekteb-ssl/mekteb-erp.crt&quot;,
+              &quot;return 301 https://$host$request_uri&quot;,
+              &quot;proxy_pass http://127.0.0.1:8000&quot;,
+              &quot;proxy_set_header Host $host&quot;,
+              &quot;X-Forwarded-For&quot;, &quot;X-Forwarded-Proto&quot;,
+              &quot;X-Content-Type-Options&quot;, &quot;Strict-Transport-Security&quot;,
+              &quot;client_max_body_size&quot;]:
+    check(token in ng, f&quot;nginx-də var: {token}&quot;)
+check(&quot;ssl_protocols TLSv1.2 TLSv1.3&quot; in ng, &quot;TLS 1.2 + TLS 1.3 aktivdir&quot;)
+check(&quot;location /&quot; in ng, &quot;location / proxy bloku var&quot;)
+
+section(&quot;4. SERTİFİKAT VƏ TƏHLÜKƏSİZLİK&quot;)
+cert = (ROOT / &quot;deploy/sertifikat_yarat_07.sh&quot;).read_text(encoding=&quot;utf-8&quot;)
+for token in [&quot;mekteb-ca.crt&quot;, &quot;mekteb-erp.crt&quot;, &quot;mekteb-erp.key&quot;,
+              &quot;subjectAltName&quot;, &quot;mekteb-erp.local&quot;, &quot;IP.2=&quot;, &quot;openssl verify&quot;,
+              &quot;update-ca-certificates&quot;, &quot;chmod 600&quot;]:
+    check(token in cert, f&quot;sertifikat skriptində var: {token}&quot;)
+check(os.access(ROOT / &quot;deploy/sertifikat_yarat_07.sh&quot;, os.X_OK), &quot;sertifikat skripti icra olunandır&quot;)
+gc = (ROOT / &quot;gunicorn.conf.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+check(&#x27;bind = &quot;127.0.0.1:8000&quot;&#x27; in gc or &quot;bind = &#x27;127.0.0.1:8000&#x27;&quot; in gc,
+      &quot;gunicorn.conf.py 127.0.0.1:8000 bind edir&quot;)
+check(&quot;UFW&quot; in page and &quot;ufw allow 443/tcp&quot; in page, &quot;UFW və 443 qaydası sənəddədir&quot;)
+
+section(&quot;5. SİNTAKSİS&quot;)
+for f in [&quot;wsgi.py&quot;, &quot;gunicorn.conf.py&quot;, &quot;scripts/yoxlama_07.py&quot;]:
+    r = subprocess.run([sys.executable, &quot;-m&quot;, &quot;py_compile&quot;, f], cwd=ROOT,
+                       text=True, capture_output=True)
+    check(r.returncode == 0, f&quot;py_compile uğurlu: {f}&quot;)
+r = subprocess.run([&quot;bash&quot;, &quot;-n&quot;, &quot;deploy/sertifikat_yarat_07.sh&quot;], cwd=ROOT,
+                   text=True, capture_output=True)
+check(r.returncode == 0, &quot;sertifikat skripti bash -n xətasızdır&quot;)
+
+try:
+    import runpy
+    c = runpy.run_path(&quot;gunicorn.conf.py&quot;)
+    check(c.get(&quot;workers&quot;) == 2 and c.get(&quot;bind&quot;) == &quot;127.0.0.1:8000&quot;,
+          &quot;gunicorn.conf.py: 2 worker, 127.0.0.1:8000&quot;)
+except Exception as exc:
+    check(False, f&quot;gunicorn.conf.py oxunmur: {exc}&quot;)
+
+section(&quot;6. DEPLOY TƏLİMATI&quot;)
+check(&quot;ssh &quot; in page and &quot;192.168.252.7&quot; in page, &quot;SSH və VM IP təlimati var&quot;)
+check(&quot;systemctl enable --now mekteb-erp.service&quot; in page, &quot;enable --now təlimati var&quot;)
+check(&quot;sudo nginx -t&quot; in page and &quot;systemctl reload nginx&quot; in page, &quot;nginx -t + reload var&quot;)
+check(&quot;journalctl -u mekteb-erp&quot; in page, &quot;journalctl təlimati var&quot;)
+check(&quot;git pull --ff-only&quot; in page, &quot;yeniləmə axını (git pull --ff-only) var&quot;)
+check(&quot;rollback&quot; in page.lower(), &quot;rollback bölməsi var&quot;)
+
+print(&quot;\n&quot; + &quot;=&quot; * 72)
+print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)
+print(&quot;=&quot; * 72)
+if failed:
+    print(&quot;Yuxarıdakı [FAIL] sətirlərini düzəldin və skripti yenidən işlədin.&quot;)
+    sys.exit(1)
+print(&quot;DƏRS 07 DEPLOY KONFİQLƏRİ HAZIRDIR: systemd, Nginx, HTTPS, UFW təlimatları.&quot;)
+sys.exit(0)</code></pre>
+</div>
+
+<div class="codeblock wrap-lines">
+<div class="codehead"><span class="label"><b>Fayl:</b> <code>scripts/tam_yukleme_yoxlama_07.sh</code></span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 07 — VM-ə deploy (systemd, Nginx, HTTPS) yoxlaması.
+#   bash scripts/tam_yukleme_yoxlama_07.sh --qur
+#   bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
+set -euo pipefail
+ROOT=&quot;${HOME}/mekteb-erp&quot;
+MODE=&quot;${1:---yoxla}&quot;
+if [[ &quot;$MODE&quot; != &quot;--qur&quot; &amp;&amp; &quot;$MODE&quot; != &quot;--yoxla&quot; ]]; then
+  echo &quot;İstifadə: $0 [--qur|--yoxla]&quot;; exit 2
+fi
+cd &quot;$ROOT&quot; || { echo &quot;❌ Layihə qovluğu tapılmadı: $ROOT&quot;; exit 1; }
+if [[ &quot;$MODE&quot; == &quot;--qur&quot; ]]; then
+  .venv/bin/python -m pip install -r requirements.txt
+  .venv/bin/python -m pip check
+fi
+exec .venv/bin/python scripts/yoxlama_07.py</code></pre>
+</div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 07</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>deploy</td>
+<td>Tətbiqi işləyən serverdə qurmaq, xidmətə çevirmək.</td>
+</tr>
+      <tr>
+<td>systemd</td>
+<td>Linux xidmətlərini idarə edən sistem.</td>
+</tr>
+      <tr>
+<td>unit faylı</td>
+<td>
+<code>/etc/systemd/system/*.service</code> — xidmətin tərifi.</td>
+</tr>
+      <tr>
+<td>daemon-reload</td>
+<td>systemd-in unit fayllarını yenidən oxuması.</td>
+</tr>
+      <tr>
+<td>enable</td>
+<td>Boot-da avtomatik başlatmaya əlavə etmə.</td>
+</tr>
+      <tr>
+<td>start / stop / restart</td>
+<td>Xidməti başlatmaq / dayandırmaq / yenidən başlatmaq.</td>
+</tr>
+      <tr>
+<td>journalctl</td>
+<td>systemd jurnalını oxumaq aləti.</td>
+</tr>
+      <tr>
+<td>unit dependency</td>
+<td>“After=”, “Requires=” — hansı xidmətdən sonra.</td>
+</tr>
+      <tr>
+<td>Restart=on-failure</td>
+<td>Xəta ilə çökəndə yenidən başlatma.</td>
+</tr>
+      <tr>
+<td>reverse proxy</td>
+<td>Qarşıdakı sorğuyu arxadakı tətbiqə ötürən server.</td>
+</tr>
+      <tr>
+<td>Nginx</td>
+<td>Yüksək performanslı veb server / reverse proxy.</td>
+</tr>
+      <tr>
+<td>proxy_pass</td>
+<td>Nginx-in sorğunu hansı arxa ünvana ötürdüyü direktiv.</td>
+</tr>
+      <tr>
+<td>upstream</td>
+<td>Nginx konfiqində arxa server(lər) bloku.</td>
+</tr>
+      <tr>
+<td>X-Forwarded-For</td>
+<td>Müştərinin əsl IP-sini ötürən başlıq.</td>
+</tr>
+      <tr>
+<td>HTTPS</td>
+<td>TLS ilə şifrələnmiş HTTP.</td>
+</tr>
+      <tr>
+<td>TLS</td>
+<td>Transport Layer Security — şifrəli rabitə protokolu.</td>
+</tr>
+      <tr>
+<td>CA</td>
+<td>Certificate Authority — sertifikat imzalayan orqan.</td>
+</tr>
+      <tr>
+<td>daxili CA</td>
+<td>Özümüzün yaratdığı CA.</td>
+</tr>
+      <tr>
+<td>self-signed sertifikat</td>
+<td>Öz-özünü imzalayan sertifikat (bizim CA imzalayır).</td>
+</tr>
+      <tr>
+<td>SAN</td>
+<td>Sertifikatın etibarlı olduğu ad/IP siyahısı.</td>
+</tr>
+      <tr>
+<td>HSTS</td>
+<td>Brauzerə yalnız HTTPS-dən istifadəni məcbur edən başlıq.</td>
+</tr>
+      <tr>
+<td>UFW</td>
+<td>Ubuntu Firewall.</td>
+</tr>
+      <tr>
+<td>yönləndirmə (301)</td>
+<td>HTTP → HTTPS daimi yönləndirmə.</td>
+</tr>
+      <tr>
+<td>staging</td>
+<td>Canlıdan əvvəl yoxlama mühiti.</td>
+</tr>
+      <tr>
+<td>rollback</td>
+<td>Əvvəlki işlək versiyaya qaytarma.</td>
+</tr>
+      <tr>
+<td>WSGI</td>
+<td>Python tətbiqi ilə server arasındakı interfeys.</td>
+</tr>
+      <tr>
+<td>worker</td>
+<td>Gunicorn-un sorğu cavablandıran işçi prosesi.</td>
+</tr>
+      <tr>
+<td>bind</td>
+<td>Gunicorn-un hansı IP:portu dinlədiyi.</td>
+</tr>
+      <tr>
+<td>127.0.0.1</td>
+<td>Yalnız bu serverin özünün daxil olduğu loopback ünvanı.</td>
+</tr>
+      <tr>
+<td>0.0.0.0</td>
+<td>Bütün şəbəkə interfeysləri — biz istifadə etmirik.</td>
+</tr>
+      <tr>
+<td>ExecStart</td>
+<td>systemd-in işə saldığı əsas əmr.</td>
+</tr>
+      <tr>
+<td>WorkingDirectory</td>
+<td>Xidmətin işlədiyi qovluq.</td>
+</tr>
+      <tr>
+<td>EnvironmentFile</td>
+<td>Dəyişənləri fayldan oxumaq (bizim .env dotenv ilə oxunur).</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 07 — VM-ə deploy: systemd, Nginx, HTTPS.</b>
+     Məktəb ERP · Mac-first kurs · 26 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_06.html">Dərs 06</a> · <a href="ders_05.html">Dərs 05</a>.</p>
+  <p class="footnote">Bu dərslə əsas Mac-first kurs tamamlanır.</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

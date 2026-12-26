@@ -12,6 +12,7 @@ sonra VM-ə deploy et.**
 - **Dərs 04:** Tətbiqin tamamlanması və dərs cədvəli (HTMX) — 76 PASS, 0 FAIL.
 - **Dərs 05:** Git və GitHub: layihəni təhlükəsiz paylaş — validator `yoxlama_05.py`.
 - **Dərs 06:** Mac-da istehsal sınağı: wsgi.py, Gunicorn, curl — validator `yoxlama_06.py`.
+- **Dərs 07:** VM-ə deploy: systemd, Nginx, HTTPS — validator `yoxlama_07.py`.
 
 ## Mühit
 
@@ -51,6 +52,7 @@ bash scripts/tam_yukleme_yoxlama_03.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_04.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_05.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_06.sh --yoxla
+bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
 ```
 
 ## Təhlükəsizlik
@@ -59,4 +61,4 @@ bash scripts/tam_yukleme_yoxlama_06.sh --yoxla
 - `SECRET_KEY` və `DB_PASSWORD` heç kimlə paylaşılmır.
 - `.venv/`, `backups/*.dump` Git-ə girmir.
 
-Növbəti dərs: **Dərs 07 — VM-ə deploy**.
+Növbəti dərs: **Dərs 08 — Təhvil və bərpa**.

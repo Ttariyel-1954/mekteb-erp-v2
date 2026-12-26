@@ -1,0 +1,29 @@
+# Dərs 07 — Mekteb ERP Gunicorn xidməti.
+# Quraşdırma: sudo cp deploy/mekteb-erp.service /etc/systemd/system/
+[Unit]
+Description=Mekteb ERP — Gunicorn (Dərs 07)
+After=network-online.target postgresql@18-main.service
+Wants=network-online.target
+Requires=postgresql@18-main.service
+
+[Service]
+Type=simple
+User=tariyel
+Group=tariyel
+WorkingDirectory=/home/tariyel/mekteb-erp
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/tariyel/mekteb-erp/.venv/bin/gunicorn --config /home/tariyel/mekteb-erp/gunicorn.conf.py wsgi:application
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillSignal=SIGQUIT
+KillMode=mixed
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mekteb-erp
+
+[Install]
+WantedBy=multi-user.target
