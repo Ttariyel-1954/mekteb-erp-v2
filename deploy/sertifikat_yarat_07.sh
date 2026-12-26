@@ -46,6 +46,10 @@ sudo chmod 600 "$SSL_DIR/mekteb-ca.key" "$SSL_DIR/mekteb-erp.key"
 sudo chmod 644 "$SSL_DIR/mekteb-ca.crt" "$SSL_DIR/mekteb-erp.crt" \
               "$SSL_DIR/mekteb-erp.ext" "$SSL_DIR/mekteb-erp.csr"
 sudo install -m 644 "$SSL_DIR/mekteb-ca.crt" /usr/local/share/ca-certificates/mekteb-erp-ca.crt
+# Standart Mozilla kökləri ilə birlikdə işləsin: əgər siyahı boşdursa bərpa et.
+if [[ ! -s /etc/ca-certificates.conf ]]; then
+  sudo sh -c 'find /usr/share/ca-certificates/mozilla -name "*.crt" -printf "mozilla/%f\n" | sort > /etc/ca-certificates.conf'
+fi
 sudo update-ca-certificates >/dev/null
 
 openssl verify -CAfile "$SSL_DIR/mekteb-ca.crt" "$SSL_DIR/mekteb-erp.crt"

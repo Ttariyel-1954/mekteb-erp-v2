@@ -700,14 +700,29 @@ git stash list</code></pre></div>
   heç nə göstərmir. <code>git stash list</code>-də
   <code>stash@{0}: On main: D07-ehtiyat</code> görünür.
   Köhnə remote SSH URL-i (<code>git@github.com:Ttariyel-1954/mekteb-erp.git</code>) idi.</div>
-  <div class="codeblock">
+    <div class="callout warn"><span class="label">HTTPS fetch “certificate signer not trusted” deyirsə: CA anbarını bərpa et</span>
+    <p>VM-də <code>curl https://github.com</code> işləmirsə, səbəb <code>/etc/ca-certificates.conf</code> faylının boş olmasıdır: köhnə D06 skripti <code>update-ca-certificates</code> çağıranda yalnız <code>mekteb-ca.crt</code> qalıb, 112 ictimai kök itib. Bunu yoxlamaq üçün <code>wc -l /etc/ca-certificates.conf</code> (0 olmalıdır? göstərici) və <code>curl -sSI https://github.com</code> işlədin. Bərpa:</p>
+    <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>VM SSH</b> · CA anbarını bərpa et</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>sudo cp /etc/ca-certificates.conf /etc/ca-certificates.conf.bak
+sudo sh -c 'find /usr/share/ca-certificates/mozilla -name "*.crt" -printf "mozilla/%f\n" | sort > /etc/ca-certificates.conf'
+sudo update-ca-certificates --fresh
+ls -l /etc/ssl/certs/ca-certificates.crt
+curl -sSI https://github.com | head -1</code></pre></div>
+    <p>Yoxlama: <code>wc -l /etc/ca-certificates.conf</code> <b>112</b> olur, <code>curl</code> <b>HTTP/2 200</b> qaytarır. Bundan sonra HTTPS fetch işləyir. D07-də remote üçün SSH URL-i <b>daha yaxşıdır</b> — VM-də GitHub SSH açarı var: <code>git@github.com:Ttariyel-1954/mekteb-erp-v2.git</code>. Əvvəlcə <code>ssh -T git@github.com</code> ilə “Hi ...!” görün.</p>
+  </div>
+<div class="codeblock">
 <div class="codehead">
 <span class="label">
 <b>VM SSH</b> · remote-u v2-yə çevir və fetch et</span>
 <button class="copy-btn" type="button">Kopyala</button>
 </div>
 <pre><code>cd ~/mekteb-erp
-git remote set-url origin https://github.com/Ttariyel-1954/mekteb-erp-v2.git
+git remote set-url origin git@github.com:Ttariyel-1954/mekteb-erp-v2.git
 git remote -v
 git fetch origin
 git log --oneline origin/main -3
@@ -715,7 +730,7 @@ git rev-list --count HEAD
 git rev-list --count origin/main</code></pre></div>
   <div class="verify">
 <b>Yoxlama:</b> <code>origin</code> artıq
-  <code>https://github.com/Ttariyel-1954/mekteb-erp-v2.git</code> URL-ini göstərir.
+  <code>git@github.com:Ttariyel-1954/mekteb-erp-v2.git</code> URL-ini göstərir.
   <code>git fetch</code> uğurludur. <code>origin/main</code>-in son 3 commit-i
   Mac-dakı D06 commit-ləridir (məsələn <code>dae2d2b</code>,
   <code>f435758</code>, <code>b89fe18</code>). Köhnə <code>HEAD</code> hələ
@@ -2097,6 +2112,10 @@ sudo chmod 600 &quot;$SSL_DIR/mekteb-ca.key&quot; &quot;$SSL_DIR/mekteb-erp.key&
 sudo chmod 644 &quot;$SSL_DIR/mekteb-ca.crt&quot; &quot;$SSL_DIR/mekteb-erp.crt&quot; \
               &quot;$SSL_DIR/mekteb-erp.ext&quot; &quot;$SSL_DIR/mekteb-erp.csr&quot;
 sudo install -m 644 &quot;$SSL_DIR/mekteb-ca.crt&quot; /usr/local/share/ca-certificates/mekteb-erp-ca.crt
+# Standart Mozilla kökləri ilə birlikdə işləsin: əgər siyahı boşdursa bərpa et.
+if [[ ! -s /etc/ca-certificates.conf ]]; then
+  sudo sh -c &#x27;find /usr/share/ca-certificates/mozilla -name &quot;*.crt&quot; -printf &quot;mozilla/%f\n&quot; | sort &gt; /etc/ca-certificates.conf&#x27;
+fi
 sudo update-ca-certificates &gt;/dev/null
 
 openssl verify -CAfile &quot;$SSL_DIR/mekteb-ca.crt&quot; &quot;$SSL_DIR/mekteb-erp.crt&quot;
@@ -2268,6 +2287,13 @@ check(&quot;mkdir -p&quot; in cb and &quot;mekteb-ssl&quot; in cb and &quot;sudo
       &quot;d07_config_backup.sh qovluq yaradıb konfiqləri köçürür&quot;)
 check(&quot;bash scripts/d07_dump.sh&quot; in page, &quot;səhifə d07_dump.sh çağırışını göstərir&quot;)
 check(&quot;bash scripts/d07_config_backup.sh&quot; in page, &quot;səhifə d07_config_backup.sh çağırışını göstərir&quot;)
+
+check(&quot;git@github.com:Ttariyel-1954/mekteb-erp-v2.git&quot; in page,
+      &quot;səhifə SSH remote URL-i göstərir&quot;)
+check(&quot;ca-certificates.conf&quot; in page and &quot;update-ca-certificates --fresh&quot; in page,
+      &quot;CA anbarının bərpası sənəddə izah olunub&quot;)
+check(&quot;ca-certificates.conf&quot; in (ROOT / &quot;deploy/sertifikat_yarat_07.sh&quot;).read_text(),
+      &quot;sertifikat skripti CA konfiqini qoruyur&quot;)
 
 print(&quot;\n&quot; + &quot;=&quot; * 72)
 print(f&quot;YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL&quot;)

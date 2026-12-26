@@ -160,6 +160,13 @@ check("mkdir -p" in cb and "mekteb-ssl" in cb and "sudo cp" in cb,
 check("bash scripts/d07_dump.sh" in page, "səhifə d07_dump.sh çağırışını göstərir")
 check("bash scripts/d07_config_backup.sh" in page, "səhifə d07_config_backup.sh çağırışını göstərir")
 
+check("git@github.com:Ttariyel-1954/mekteb-erp-v2.git" in page,
+      "səhifə SSH remote URL-i göstərir")
+check("ca-certificates.conf" in page and "update-ca-certificates --fresh" in page,
+      "CA anbarının bərpası sənəddə izah olunub")
+check("ca-certificates.conf" in (ROOT / "deploy/sertifikat_yarat_07.sh").read_text(),
+      "sertifikat skripti CA konfiqini qoruyur")
+
 print("\n" + "=" * 72)
 print(f"YEKUN NƏTİCƏ: {passed} PASS, {failed} FAIL")
 print("=" * 72)
