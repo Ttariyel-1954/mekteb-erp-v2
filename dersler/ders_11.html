@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 11 — Direktora təqdimat | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 11: məktəb direktoruna təqdimatın ssenarisi, interfeysin bütün idarəetmə düymələri, yoxlama komandaları və bir ümumi script.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 11 · Direktora təqdimat</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Təqdimat nədir?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Qaydalar və terminlər</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — Hazırlıq</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — Bir komanda</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — Giriş + Panel</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — Şagirdlər</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — Müəllimlər + Siniflər</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — Dərs cədvəli</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — Rollar</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — React nümunəsi</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — Canlı API</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Yekun + suallar</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — script və ssenari</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Qayda:</b> bütün əmrlər <b>Mac terminalında</b> işlədilir. Bir komanda: <code>bash scripts/d11_direktor_teqdimati.sh</code>.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_10.html">
+<span class="n">10</span> Dərs 10 — Real API</a>
+    <a href="ders_11.html">
+<span class="n">●</span> Dərs 11 — Direktora təqdimat</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 11 / <b>Direktora təqdimat</b>
+</div>
+  <div class="badge">Dərs 11 · Təqdimat ssenarisi · Bir ümumi script</div>
+  <h1>Direktora təqdimat: <em>sistemi göstər, izah et, inandır</em>
+</h1>
+  <p class="lead">
+    Texniki cəhətdən hazır olan sistemi məktəb direktoruna 7 dəqiqədə
+    göstərmək lazımdır: giriş, 1.000 şagirdin paneli, sürətli axtarış,
+    dərs cədvəli, rolların qorunması və Canlı API. Bu dərs əvvəlki on
+    dərsi <b>bir təqdimata</b> çevirir. Sonda isə <b>bir komanda</b>:
+    <code>bash scripts/d11_direktor_teqdimati.sh</code> — yoxlayır, serveri
+    başladır, brauzeri açır və ssenarini ekrana yazır.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>7</b> dəqiqə</span>
+<span>
+<b>1</b> script</span>
+<span>
+<b>22</b> route</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Təqdimat nədir: nə göstəririk, nə demirik?</h2>
+  <p class="lead-sm">
+    Təqdimat — məhsulu sadəcə “işləyir” demək deyil. Direktor üçün əsas
+    suallar bunlardır: <b>nə qədər məlumat var, nə qədər sürətlə tapılır,
+    kim nəyi dəyişə bilər, məlumat qorunurmu?</b> Bu dərsdə hər sualı bir
+    ekranla, bir kliklə göstəririk. Məqsəd 7 dəqiqədə “bu sistem məktəbin
+    gündəlik işini həqiqətən asanlaşdırır” fikrini çatdırmaqdır.
+  </p>
+  <div class="callout decision">
+<span class="label">Təqdimatın 5 əsas mesajı</span>
+    <ol>
+      <li>
+<b>Məlumat tamdır:</b> 1.000 aktiv şagird, 64 müəllim, 40 sinif, 1.131 dərs yazısı.</li>
+      <li>
+<b>İş sürətlidir:</b> “Məmməd” yazanda 50 nəticə; sinif və status filtrləri; səhifələmə.</li>
+      <li>
+<b>Səhv azalır:</b> dərs cədvəli konflikti PostgreSQL səviyyəsində yoxlanır.</li>
+      <li>
+<b>Giriş qorunur:</b> admin/müəllim rolları; müəllim “Yeni dərs” düyməsini görmür; server də 403 verir.</li>
+      <li>
+<b>Təhvilə hazırdır:</b> yoxlama skriptləri, ehtiyat, bərpa sınağı, qəbul aktı.</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Ekran</th>
+<th>Hansı interfeys?</th>
+<th>Nə göstəririk?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Giriş və Panel</td>
+<td>
+<b>Əsas Flask tətbiqi</b> (real baza)</td>
+<td>KPI-lar, yaxınlaşan imtahanlar</td>
+</tr>
+      <tr>
+<td>Şagirdlər, Müəllimlər, Siniflər</td>
+<td>Əsas tətbiq</td>
+<td>axtarış, detallar, yeni/redaktə/deaktiv</td>
+</tr>
+      <tr>
+<td>Dərs cədvəli</td>
+<td>Əsas tətbiq</td>
+<td>sinif/müəllim görünüşü, boş xana, konflikt</td>
+</tr>
+      <tr>
+<td>React UI nümunəsi</td>
+<td>
+<b>Demo interfeys</b> (localStorage)</td>
+<td>8 səhifə, CRUD düymələri, CSV, tema</td>
+</tr>
+      <tr>
+<td>Canlı API</td>
+<td>React səhifəsi + real API</td>
+<td>1000 real şagird, axtarış, 401 giriş qapısı</td>
+</tr>
+      <tr>
+<td>Təqdimat səhifəsi</td>
+<td>
+<code>/static/teqdimat.html</code>
+</td>
+<td>layihənin qısa vizual təqdimatı</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Ən vacib ayrım: real tətbiq ≠ demo interfeys</span>
+    <p>
+<b>Əsas Flask tətbiqi</b> real PostgreSQL bazası ilə işləyir: 1000 şagird,
+    dərs cədvəli, rollar. <b>React UI nümunəsi</b> isə demo databazasıdır —
+    orada “Yeni şagird”, “Redaktə”, “Sil” düymələri brauzerin
+    <code>localStorage</code>-ını dəyişir, real bazaya toxunmur. Yalnız
+    onun <b>Canlı API</b> səhifəsi real bazadan <b>oxuyur</b> (read-only).
+    Təqdimatda bunu açıq deyin; heç bir düyməni “bu da real bazada silir”
+    kimi göstərməyin.</p>
+</div>
+  <div class="callout note">
+<span class="label">Kimə deyilir?</span>
+    <p>Direktor texniki termin bilmir. Ona “Blueprint”, “ILIKE”, “useEffect”
+    deməyin. “Bir ekranda bütün məktəb”, “iki kliklə axtarış”, “müəllim
+    yalnız baxa bilir”, “hər gecə ehtiyat nüsxə” deyin. Texniki detalları
+    sual verəndə göstərin — dərsin mətnində hazırdır.</p>
+</div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Təqdimat qaydaları və sadə terminlər</h2>
+  <div class="callout decision">
+<span class="label">Təqdimatın 6 qaydası</span>
+    <ol>
+      <li>
+<b>Əvvəl yoxla, sonra göstər.</b> Direktor gəlməmişdən 10 dəqiqə əvvəl <code>--yoxla</code> işlədin.</li>
+      <li>
+<b>Destruktiv düyməni əvvəlcədən sına.</b> Real bazada silmə/deaktiv etmə yalnız zərurət olsa göstərilir; əvvəlcə necə geri qaytarılacağını bilin.</li>
+      <li>
+<b>Rolları göstər.</b> Adminlə göstərib müəllimlə davam edin — bu, təhlükəsizliyin ən inandırıcı sübutudur.</li>
+      <li>
+<b>Demo ilə realı qarışdırma.</b> “bu localStorage demosudur” cümləsini bir dəfə deyin.</li>
+      <li>
+<b>Parol və .env göstərmə.</b> Ekranı paylaşarkən gizli məlumat açıq olmasın.</li>
+      <li>
+<b>Vaxtı bitir.</b> 7 dəqiqə göstərmə + 3 dəqiqə sual-cavab. Hər səhifədə donmayın.</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Direktora necə deyəcəksiniz?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>Dashboard / Panel</b>
+</td>
+<td>“Məktəbin əsas göstəricilərinin bir ekranı”</td>
+</tr>
+      <tr>
+<td>
+<b>KPI</b>
+</td>
+<td>“Şagird, müəllim, sinif sayı kimi əsas rəqəmlər”</td>
+</tr>
+      <tr>
+<td>
+<b>Filtr</b>
+</td>
+<td>“Sinif, status və gün üzrə seçim”</td>
+</tr>
+      <tr>
+<td>
+<b>CRUD</b>
+</td>
+<td>“Yarat, oxu, redaktə et, sil”</td>
+</tr>
+      <tr>
+<td>
+<b>Rol</b>
+</td>
+<td>“Admin nəyi edə bilər, müəllim nəyi görə bilər”</td>
+</tr>
+      <tr>
+<td>
+<b>Demo interfeys</b>
+</td>
+<td>“Dizayn nümunəsi; yaddaşı brauzerdədir”</td>
+</tr>
+      <tr>
+<td>
+<b>Canlı API</b>
+</td>
+<td>“Real bazadan oxuyan şəffaf məlumat qatı”</td>
+</tr>
+      <tr>
+<td>
+<b>Read-only</b>
+</td>
+<td>“Yalnız oxuyur, heç nəyi dəyişmir”</td>
+</tr>
+      <tr>
+<td>
+<b>Ehtiyat / bərpa</b>
+</td>
+<td>“Sistemin yedək nüsxəsi və onun geri qaytarılması”</td>
+</tr>
+      <tr>
+<td>
+<b>Təhvil paketi</b>
+</td>
+<td>“Sənədlər, qəbul aktı, təlim”</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Ekranda təhlükəsizlik</span>
+    <p>Təqdimatda <code>.env</code> faylını açmayın, <code>SECRET_KEY</code>,
+    <code>DB_PASSWORD</code> göstərməyin. Ekranı paylaşırkən yalnız brauzer
+    pəncərəsini paylaşın — terminalda parol görünə bilər. Çıxanda “Çıxış”
+    düyməsi ilə sessiyanı bağlayın.</p>
+</div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Təqdimatdan 10 dəqiqə əvvəl: hazırlıq</h2>
+  <p class="lead-sm">
+    Direktor gəlməmişdən əvvəl tətbiqin əsas hissələrinin sağlam olduğunu
+    qısaca yoxlamaq lazımdır. Bir komanda üç validatoru ardıcıl işlədir:
+    Dərs 04 (əsas tətbiq), Dərs 09 (React build) və Dərs 10 (Canlı API).
+    Yoxlama server başlatmır, ona görə təqdimata mane olmur.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təqdimatdan əvvəl hazırlıq yoxlaması</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d11_direktor_teqdimati.sh --yoxla</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>d11_direktor_teqdimati.sh</code> skripti
+  <code>--yoxla</code> rejimində üç validatoru sıra ilə çağırır:
+  <code>yoxlama_04.py</code>, <code>yoxlama_09.py</code>,
+  <code>yoxlama_10.py</code>. Hər biri öz yekun nəticəsini çap edir;
+  sonda skript “Təqdimata hazırlıq yoxlaması bitdi” yazır. Server
+  başlatılmır, brauzer açılmır — sadəcə “hər şey hazırdır?” sualına cavab.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> üç yekun:
+  Dərs 04 <code>76 PASS, 0 FAIL</code>; Dərs 09 <code>100 PASS, 0 FAIL</code>;
+  Dərs 10 <code>116 PASS, 0 FAIL</code>. Sonda
+  “✅ Təqdimata hazırlıq yoxlaması bitdi.” və növbəti əmr təklifi.
+  <b>Necə yoxlayım:</b> hər blokun son <code>YEKUN NƏTİCƏ</code> sətrini oxuyun.
+  <b>Olmadısa:</b> FAIL olan validatorun çıxışındakı [FAIL] sətrinə baxın;
+  D04 uğursuzdursa DB işləyirmi (<code>pg_isready</code>), D09 uğursuzdursa
+  <code>cd frontend_demo &amp;&amp; pnpm run build</code>, D10 uğursuzdursa
+  <code>app/api.py</code> və <code>app/__init__.py</code> dəyişikliklərini yoxlayın.</div>
+  <div class="callout tip">
+<span class="label">Əlavə fürsət: son commit-i qeyd et</span>
+    <p>Təqdimatdan əvvəl <code>git log --oneline -1</code> ilə son commit-i
+    qeyd edə bilərsiniz. Bu, “hansı versiyanı göstərdim?” sualına
+    cavabdır. <code>git status --short</code> göstərsə ki, işçi qovluqda
+    gözlənilməz dəyişiklik var — təqdimata başlamazdan əvvəl onu həll edin.
+    Amma sizin şəxsi <code>Kodlar</code> faylınız təqdimata təsir etmir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>Təqdimatdan neçə dəqiqə əvvəl yoxlama işlədilir?</li>
+    <li>
+<code>--yoxla</code> rejimi hansı validatorları işlədir?</li>
+    <li>Bu rejim server başladırmı?</li>
+    <li>Gözlənilən PASS sayları hansılardır?</li>
+    <li>
+<code>git status --short</code> nə üçün yoxlanır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Təxminən 10 dəqiqə əvvəl.</li>
+    <li>Dərs 04, Dərs 09, Dərs 10.</li>
+    <li>Xeyr, yalnız yoxlayır.</li>
+    <li>76 / 100 / 116 PASS, hamısı 0 FAIL.</li>
+    <li>Gözlənilməz dəyişikliklərin olub-olmadığını görmək üçün.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — Bir komanda ilə təqdimatı başlat</h2>
+  <p class="lead-sm">
+    İndi “hamısı bir scriptdə” hissəsi: <code>d11_direktor_teqdimati.sh</code>
+    argümentsiz işə salındıqda əvvəl yoxlamaları keçir, sonra Flask serverini
+    5099 portunda başladır, <code>/health</code>-i yoxlayır, brauzerdə giriş
+    səhifəsini açır və 7 dəqiqəlik ssenarini terminala çap edir. Script
+    işləyərkən server də həmin pəncərədə “canlı” qalır; <b>Ctrl+C</b> ilə
+    server təmiz şəkildə dayanır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təqdimatı başlat (bir komanda)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d11_direktor_teqdimati.sh</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Skript əvvəlcə üç validatoru işlədir, sonra
+  <code>.venv/bin/flask --app app run --host 127.0.0.1 --port 5099</code>
+  əmrini arxa planda başladır və <code>/login</code> cavab verənə qədər
+  gözləyir. Uğurlu olduqda <code>open http://127.0.0.1:5099/login</code>
+  ilə brauzeri açır, ekrana təqdimat ssenarisini çap edir və server
+  pəncərəsini açıq saxlayır. Siz təqdimatı bitirəndə <b>Ctrl+C</b> basın:
+  trap serveri də bağlayır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> üç validatorun PASS yekunları;
+  <code>✅ Flask serveri hazırdır: http://127.0.0.1:5099</code>;
+  <code>Health: {"db":true,"status":"ok"}</code>; brauzerdə
+  “Məktəb ERP — Hesabınıza daxil olun” səhifəsi; terminalda
+  “TƏQDİMAT SƏNARİSİ — 7 DƏQİQƏ” cədvəli.
+  <b>Necə yoxlayım:</b> ssenari cədvəlində 0:00-dan 7:00-a qədər addımlar var.
+  <b>Olmadısa:</b> <code>Port 5099 məşğuldur</code> olsa
+  <code>D11_PORT=5100 bash scripts/d11_direktor_teqdimati.sh</code> işlədin;
+  brauzeri açmaq istəmirsinizsə <code>D11_NO_OPEN=1</code> qoyun.</div>
+  <div class="callout tip">
+<span class="label">Nə üçün ayrı-ayrı validator yazmaq xatırlatmırıq?</span>
+    <p>Skript validatorları özü ardıcıl çağırır. Siz yalnız bir əmri
+    yadda saxlayın: <code>bash scripts/d11_direktor_teqdimati.sh</code>.
+    <code>--yoxla</code> yalnız hazırlıq üçündür; <code>--tez</code>
+    yoxlamaları atıb dərhal serveri başladır. <code>--komek</code> isə
+    bütün variantları göstərir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>Bir komanda təqdimatı hansı əmrdir?</li>
+    <li>Skript serveri hansı portda başladır?</li>
+    <li>
+<code>--tez</code> nə edir?</li>
+    <li>
+<code>D11_NO_OPEN=1</code> nə üçündür?</li>
+    <li>Təqdimat bitəndə serveri necə dayandırmaq lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>bash scripts/d11_direktor_teqdimati.sh</code>.</li>
+    <li>5099 (dəyişmək üçün <code>D11_PORT=5100</code>).</li>
+    <li>Validatorları atlayıb serveri dərhal başladır.</li>
+    <li>Brauzeri avtomatik açmasın.</li>
+    <li>Ctrl+C.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — Giriş və Panel: 0:00–1:40</h2>
+  <p class="lead-sm">
+    Direktor qapıdan girəndə ekranda hansı səhifə olmalıdır? Giriş ekranı.
+    Admin hesabı ilə daxil olduqdan sonra <b>Panel</b> açılır: 1.000 aktiv
+    şagird, 64 müəllim, 40 sinif, 2.000 valideyn və 1.131 həftəlik dərs
+    sayı bir baxışda görünür. Panelin altında yaxınlaşan imtahanlar cədvəli
+    də var — "məlumat bir yerdədir" fikrini bu cümlə ilə tamamlayın.
+  </p>
+  <div class="callout decision">
+<span class="label">Giriş ekranında deyiləcək 3 cümlə</span>
+    <ol>
+      <li>“Bu, Məktəb ERP-nin giriş ekranıdır: istifadəçi adı və parol ilə giriş olur.”</li>
+      <li>“İdarəetmə panelində məktəbin əsas rəqəmləri bir ekranda göstərilir.”</li>
+      <li>“Bəzi istifadəçilər yalnız baxa bilər, admin isə redaktə edə bilər.”</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Panel-də göstərici</th>
+<th>Gözlənilən say</th>
+<th>Bir cümləlik izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Aktiv şagirdlər</td>
+<td>1.000</td>
+<td>Statusu “aktiv” olan şagirdlər</td>
+</tr>
+      <tr>
+<td>Müəllimlər</td>
+<td>64</td>
+<td>Aktiv müəllim heyəti</td>
+</tr>
+      <tr>
+<td>Siniflər</td>
+<td>40</td>
+<td>Aktiv sinif şöbələri</td>
+</tr>
+      <tr>
+<td>Valideynlər</td>
+<td>2.000</td>
+<td>Aktiv valideyn qeydləri</td>
+</tr>
+      <tr>
+<td>Həftəlik dərs</td>
+<td>1.131</td>
+<td>Cədvəldə yerləşdirilmiş dərslər</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Necə göstərmək olar?</span>
+    <p>Brauzerdə <code>http://127.0.0.1:5099/login</code> açıq olacaq.
+    Demo giriş: <code>admin</code> / <code>DemoPass123!</code>. Daxil
+    olduqdan sonra yuxarı sol küncdə “Panel” aktiv olur. Sağ yuxarıda
+    istifadəçi adı və <code>ADMIN</code> nişanı görünür. “Yaxınlaşan
+    imtahanlar” cədvəli panelin aşağısındadır; orada tarix, sinif, fənn,
+    otaq və qalan günlər var.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · sağlamlıq yoxlaması (server işləyərkən)</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>curl -sS http://127.0.0.1:5099/health</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Flask serverinin <code>/health</code> endpoint-inə
+  sorğu göndərir. Cavab <code>{"status":"ok","db":true}</code> olmalıdır —
+  bu, həm tətbiqin, həm də onun PostgreSQL bağlantısının sağlam olduğunu
+  göstərir. Təqdimat zamanı bu əmri yalnız sual yarananda QALƏYƏ bilərsiniz;
+  əsas göstərmə brauzerdədir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>{"db":true,"status":"ok"}</code>.
+  <b>Necə yoxlayım:</b> HTTP 200 gəlməlidir.
+  <b>Olmadısa:</b> <code>curl</code> bağlantı xətası verirsə server dayanıb;
+  terminalda Ctrl+C olub-olmadığını yoxlayın, skripti təkrar başladın.</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>Giriş ekranı hansı admin hesabı ilə açılır?</li>
+    <li>Panel-də neçə əsas göstərici var və sayları nədir?</li>
+    <li>Panel-də başqa hansı cədvəl var?</li>
+    <li>
+<code>/health</code> nə deməkdir?</li>
+    <li>Direktorun qarşısında ilk 3 cümlədə nə demək lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>admin</code> / <code>DemoPass123!</code>.</li>
+    <li>5: 1.000 şagird, 64 müəllim, 40 sinif, 2.000 valideyn, 1.131 dərs.</li>
+    <li>Yaxınlaşan imtahanlar.</li>
+    <li>Tətbiq və DB bağlantısının sağlamlığı.</li>
+    <li>Bu ERP-dir; əsas rəqəmlər bir ekranda; rollara görə icazələr var.</li>
+  </ol>
+</details>
+</div>
+</section>
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — Şagirdlər: 1:40–2:55</h2>
+  <p class="lead-sm">
+    Şagirdlər səhifəsi təqdimatın ən inandırıcı hissəsidir: 1.000 qeyd
+    arasından “Məmməd” yazanda 50 nəticə dərhal gəlir. Sonra sinif və status
+    filtrləri ilə “hansı sinifdə kim var?” sualına cavab veririk. “Bax”
+    düyməsi şagirdin valideynlərini, davamiyyətini və qiymətlərini bir
+    kartda göstərir; “Redaktə” və “Deaktiv et” idarəetmə düymələridir.
+  </p>
+  <div class="callout decision">
+<span class="label">Addım-addım göstərmə ssenarisi</span>
+    <ol>
+      <li>Sol menyudan <b>Şagirdlər</b> seçin: <code>Cəmi 1000 nəticə</code> görünür.</li>
+      <li>Axtarış sahəsinə <code>Məmməd</code> yazıb <b>Filtrlə</b> basın: <code>50 nəticə</code>.</li>
+      <li>“Sinif”də <code>7D</code>, “Status”da <code>active</code> seçib yenidən filtrləyin.</li>
+      <li>Bir sətrin <b>Bax</b> düyməsinə basın: şagird kartı, valideyn, davamiyyət, qiymətlər.</li>
+      <li>
+<b>Redaktə</b> düyməsi formanı göstərir; <b>Deaktiv et</b> statusu dəyişir.</li>
+      <li>
+<b>Yeni şagird</b> düyməsinə basın: forma; boş saxlasanız “Ad boş ola bilməz.” xəbərdarlığı.</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Düymə / sahə</th>
+<th>Nə edir?</th>
+<th>Nə demək?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Şagirdlər</td>
+<td>1000 qeydin siyahısı, səhifə-səhifə</td>
+<td>“Bütün şagirdlər bir yerdədir.”</td>
+</tr>
+      <tr>
+<td>Axtarış + Filtrlə</td>
+<td>ad, soyad, ŞV nömrəsi, sinif, status</td>
+<td>“İki kliklə lazım olan şagird tapılır.”</td>
+</tr>
+      <tr>
+<td>Bax</td>
+<td>Şagirdin tam kartı</td>
+<td>“Ailə, davamiyyət və qiymətlər bir səhifədə.”</td>
+</tr>
+      <tr>
+<td>Redaktə</td>
+<td>Şagirdin məlumatlarını dəyişir</td>
+<td>“İcazəsi olan istifadəçi redaktə edə bilər.”</td>
+</tr>
+      <tr>
+<td>Deaktiv et</td>
+<td>Statusu dəyişir; qeyd silinmir</td>
+<td>“Məlumatı silmirik, sadəcə deaktiv edirik.”</td>
+</tr>
+      <tr>
+<td>Yeni şagird</td>
+<td>Yeni qeyd formu</td>
+<td>“Yeni şagirdi qeydiyyata almaq bir dəqiqədir.”</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Təqdimatda real məlumat dəyişməsin</span>
+    <p>“Yeni şagird” və “Redaktə” real PostgreSQL bazasına yazır. Əgər
+    təqdimatda yalnız göstərmək istəyirsinizsə, formanı açın, amma
+    <b>Yadda saxla</b> basmayın — “Ad boş ola bilməz.” xəbərdarlığını
+    göstərmək kifayətdir. Deaktivdən sonra geri qaytarmaq lazımdırsa,
+    əvvəl həmin şagirdin statusunu qeyd edin. Təqdimat üçün ayrıca
+    ehtiyat barədə Dərs 08-də yazılıb.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>Şagirdlər səhifəsində cəmi neçə nəticə var?</li>
+    <li>“Məmməd” axtarışı neçə nəticə verir?</li>
+    <li>“Bax” düyməsi nəyi göstərir?</li>
+    <li>“Deaktiv et” nə edir?</li>
+    <li>Boş “Yeni şagird” formu nə mesaj verir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>1000.</li>
+    <li>50.</li>
+    <li>Şagird kartı: valideyn, davamiyyət, qiymətlər.</li>
+    <li>Qeydi silmir, statusu dəyişir.</li>
+    <li>“Ad boş ola bilməz.”</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>Axtarış 50 yox, başqa nəticə verirsə → məlumat dəyişmiş ola bilər; “Məmməd” sözünü yoxlayın.</li>
+    <li>
+<code>Bax</code> 404 verirsə → siyahıdan birbaşa nəticəni açın; URL-i əl ilə dəyişməyin.</li>
+    <li>“Yeni şagird” yoxdursa → admin ilə giriş etdiyinizə əmin olun.</li>
+    <li>Düymə işləmirsə → F5 ilə səhifəni yeniləyin; serverin işlədiyini yoxlayın.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — Müəllimlər və Siniflər: 2:55–4:00</h2>
+  <p class="lead-sm">
+    Müəllimlər səhifəsində ad, soyad və ya şöbə üzrə axtarış var. Bir
+    müəllimin kartına girəndə onun fənn təyinatları və həftəlik cədvəli
+    görünür — “Həftəlik cədvəli aç” düyməsi birbaşa cədvəlin müəllim
+    görünüşünə aparır. Siniflər səhifəsində isə 7D kimi hər sinfin öz
+    şagird siyahısı və fənn təyinatları var.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Brauzerdə</b> · Müəllimlər → şəxsi kart → cədvəl</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>Sol menyu → Müəllimlər
+Axtarış: Rəna
+Birinci nəticə → Bax / karta keç
+Həftəlik cədvəli aç</code></pre></div>
+  <p>
+<b>Bu addım nə edir?</b> “Müəllimlər” səhifəsi müəllim heyətinin
+  siyahısını göstərir; axtarış nəticəni süzgəcdən keçirir. Müəllimin
+  kartında fənn təyinatları, siniflər və həftəlik saatlar var.
+  “Həftəlik cədvəli aç” düyməsi cədvəli avtomatik həmin müəllimin
+  görünüşünə keçirir — bu, 40 sinifin cədvəlini ayrıca açmaqdan sürətlidir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> “Rəna” axtarışında Rəna
+  Əliyeva (Riyaziyyat) görünür. Karta girəndə “Həftəlik cədvəli aç”
+  düyməsi olur. Cədvəldə həmin müəllimin dərsləri günlər/saatlar üzrə
+  sıralanmalıdır. Siniflər səhifəsində <code>7D</code> sinfi var;
+   7D kartına girəndə “Həftəlik cədvəli aç” düyməsi olur.
+  <b>Necə yoxlayım:</b> başlıqda sinif və ya müəllimin adı yazılmalıdır.
+  <b>Olmadısa:</b> nəticə yoxdursa axtarışı təmizləyin; düymələr
+  işləmirsə səhifəni yeniləyin.</div>
+  <div class="callout note">
+<span class="label">Təqdimatda nə vurğulamaq?</span>
+    <p>“Bir müəllimin bütün həftəsini görmək üçün ayrıca cədvəl hazırlamaq
+    lazım deyil: müəllim kartından bir düymə ilə onun cədvəlinə keçirik.
+    Sinif kartından da həmin sinfin həftəlik cədvəli açılır.” Bu iki düymə
+    eyni cədvəl mexanizmini iki fərqli baxışdan göstərir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>Müəllimlər səhifəsində nə üzrə axtarış edilir?</li>
+    <li>Müəllim kartında hansı düymə cədvələ aparır?</li>
+    <li>Siniflər səhifəsindən cədvələ necə keçmək olar?</li>
+    <li>“Həftəlik cədvəli aç” düyməsi nəyi seçir?</li>
+    <li>Müəllim kartında nə göstərilir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Ad, soyad, şöbə.</li>
+    <li>“Həftəlik cədvəli aç”.</li>
+    <li>Sinif kartına girib həmin düyməni basmaqla.</li>
+    <li>Cədvəlin müəllim (və ya sinif) görünüşünü.</li>
+    <li>Fənn təyinatları, siniflər, həftəlik saatlar.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — Dərs cədvəli: 4:00–5:10</h2>
+  <p class="lead-sm">
+    Dərs cədvəli 5 gün × 8 saatdır. “Görünüş”ü <b>Sinif üzrə</b> və ya
+    <b>Müəllim üzrə</b> seçmək olar. 7D sinfi, Cümə günü üçün filtr
+    verdikdə yuxarıda üç göstərici görünür: <b>Plan 26</b>,
+    <b>Cədvəldə 26</b>, <b>Boş 14</b>. Boş xanada “+” düyməsi, dolu xanada
+    isə “Redaktə” düyməsi var.
+  </p>
+  <div class="callout decision">
+<span class="label">Göstərmə ssenarisi</span>
+    <ol>
+      <li>
+<b>Dərs cədvəli</b> bölməsini açın.</li>
+      <li>Görünüş: <b>Sinif üzrə</b>; Sinif: <code>7D</code>; Gün: <code>Cümə</code>; <b>Filtrlə</b>.</li>
+      <li>Yuxarıda Plan 26 / Cədvəldə 26 / Boş 14 olduğunu göstərin.</li>
+      <li>Boş xanada <b>+</b> düyməsi: yeni dərs formu açılır.</li>
+      <li>Dolu xanada <b>Redaktə</b>: dərsi dəyişmək və ya silmək mümkündür.</li>
+      <li>“Yeni dərs” düyməsi yuxarıdadır; müəllim rolunda bu düymə olmayacaq.</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Element</th>
+<th>Nə edir?</th>
+<th>Nə demək?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Görünüş (Sinif / Müəllim)</td>
+<td>Eyni cədvələ iki fərqli baxış</td>
+<td>“Həm sinif, həm müəllim üzrə baxa bilirik.”</td>
+</tr>
+      <tr>
+<td>Plan / Cədvəldə / Boş</td>
+<td>Plan saat, yerləşdirilmiş dərs, boş xana</td>
+<td>“Nə qədər boş yer qalıb — dərhal görünür.”</td>
+</tr>
+      <tr>
+<td>Boş xanada +</td>
+<td>Həmin gün/saat üçün yeni dərs</td>
+<td>“Cədvəli vizual şəkildə doldururuq.”</td>
+</tr>
+      <tr>
+<td>Redaktə</td>
+<td>Dərsin fənn, müəllim, otaq, vaxtını dəyişir</td>
+<td>“Dərs cədvəlini düzəltmək 1 dəqiqədən az çəkir.”</td>
+</tr>
+      <tr>
+<td>Dərsi sil</td>
+<td>Dərsi cədvəldən silir (təsdiq ilə)</td>
+<td>“Silinmə təsdiqsiz baş vermir.”</td>
+</tr>
+      <tr>
+<td>Konflikt yoxlaması</td>
+<td>Eyni sinif/gün/saatda ikinci dərs qadağandır</td>
+<td>“Müəllim və sinif toqquşmasını server yoxlayır.”</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Təqdimatda cədvəli dəyişməyin</span>
+    <p>“Yeni dərs”i göstərmək üçün formanı aça bilərsiniz; lakin
+    <b>Yadda saxla</b> real cədvələ yazır. Konflikt mesajını görmək üçün
+    eyni sinif/gün/saat üçün ikinci dərs yaratmağa çalışın — server
+    “artıq dərs var” deyəcək. Təqdimatdan sonra cədvəlin ilkin vəziyyətini
+    yoxlamaq üçün yoxlama skriptini işlədin.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>Cədvəlin iki əsas görünüşü hansılardır?</li>
+    <li>7D, Cümə üçün Plan / Cədvəldə / Boş nədir?</li>
+    <li>Boş xanada hansı düymə var?</li>
+    <li>Dolu xanada hansı düymə var?</li>
+    <li>Eyni sinif/gün/saatda ikinci dərs yaradılsa nə olmalıdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Sinif üzrə, Müəllim üzrə.</li>
+    <li>Plan 26, Cədvəldə 26, Boş 14.</li>
+    <li>“+”.</li>
+    <li>“Redaktə”.</li>
+    <li>Server konflikt xətası verir, dərs yazılmır.</li>
+  </ol>
+</details>
+</div>
+  <details class="danger failhelp">
+<summary>Nəticə belə deyilsə — nə etməli?</summary>
+<ul>
+    <li>7D tapılmırsa → “Sinif” seçimində 7D-nin adını yoxlayın.</li>
+    <li>Rəqəmlər fərqlidirsə → cədvəl dəyişmiş ola bilər; ilkin nəticəni (26/26/14) tələb etməyin.</li>
+    <li>“Yeni dərs” yoxdursa → admin deyil, müəllim hesabı ilə girmisiniz.</li>
+    <li>Redaktə düyməsi yoxdursa → icazəniz yoxdur; bu, təhlükəsizlik qaydasıdır.</li>
+  </ul>
+</details>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — Rolların gücü: 5:10–5:50</h2>
+  <p class="lead-sm">
+    Təqdimatın ən inandırıcı addımı: eyni ekranın müxtəlif istifadəçilərə
+    fərqli görünməsidir. Admin <b>Redaktə</b> edə bilir; müəllim isə
+    yalnız baxa bilir. Bu, sadəcə düyməni gizlətmək deyil: server
+    <code>/timetable/new</code> və <code>/students/new</code> ünvanlarına
+    müəllim sorğusu gələndə <b>403</b> qaytarır. Ona görə “düymə gizləndi”
+    deyil, “server hüququ yoxlayır” demək lazımdır.
+  </p>
+  <div class="callout decision">
+<span class="label">Rol nümayişi addımları</span>
+    <ol>
+      <li>Yuxarı sağdakı <b>Çıxış</b> düyməsi ilə admin sessiyasını bağlayın.</li>
+      <li>Giriş: <code>muellim01</code> / <code>DemoPass123!</code>.</li>
+      <li>Menyuda “Yeni şagird” / “Yeni dərs” düymələri görünmür.</li>
+      <li>Adres sətrinə <code>/timetable/new</code> yazın → <b>403</b> səhifəsi.</li>
+      <li>Çıxış edib admin ilə yenidən girin (davam etmək üçün).</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Rol</th>
+<th>Görə bilir</th>
+<th>Dəyişə bilir</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Admin</td>
+<td>Panel, şagirdlər, müəllimlər, siniflər, cədvəl</td>
+<td>Şagird yarat/redaktə/deaktiv, dərs cədvəli</td>
+</tr>
+      <tr>
+<td>Müəllim (<code>muellim01</code>)</td>
+<td>Panel, siyahılar, cədvəl</td>
+<td>Yoxdur — “Yeni dərs” düyməsi görünmür, URL ilə cəhd 403</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Necə yoxlamaq?</span>
+    <p>Müəllim hesabı ilə girdikdən sonra “Dərs cədvəli” səhifəsində
+    “+ Yeni dərs” düyməsinin olmadığını yoxlayın. Sonra brauzerin adres
+    sətrində <code>http://127.0.0.1:5099/timetable/new</code> ünvanını
+    açın; “403” səhifəsi görünməlidir. <code>students/new</code> da eyni
+    qaydadır. Bu, təhlükəsizliyin göstərilən deyil, işləyən olduğunun
+    sübutudur.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>Müəllim hesabında hansı düymə görünmür?</li>
+    <li>Müəllim /timetable/new ünvanına birbaşa girəndə nə alır?</li>
+    <li>Bu yoxlama harada edilir?</li>
+    <li>Adminlə müəllimin fərqi nədir?</li>
+    <li>Təqdimatda bu niyə vacibdir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>“Yeni dərs”, “Yeni şagird”.</li>
+    <li>403 Forbidden.</li>
+    <li>Serverdə (Flask-dekorator).</li>
+    <li>Admin redaktə edə bilir, müəllim yalnız baxır.</li>
+    <li>Sistemin məlumatının qorunduğunu göstərir.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — React UI nümunəsi: 5:50–6:50</h2>
+  <p class="lead-sm">
+    Əsas tətbiqdən sonra direktorun “daha müasir görünə bilərmi?”
+    sualına cavab verən interfeysi göstəririk. Sol menyudakı
+    <b>“React UI nümunəsi”</b> linki və ya
+    <code>/static/demo-app/index.html</code> bu nümunəni açır. Burada
+    8 səhifə, təmiz dizayn, sürətli axtarış, modal formalar, CSV ixracı
+    və qaranlıq tema var.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>8 səhifə</th>
+<th>Nə göstərmək?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Panel</td>
+<td>KPI kartları, davamiyyət qrafiki, sürətli düymələr</td>
+</tr>
+      <tr>
+<td>Şagirdlər</td>
+<td>Axtarış, filtr, səhifələmə, yeni/redaktə/sil, CSV</td>
+</tr>
+      <tr>
+<td>Müəllimlər + Siniflər</td>
+<td>Kart görünüşü, modal formalar</td>
+</tr>
+      <tr>
+<td>Dərs cədvəli</td>
+<td>5×8 cədvəl, boş xanaya “+”, konflikt mesajı</td>
+</tr>
+      <tr>
+<td>Hesabatlar</td>
+<td>Top şagirdlər, CSV ixracı</td>
+</tr>
+      <tr>
+<td>Parametrlər</td>
+<td>İşıqlı/qaranlıq tema, demo sıfırlama</td>
+</tr>
+      <tr>
+<td>Canlı API</td>
+<td>Real bazadan oxuma — növbəti mərhələ</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">3 dəqiqəlik qısa nümayiş</span>
+    <ol>
+      <li>Sol menyu: <b>Şagirdlər</b>; axtarışa <code>Ayan</code> → 1 nəticə.</li>
+      <li>
+<b>Yeni şagird</b> → Ad <code>Test</code>, Soyad <code>Şagird</code> → Yadda saxla → toast.</li>
+      <li>Həmin sətrin zibil düyməsi → Sil → təsdiq.</li>
+      <li>
+<b>Dərs cədvəli</b> → boş xanaya + → “Yadda saxla” → dərs kartı.</li>
+      <li>
+<b>Hesabatlar</b> → “Şagirdləri CSV ixrac et” → yüklənən fayl.</li>
+      <li>
+<b>Parametrlər</b> → “Qaranlıq” → tema dəyişir.</li>
+    </ol>
+  </div>
+  <div class="callout warn">
+<span class="label">Demo məlumatdır — bunu deyin</span>
+    <p>React nümunəsindəki “Yeni şagird”, “Redaktə”, “Sil”, “Yeni dərs”
+    düymələri <code>localStorage</code>-dakı demo datanı dəyişir; real
+    PostgreSQL bazasına toxunmur. Burada göstərdiyimiz “1.000” rəqəmi
+    məktəbin həcmini əks etdirən demo göstəricidir, cədvəldəki 14 sətir
+    isə sintetik nümunədir. Canlı API səhifəsi ayrıdır — o, real bazadan
+    oxuyur. Bu ayrımı bir dəfə aydın deyin, sonra davam edin.</p>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Brauzerdə</b> · React nümunəsinə keçid</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>http://127.0.0.1:5099/static/demo-app/index.html
+http://127.0.0.1:5099/static/demo-app/index.html#students
+http://127.0.0.1:5099/static/demo-app/index.html#timetable
+http://127.0.0.1:5099/static/demo-app/index.html#settings</code></pre></div>
+  <p>
+<b>Bu ünvanlar nə edir?</b> Birinci cümlə React nümunəsinin əsas
+  səhifəsini (Panel) açır. Sonrakı ünvanlardakı <code>#students</code>,
+  <code>#timetable</code>, <code>#settings</code> hissələri birbaşa
+  həmin səhifəni açır — <code>App.tsx</code>-dəki <code>initialPage()</code>
+  hash-i oxuyur. Təqdimatda səhifələri naviqasiya düymələri ilə keçmək
+  daha təbii görünür; bu ünvanlar yalnız lazım olanda sürətli keçid üçündür.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> sol menyuda 8 bölmə;
+  Panel-də 4 KPI kartı və qrafiklər; Şagirdlər səhifəsində axtarış,
+  "Ayan" → 1 nəticə; Parametrlərdə “Qaranlıq” seçimi.
+  <b>Necə yoxlayım:</b> tema dəyişikliyində bütün səhifə tündləşir.
+  <b>Olmadısa:</b> səhifə açılmırsa <code>app/static/demo-app/index.html</code>
+  faylının olduğunu yoxlayın; <code>cd frontend_demo &amp;&amp; pnpm run build</code>.</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>React nümunəsinin neçə səhifəsi var?</li>
+    <li>Onun bəzi düymələri real bazaya toxunurmu?</li>
+    <li>React nümunəsini hansı linkdən açmaq olar?</li>
+    <li>CSV ixracı haradan edilir?</li>
+    <li>Demo məlumatı niyə direktora izah etmək lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>8.</li>
+    <li>Xeyr, yalnız localStorage demo datanı; Canlı API istisnadır (read-only).</li>
+    <li>Əsas tətbiqin sol menyusunda “React UI nümunəsi” və ya birbaşa URL.</li>
+    <li>Hesabatlar səhifəsindən.</li>
+    <li>Yanlış təəssürat yaranmasın: real tətbiq ayrıdır.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — Canlı API və təhlükəsizlik: 6:50–7:30</h2>
+  <p class="lead-sm">
+    React nümunəsinin səkkizinci səhifəsi <b>Canlı API</b>-dir: o, demo
+    yaddaşdan deyil, <code>/api/v1</code> endpoint-lərindən real məlumat oxuyur.
+    Girişsiz açsanız, ekranda 401 üçün “Giriş tələb olunur” qapısı
+    görünür. Admin ilə giriş edib qayıdanda 1000 real şagird, 64 müəllim,
+    40 sinif, 1131 dərs və 2000 valideyn göstərilir. “Məmməd” axtarışı
+    canlı olaraq 50 nəticə qaytarır.
+  </p>
+  <div class="callout decision">
+<span class="label">Göstərmə addımları</span>
+    <ol>
+      <li>Admin sessiyası ilə: <code>http://127.0.0.1:5099/static/demo-app/index.html#api</code>
+</li>
+      <li>5 canlı stat kartını göstərin: 1.000 / 64 / 40 / 1.131 / 2.000.</li>
+      <li>Axtarışa <code>Məmməd</code> yazın → <b>50 nəticə</b>.</li>
+      <li>“Read-only JSON API” etiketini göstərin: bu səhifə heç nəyi dəyişmir.</li>
+      <li>(İstəsəniz) çıxış edib #api-ni yenidən açın → 401 giriş qapısı və “Giriş səhifəsinə keç”.</li>
+    </ol>
+  </div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Nə göstərilir?</th>
+<th>Mənbə</th>
+<th>Nə demək?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>5 stat: 1000/64/40/1131/2000</td>
+<td>
+<code>/api/v1/stats</code>
+</td>
+<td>“Bunlar real bazanın rəqəmləridir.”</td>
+</tr>
+      <tr>
+<td>Şagird cədvəli (real adlar)</td>
+<td>
+<code>/api/v1/students</code>
+</td>
+<td>“Axtarış real bazada gedir.”</td>
+</tr>
+      <tr>
+<td>İstifadəçi adı və rolu</td>
+<td>
+<code>/api/v1/me</code>
+</td>
+<td>“Kim girdiyini server bilir.”</td>
+</tr>
+      <tr>
+<td>401 giriş qapısı</td>
+<td>anonim sorğu</td>
+<td>“Girişsiz heç bir məlumat görünmür.”</td>
+</tr>
+      <tr>
+<td>CSV, demo CRUD</td>
+<td>localStorage</td>
+<td>“Bunlar demo interfeysdir, real baza deyil.”</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Təqdimat üçün təhlükəsizlik cümləsi</span>
+    <p>“Səhifə, server və məlumat bazası ayrı qatlardır. Giriş sessiyası
+    HttpOnly cookie-də saxlanılır, API girişsiz sorğulara 401, icazəsiz
+    sorğulara 403 qaytarır. Səhifədə düyməni gizlətməklə kifayətlənmirik —
+    serverdə də icazə yoxlanılır.” Bu cümlə direktor üçün ən vacib
+    mesajlardan biridir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Canlı API səhifəsi hansı ünvandadır?</li>
+    <li>Girişsiz açanda nə görünür?</li>
+    <li>Canlı stat rəqəmləri hansılardır?</li>
+    <li>“Məmməd” axtarışı neçə nəticə verir?</li>
+    <li>Canlı API səhifəsi məlumatı dəyişirmi?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>
+<code>http://127.0.0.1:5099/static/demo-app/index.html#api</code>.</li>
+    <li>401 giriş qapısı + “Giriş səhifəsinə keç” düyməsi.</li>
+    <li>1.000 / 64 / 40 / 1.131 / 2.000.</li>
+    <li>50.</li>
+    <li>Xeyr — read-only-dir.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun, sual-cavab və təmiz çıxış</h2>
+  <p class="lead-sm">
+    Təqdimatın sonunda 30 saniyəlik xülasə edilir, sonra suallara keçilir.
+    Suallar bitəndə script işləyən terminalda <b>Ctrl+C</b> basılır — server
+    də təmiz dayanır. Təqdimatdan sonra ayrıca yoxlama lazımdırsa
+    <code>--yoxla</code> rejimi yenidən işlədilir. Bu dərsin ən sonda
+    yadda saxlanacaq cümləsi belədir: <b>“Bir komanda təqdimatı başlatdı,
+    bir Ctrl+C onu təmiz bağladı.”</b>
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təqdimatı bitirmə</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code># Təqdimat zamanı işləyən terminalda Ctrl+C basın.
+# Server dayanmalıdır; yoxlamaq üçün yeni terminalda:
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5099/health || echo 'server dayandı'</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Təqdimatı bitirdikdən sonra əvvəlki terminalda
+  Ctrl+C basırsınız — script serveri sigintlə tutmur və təmiz dayandırır.
+  Yeni terminalda <code>curl</code> ilə yoxlayırsınız: cavab
+  <code>000</code> olursa server dayanıb. Xəta mesajı çıxsa da qorxmaq
+  lazım deyil: <code>|| echo 'server dayandı'</code> məhz bu hal üçündür.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> server dayandıqdan sonra
+  <code>curl</code> bağlantı qəbul etmir. <b>Necə yoxlayım:</b> terminalda
+  yalnız <code>000</code> və ya “server dayandı” görünür.
+  <b>Olmadısa:</b> portu başqa bir proses tutubsa
+  <code>lsof -nP -iTCP:5099 -sTCP:LISTEN</code> ilə yoxlayın;
+  eyni scripti yenidən başlatmaq üçün həmin prosesi bağlayın.</div>
+  <div class="callout decision">
+<span class="label">30 saniyəlik yekun nitq</span>
+    <p>“Bu Məktəb ERP-dir: 1.000 aktiv şagirdi, 64 müəllimi, 40 sinfi və
+    1.131 dərs yazısını bir paneldə göstərir. Axtarış və filtrlər bir neçə
+    saniyədə nəticə verir. Dərs cədvəlində toqquşmanı server yoxlayır.
+    Admin və müəllim hüquqları ayrıdır; müəllim yalnız baxa bilir.
+    Sonda React nümunəsi daha müasir görünüşü, Canlı API isə real bazadan
+    oxuma qatını nümayiş etdirir. Sistemin ehtiyatı alınıb, bərpa sınağı
+    keçib; təhvil sənədləri hazırdır.”</p>
+</div>
+  <div class="callout tip">
+<span class="label">Sual-cavab üçün hazır 4 cavab</span>
+    <ul>
+      <li>
+<b>“Bunu müəllimlər də istifadə edə biləcəkmi?”</b> — Bəli, müəllim rolu var: baxa bilər, dəyişə bilməz.</li>
+      <li>
+<b>“Məlumat itə bilərmi?”</b> — Ehtiyat və bərpa sınağı var: 55 cədvəl, 1000/1131/64/40 bərpa yoxlanılıb.</li>
+      <li>
+<b>“İnternet olmasa işləyəcəkmi?”</b> — Tətbiq lokal şəbəkədədir; VM-də HTTPS ilə işləyir. İnternet yalnız GitHub-a push üçündür.</li>
+      <li>
+<b>“Daha nə əlavə etmək olar?”</b> — Yazma API-ləri, mobil görünüş, hesabatlar; hazırda demo CRUD localStorage üzərindədir.</li>
+    </ul>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · təqdimatdan sonra son yoxlama</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d11_direktor_teqdimati.sh --yoxla
+git log --oneline -1</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Skripti yenidən yalnız yoxlama rejimində
+  işlədir — Dərs 04, 09 və 10-un hələ də keçdiyini təsdiqləyir. Sonra
+  <code>git log</code> təqdimatda göstərilən son commit-i xatırladır.
+  Bu, gün sonunda “heç nə dəyişməyib” deyə bilmək üçündür. Server
+  bu rejimdə başlamır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> 76 / 100 / 116 PASS,
+  0 FAIL; son commit hash. <b>Necə yoxlayım:</b> “hazırlıq yoxlaması
+  bitdi” sətrinə qədər oxuyun. <b>Olmadısa:</b> təqdimatda nəyi dəyişdiyinizi
+  xatırlayın — məsələn yeni test şagirdi yaratmış olsanız, onu silin və ya
+  deaktiv edin.</div>
+  <div class="codeblock"><div class="codehead"><span class="label"><b>Mac terminalı</b> · Dərs 11 validatoru</span><button class="copy-btn" type="button">Kopyala</button></div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_11.py | tail -4</code></pre></div>
+  <p><b>Bu əmr nə edir?</b> <code>yoxlama_11.py</code> Dərs 11 səhifəsini,
+  scriptin sintaksisini və <code>--yoxla</code> rejiminin nəticəsini yoxlayır.
+  Sonda <b>80 PASS, 0 FAIL</b> göstərməlidir. Bu, təqdimatdan əvvəl son
+  nəzarət nöqtəsidir.</p>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>Təqdimat bitəndə server necə bağlanır?</li>
+    <li>Serverin dayandığını necə yoxlamaq olar?</li>
+    <li>Təqdimatdan sonra hansı yoxlama işlədilir?</li>
+    <li>30 saniyəlik yekun nitqdə nə deyilir?</li>
+    <li>Müəllimin hüququnu bir cümlə ilə necə izah etmək olar?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Ctrl+C.</li>
+    <li>
+<code>curl ... /health</code> → 000 / bağlantı yoxdur.</li>
+    <li>
+<code>d11_direktor_teqdimati.sh --yoxla</code>.</li>
+    <li>1000 şagird, 64 müəllim, 40 sinif, 1131 dərs; sürətli axtarış; rollar; təhvil.</li>
+    <li>Müəllim baxa bilir, dəyişə bilmir; server də buna icazə vermir.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — bir komanda skripti: <code>d11_direktor_teqdimati.sh</code>
+</h2>
+  <p class="lead-sm">Bu script Dərs 11-in bütün yoxlama və başlatma addımlarını bir yerdə saxlayır. Onu terminala köçürməyə ehtiyac yoxdur: repo-dadır və aşağıdakı əmrlə çağırılır.</p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · bir komanda</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+bash scripts/d11_direktor_teqdimati.sh</code></pre></div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>scripts/d11_direktor_teqdimati.sh</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>#!/usr/bin/env bash
+# Dərs 11 — Məktəb direktoruna təqdimat: yoxla, serveri başlat, ssenarini göstər.
+#   bash scripts/d11_direktor_teqdimati.sh            # yoxla + başlat
+#   bash scripts/d11_direktor_teqdimati.sh --yoxla    # yalnız yoxlama
+#   bash scripts/d11_direktor_teqdimati.sh --tez      # yoxlamasız başlat
+set -euo pipefail
+
+ROOT=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)/..&quot; &amp;&amp; pwd)&quot;
+cd &quot;$ROOT&quot;
+PORT=&quot;${D11_PORT:-5099}&quot;
+BASE=&quot;http://127.0.0.1:${PORT}&quot;
+MODE=&quot;${1:---hamisi}&quot;
+SERVER_PID=&quot;&quot;
+
+case &quot;$MODE&quot; in
+  --komek|-h|--help)
+    cat &lt;&lt;&#x27;HELP&#x27;
+İstifadə:
+  bash scripts/d11_direktor_teqdimati.sh            # yoxla + serveri başlat
+  bash scripts/d11_direktor_teqdimati.sh --yoxla    # yalnız hazırlıq yoxlaması
+  bash scripts/d11_direktor_teqdimati.sh --tez      # yoxlamasız serveri başlat
+  D11_PORT=5100 bash scripts/d11_direktor_teqdimati.sh
+  D11_NO_OPEN=1 bash scripts/d11_direktor_teqdimati.sh   # brauzeri avtomatik açma
+HELP
+    exit 0 ;;
+  --hamisi|--yoxla|--tez) ;;
+  *) echo &quot;Bilinməyən rejim: $MODE (--komek yazın)&quot;; exit 2 ;;
+esac
+
+if [[ ! -x .venv/bin/python ]]; then
+  echo &quot;❌ .venv tapılmadı: $ROOT/.venv. Əvvəlcə quraşdırma addımlarını işlədin.&quot;
+  exit 1
+fi
+
+echo &quot;════════════════════════════════════════════════════════════════&quot;
+echo &quot;  MƏKTƏB ERP — DİREKTORA TƏQDİMAT  ·  Dərs 11&quot;
+echo &quot;  Layihə: $ROOT&quot;
+echo &quot;════════════════════════════════════════════════════════════════&quot;
+
+if [[ &quot;$MODE&quot; == &quot;--hamisi&quot; || &quot;$MODE&quot; == &quot;--yoxla&quot; ]]; then
+  echo
+  echo &quot;── 1/3 · Dərs 04 yoxlaması (əsas tətbiq) ──────────────────────&quot;
+  .venv/bin/python scripts/yoxlama_04.py | tail -4
+  echo
+  echo &quot;── 2/3 · Dərs 09 yoxlaması (React nümunəsi + build) ───────────&quot;
+  .venv/bin/python scripts/yoxlama_09.py | tail -4
+  echo
+  echo &quot;── 3/3 · Dərs 10 yoxlaması (Canlı API) ───────────────────────&quot;
+  .venv/bin/python scripts/yoxlama_10.py | tail -4
+  echo
+  echo &quot;✅ Təqdimata hazırlıq yoxlaması bitdi.&quot;
+fi
+
+if [[ &quot;$MODE&quot; == &quot;--yoxla&quot; ]]; then
+  echo
+  echo &quot;Növbəti addım:  bash scripts/d11_direktor_teqdimati.sh&quot;
+  echo &quot;və ya serveri özünüz başladın:  .venv/bin/flask --app app run --host 127.0.0.1 --port 5099&quot;
+  exit 0
+fi
+
+# --- server: varsa istifadə et, yoxdursa başlat ---
+cleanup() {
+  if [[ -n &quot;$SERVER_PID&quot; ]] &amp;&amp; kill -0 &quot;$SERVER_PID&quot; 2&gt;/dev/null; then
+    kill &quot;$SERVER_PID&quot; 2&gt;/dev/null || true
+    wait &quot;$SERVER_PID&quot; 2&gt;/dev/null || true
+  fi
+}
+trap cleanup EXIT INT TERM
+
+if curl -fsS --max-time 2 &quot;$BASE/login&quot; 2&gt;/dev/null | grep -q &#x27;Məktəb ERP&#x27;; then
+  echo
+  echo &quot;ℹ️  Bu portda Məktəb ERP serveri artıq işləyir: $BASE&quot;
+  echo &quot;   Bu serveri istifadə edirik; skript onu dayandırmayacaq.&quot;
+else
+  if [[ &quot;$MODE&quot; == &quot;--hamisi&quot; || &quot;$MODE&quot; == &quot;--tez&quot; ]]; then
+    .venv/bin/flask --app app run --host 127.0.0.1 --port &quot;$PORT&quot; &gt; /tmp/d11_flask.log 2&gt;&amp;1 &amp;
+    SERVER_PID=$!
+    READY=0
+    for _ in $(seq 1 40); do
+      if curl -fsS --max-time 2 &quot;$BASE/login&quot; 2&gt;/dev/null | grep -q &#x27;Məktəb ERP&#x27;; then READY=1; break; fi
+      if ! kill -0 &quot;$SERVER_PID&quot; 2&gt;/dev/null; then break; fi
+      sleep 0.5
+    done
+    if [[ &quot;$READY&quot; != &quot;1&quot; ]]; then
+      echo &quot;❌ Flask serveri qalxmadı. Son log:&quot;
+      tail -20 /tmp/d11_flask.log 2&gt;/dev/null || true
+      exit 1
+    fi
+    echo
+    echo &quot;✅ Flask serveri hazırdır: $BASE&quot;
+  fi
+fi
+
+HEALTH=&quot;$(curl -fsS --max-time 5 &quot;$BASE/health&quot; 2&gt;/dev/null || echo &#x27;—&#x27;)&quot;
+echo &quot;   Health: $HEALTH&quot;
+
+if [[ &quot;${D11_NO_OPEN:-0}&quot; != &quot;1&quot; ]] &amp;&amp; command -v open &gt;/dev/null 2&gt;&amp;1; then
+  open &quot;$BASE/login&quot; 2&gt;/dev/null || true
+  echo &quot;   Brauzer açıldı: $BASE/login&quot;
+fi
+
+cat &lt;&lt;&#x27;PLAN&#x27;
+
+┌──────────────────────────────────────────────────────────────────┐
+│  TƏQDİMAT SƏNARİSİ — 7 DƏQİQƏ                                  │
+├──────────────────────────────────────────────────────────────────┤
+│  0:00  Giriş         http://127.0.0.1:5099/login                │
+│        Demo giriş: admin / DemoPass123!                         │
+│  0:40  Panel         KPI-lar, yaxınlaşan imtahanlar             │
+│  1:40  Şagirdlər     &quot;Məmməd&quot; → 50 nəticə; Bax/Redaktə/Deaktiv  │
+│  3:00  Müəllimlər    axtarış → Həftəlik cədvəli                 │
+│  3:45  Siniflər      7D → Həftəlik cədvəli                      │
+│  4:15  Dərs cədvəli  7D, Cümə → Plan 26 / Cədvəldə 26 / Boş 14 │
+│  5:10  Rollar        admin-dən çıx → muellim01 ilə giriş        │
+│  6:00  React UI      /static/demo-app/index.html               │
+│  7:00  Canlı API     /static/demo-app/index.html#api  (read-only)│
+└──────────────────────────────────────────────────────────────────┘
+PLAN
+
+cat &lt;&lt;EOF
+
+Faydalı ünvanlar:
+  • Giriş:          $BASE/login
+  • Panel:          $BASE/
+  • Təqdimat:       $BASE/static/teqdimat.html
+  • React UI:       $BASE/static/demo-app/index.html
+  • Canlı API:      $BASE/static/demo-app/index.html#api  (əvvəlcə login)
+
+Qısa izah (direktora deyiləcək):
+  &quot;Bu, Məktəb ERP-dir. 1.000 aktiv şagird, 64 müəllim, 40 sinif və
+   1.131 dərs yazısını bir ekranda göstərir. Axtarış, filtrlər və
+   dərs cədvəli bir kliklə işləyir. Giriş rollar üzrə qorunur.
+   Təhlükəsizlik, ehtiyat və bərpa sınağı artıq təhvil paketindədir.&quot;
+
+Server işləyir. Təqdimatı bitirdikdə Ctrl+C basın — server avtomatik dayanacaq.
+EOF
+
+if [[ -n &quot;$SERVER_PID&quot; ]]; then
+  wait &quot;$SERVER_PID&quot;
+else
+  echo
+  echo &quot;Artıq işləyən serveri bağlamaq üçün onu başladığınız terminalda Ctrl+C basın.&quot;
+fi</code></pre></div>
+  <div class="callout note">
+<span class="label">Script-in 4 rejimi</span>
+<p>
+<b>Argümentsiz</b> — yoxla + serveri başlat. <b>
+<code>--yoxla</code>
+</b> — yalnız üç validator. <b>
+<code>--tez</code>
+</b> — yoxlamasız server. <b>
+<code>--komek</code>
+</b> — kömək mətni.</p>
+</div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 11</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>təqdimat</td>
+<td>Sistemi dinləyiciyə göstərmək və faydasını izah etmək.</td>
+</tr>
+      <tr>
+<td>ssenari</td>
+<td>Təqdimatda nə vaxt nə göstərəcəyin ardıcıllığı.</td>
+</tr>
+      <tr>
+<td>demo interfeys</td>
+<td>Dizayn nümunəsi; məlumatı localStorage-dadır.</td>
+</tr>
+      <tr>
+<td>real tətbiq</td>
+<td>PostgreSQL bazası ilə işləyən əsas Flask tətbiqi.</td>
+</tr>
+      <tr>
+<td>Canlı API</td>
+<td>Real bazadan oxuyan read-only API səhifəsi.</td>
+</tr>
+      <tr>
+<td>CRUD</td>
+<td>Yarat, oxu, redaktə et, sil.</td>
+</tr>
+      <tr>
+<td>rol</td>
+<td>Admin və müəllim kimi hüquq səviyyəsi.</td>
+</tr>
+      <tr>
+<td>403</td>
+<td>Giriş var, icazə yox.</td>
+</tr>
+      <tr>
+<td>401</td>
+<td>Giriş yox.</td>
+</tr>
+      <tr>
+<td>health yoxlaması</td>
+<td>
+<code>/health</code> endpoint-inin cavabı.</td>
+</tr>
+      <tr>
+<td>read-only</td>
+<td>Yalnız oxuyur, dəyişmir.</td>
+</tr>
+      <tr>
+<td>qısa yol</td>
+<td>Panel-də tez-tez işlədilən əməliyyatlar.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 11 — Direktora təqdimat.</b> Məktəb ERP · Mac-first kurs · 27 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_10.html">Dərs 10 — Real API</a> · <a href="ders_09.html">Dərs 09</a>
+</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

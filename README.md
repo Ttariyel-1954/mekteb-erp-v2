@@ -16,6 +16,7 @@ sonra VM-ə deploy et.**
 - **Dərs 08:** Təhvil və bərpa: monitorinq, ehtiyat, bərpa sınağı, qəbul aktı — validator `yoxlama_08.py` (84 PASS, 0 FAIL).
 - **Dərs 09:** Müasir frontend: React 19 + Vite 8 + TypeScript 7 ilə interaktiv UI nümunəsi — validator `yoxlama_09.py` (100 PASS, 0 FAIL).
 - **Dərs 10:** Real API: Flask JSON endpoint-ləri, 401/403 sərhədləri və React “Canlı API” səhifəsi — validator `yoxlama_10.py` (116 PASS, 0 FAIL).
+- **Dərs 11:** Direktora təqdimat: 7 dəqiqəlik ssenari və bir komanda script — `bash scripts/d11_direktor_teqdimati.sh`; validator `yoxlama_11.py` (80 PASS, 0 FAIL).
 
 ## Mühit
 
@@ -59,6 +60,7 @@ bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_08.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_09.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_10.sh --yoxla
+bash scripts/tam_yukleme_yoxlama_11.sh
 ```
 
 
