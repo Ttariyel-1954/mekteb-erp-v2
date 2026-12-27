@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, abort, g, render_template, request, session
 
 from . import db
+from .api import api_bp
 from .auth import auth_bp
 from .classes import classes_bp
 from .main import main_bp
@@ -42,6 +43,7 @@ def create_app(test_config=None):
     db.init_app(app)
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(api_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(students_bp)
     app.register_blueprint(teachers_bp)

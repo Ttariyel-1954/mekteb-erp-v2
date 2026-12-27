@@ -30,7 +30,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { font-size: 17px; scroll-behavior: smooth; }
 .app-body {
   min-height: 100vh;
   margin: 0;

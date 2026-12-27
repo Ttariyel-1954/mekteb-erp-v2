@@ -14,10 +14,10 @@ await page.goto(base, { waitUntil: "networkidle" });
 
 assert.equal(await page.title(), "Panel — Məktəb ERP Demo");
 assert.match((await page.locator("h1").first().innerText()).replaceAll("\n", " "), /Xoş gəlmisiniz/);
-assert.equal(await page.locator(".nav-item").count(), 7);
+assert.equal(await page.locator(".nav-item").count(), 8);
 assert.equal(await page.locator(".kpi-card").count(), 4);
 await page.screenshot({ path: "/tmp/demo_dashboard.png" });
-console.log("✓ Panel yükləndi: 7 nav, 4 KPI, JS xətası yoxdur");
+console.log("✓ Panel yükləndi: 8 nav, 4 KPI, JS xətası yoxdur");
 console.log("tarix:", (await page.locator(".dashboard-greeting .eyebrow").innerText()).trim());
 
 await page.getByRole("button", { name: "Şagirdlər", exact: true }).click();

@@ -15,6 +15,7 @@ sonra VM-ə deploy et.**
 - **Dərs 07:** VM-ə deploy: systemd, Nginx, HTTPS — validator `yoxlama_07.py`.
 - **Dərs 08:** Təhvil və bərpa: monitorinq, ehtiyat, bərpa sınağı, qəbul aktı — validator `yoxlama_08.py` (84 PASS, 0 FAIL).
 - **Dərs 09:** Müasir frontend: React 19 + Vite 8 + TypeScript 7 ilə interaktiv UI nümunəsi — validator `yoxlama_09.py` (100 PASS, 0 FAIL).
+- **Dərs 10:** Real API: Flask JSON endpoint-ləri, 401/403 sərhədləri və React “Canlı API” səhifəsi — validator `yoxlama_10.py` (116 PASS, 0 FAIL).
 
 ## Mühit
 
@@ -57,6 +58,7 @@ bash scripts/tam_yukleme_yoxlama_06.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_07.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_08.sh --yoxla
 bash scripts/tam_yukleme_yoxlama_09.sh --yoxla
+bash scripts/tam_yukleme_yoxlama_10.sh --yoxla
 ```
 
 
@@ -72,7 +74,7 @@ bash scripts/tam_yukleme_yoxlama_09.sh --yoxla
 ### Ekran görüntüləri
 
 - [Panel](docs/screenshots/dashboard.png) · [Giriş](docs/screenshots/login.png) · [Dərs cədvəli](docs/screenshots/timetable.png) · [Təqdimat səhifəsi](docs/screenshots/teqdimat.png)
-- React nümunəsi: [Panel](docs/screenshots/demo_dashboard.png) · [Şagirdlər](docs/screenshots/demo_students.png) · [Cədvəl](docs/screenshots/demo_timetable.png) · [Qaranlıq tema](docs/screenshots/demo_dark.png)
+- React nümunəsi: [Panel](docs/screenshots/demo_dashboard.png) · [Şagirdlər](docs/screenshots/demo_students.png) · [Cədvəl](docs/screenshots/demo_timetable.png) · [Qaranlıq tema](docs/screenshots/demo_dark.png) · [Canlı API](docs/screenshots/demo_api.png)
 
 ## Təhlükəsizlik
 
@@ -82,5 +84,5 @@ bash scripts/tam_yukleme_yoxlama_09.sh --yoxla
 
 Əsas Mac-first kurs tamamlandı: **Dərs 08 — Təhvil və bərpa**. Əlavə: **Dərs 09 — Müasir frontend (React)**.
 
-Frontend nümunəsi: `/static/demo-app/index.html` (login tələb etmir).
+Frontend nümunəsi: `/static/demo-app/index.html` (login tələb etmir). Canlı API: `/static/demo-app/index.html#api` (giriş tələb edir).
 Mənbə: `frontend_demo/`.

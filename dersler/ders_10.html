@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Dərs 10 — Real API: React ↔ Flask | Məktəb ERP</title>
+<meta name="description" content="Məktəb ERP Dərs 10: Flask JSON API (/api/v1), autentifikasiya, səhifələmə, React-də canlı məlumat səhifəsi və növbəti yazma endpoint-ləri.">
+<link rel="stylesheet" href="assets/ders.css">
+<script defer src="assets/ders.js">
+</script>
+</head>
+<body id="top">
+<div id="progress">
+</div>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Menyunu aç">☰</button>
+<div id="overlay" class="overlay">
+</div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+<span class="logo">ME</span>
+<span>
+<b>Məktəb ERP</b>
+<span>Dərs 10 · Real API</span>
+</span>
+</a>
+  <span class="status">Şagird versiyası</span>
+  <div class="sinif">Dərsin bölmələri</div>
+  <nav id="toc" aria-label="Dərsin mündəricatı">
+    <a href="#giris">
+<span class="n">00</span> Niyə API?</a>
+    <a href="#qaydalar">
+<span class="n">Q</span> Terminlər və qaydalar</a>
+    <a href="#m0">
+<span class="n">01</span> Mərhələ 0 — Arxitektura</a>
+    <a href="#m1">
+<span class="n">02</span> Mərhələ 1 — /api/v1/me</a>
+    <a href="#m2">
+<span class="n">03</span> Mərhələ 2 — /api/v1/stats</a>
+    <a href="#m3">
+<span class="n">04</span> Mərhələ 3 — /api/v1/students</a>
+    <a href="#m4">
+<span class="n">05</span> Mərhələ 4 — 401, 403, CSRF</a>
+    <a href="#m5">
+<span class="n">06</span> Mərhələ 5 — api.ts fetch qatı</a>
+    <a href="#m6">
+<span class="n">07</span> Mərhələ 6 — Canlı API səhifəsi</a>
+    <a href="#m7">
+<span class="n">08</span> Mərhələ 7 — Canlı sınaq</a>
+    <a href="#m8">
+<span class="n">09</span> Mərhələ 8 — Yazma endpointləri</a>
+    <a href="#m9">
+<span class="n">10</span> Mərhələ 9 — Yekun və validator</a>
+    <a href="#elave-a">
+<span class="n">Ə</span> Əlavə — API kodu</a>
+    <a href="#sozluk">
+<span class="n">11</span> Sözlük</a>
+  </nav>
+  <div class="komek">
+<b>Terminal:</b> bu dərs Mac terminalında işləyir. Flask serveri 5099 portunda işləyəcək. VM-də eyni kod işləyir, amma bu dərsdə lazım deyil.</div>
+  <div class="diger">
+<div class="sinif">Kurs</div>
+<nav>
+    <a href="index.html">
+<span class="n">⌂</span> Dərslər cədvəli</a>
+    <a href="ders_09.html">
+<span class="n">09</span> Dərs 09 — Müasir frontend</a>
+    <a href="ders_10.html">
+<span class="n">●</span> Dərs 10 — Real API</a>
+  </nav>
+</div>
+</aside>
+<main class="main">
+<div class="wrap">
+<header class="hero">
+  <div class="crumb">
+<a href="index.html">Dərslər</a> / Dərs 10 / <b>Real API</b>
+</div>
+  <div class="badge">Dərs 10 · Flask JSON API · React canlı məlumat</div>
+  <h1>Real API: <em>frontend nəhayət backend-i görür</em>
+</h1>
+  <p class="lead">
+    Dərs 09-da React interfeysi demo məlumatla işləyirdi. İndi Flask tətbiqinə
+    üç read-only JSON endpoint əlavə edirik və React-də <b>Canlı API</b> səhifəsi
+    açırıq. Girişsiz gələn sorğu 401 alır; admin və ya müəllim sessiyası ilə
+    isə 1000 real şagird, 64 müəllim, 40 sinif və 1131 dərs yazısı gəlir.
+  </p>
+  <div class="meta">
+<span>
+<b>10</b> mərhələ</span>
+<span>
+<b>50</b> sual</span>
+<span>
+<b>3</b> API endpoint</span>
+<span>
+<b>22</b> route</span>
+<span>
+<b>1</b> canlı səhifə</span>
+</div>
+</header>
+
+<section class="section" id="giris">
+  <h2>
+<span class="reqem">00</span> Niyə API? HTML səhifəsi ilə JSON-un fərqi</h2>
+  <p class="lead-sm">
+    Flask-ın adi route-ları brauzer üçün <b>HTML</b> qaytarır. React isə öz
+    ekranını brauzerdə qurur; ona HTML yox, <b>məlumat</b> lazımdır. Bu məlumatı
+    JSON formatında verən sərhədə <b>API</b> deyirik. Dərs 10-da Flask-ın
+    içində <code>/api/v1/</code> altında üç endpoint yaradırıq və React-də
+    <b>Canlı API</b> səhifəsi ilə onları oxuyuruq.
+  </p>
+  <div class="callout decision">
+<span class="label">Bu dərsdə əlavə olunan 3 endpoint</span>
+    <div class="table-wrap">
+<table>
+      <thead>
+<tr>
+<th>Metod və yol</th>
+<th>Nə qaytarır?</th>
+<th>Giriş</th>
+</tr>
+</thead>
+      <tbody>
+        <tr>
+<td>
+<code>GET /api/v1/me</code>
+</td>
+<td>Hazırkı istifadəçi, rolu, icazələri</td>
+<td>sessiya tələb edir (401 olmadan)</td>
+</tr>
+        <tr>
+<td>
+<code>GET /api/v1/stats</code>
+</td>
+<td>5 real say: şagird, müəllim, sinif, valideyn, dərs</td>
+<td>sessiya</td>
+</tr>
+        <tr>
+<td>
+<code>GET /api/v1/students</code>
+</td>
+<td>Şagird siyahısı: axtarış, filtr, səhifələmə</td>
+<td>sessiya + <code>students.view</code>
+</td>
+</tr>
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="callout warn">
+<span class="label">Dəyişmir: Dərs 09 demo interfeysi</span>
+    <p>Dərs 09-dakı localStorage demo tətbiqi olduğu kimi qalır: yeddi səhifə,
+    CRUD düymələri, CSV, tema. Dərs 10 ona <b>səkkizinci</b> səhifə — “Canlı API”
+    əlavə edir. Orada məlumat demo yaddaşdan deyil, Flask + PostgreSQL-dən gəlir.
+    Digər səhifələrdəki demo düymələr hələ də local demo məlumatını dəyişir;
+    bunu qarışdırmamaq üçün Canlı API səhifəsində <b>“Read-only JSON API”</b>
+    etiketi var.</p>
+</div>
+  <h3>Bu dərsin 10 mərhələsi</h3>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>№</th>
+<th>Mərhələ</th>
+<th>Nəticə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>0</td>
+<td>Arxitektura</td>
+<td>api.py blueprint + 22 route aydındır</td>
+</tr>
+      <tr>
+<td>1</td>
+<td>/api/v1/me</td>
+<td>sessiya və istifadəçi JSON-u</td>
+</tr>
+      <tr>
+<td>2</td>
+<td>/api/v1/stats</td>
+<td>5 real say gəlir</td>
+</tr>
+      <tr>
+<td>3</td>
+<td>/api/v1/students</td>
+<td>q, status, class_id, page, per_page</td>
+</tr>
+      <tr>
+<td>4</td>
+<td>401, 403, CSRF</td>
+<td>API sərhədləri aydınlaşır</td>
+</tr>
+      <tr>
+<td>5</td>
+<td>api.ts</td>
+<td>fetch wrapper: JSON / 401 xətası</td>
+</tr>
+      <tr>
+<td>6</td>
+<td>LiveApi.tsx</td>
+<td>loading → 401 qapısı → canlı məlumat</td>
+</tr>
+      <tr>
+<td>7</td>
+<td>Canlı sınaq</td>
+<td>login → #api → 1000 / “Məmməd” 50</td>
+</tr>
+      <tr>
+<td>8</td>
+<td>Yazma endpointləri</td>
+<td>növbəti addımın planı: POST/PATCH/DELETE + CSRF</td>
+</tr>
+      <tr>
+<td>9</td>
+<td>Yekun validator</td>
+<td>
+<code>yoxlama_10.py</code> → 0 FAIL</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Bu dərsin yoxlanmış nəticələri</span>
+    <ul>
+      <li>Anonim <code>/api/v1/stats</code> → <b>401</b> <code>application/json</code>, <code>error: auth_required</code>.</li>
+      <li>Admin sessiyası → stats: <code>students 1000, teachers 64, classes 40, guardians 2000, timetable 1131</code>.</li>
+      <li>
+<code>/api/v1/students?q=Məmməd</code> → <b>50</b> nəticə.</li>
+      <li>
+<code>per_page=1000</code> → 50-də kəsilir; yanlış status → <b>400</b>.</li>
+      <li>Playwright: sessiyasız 401 qapısı → login → <code>next</code> ilə #api → 5 canlı stat → “Məmməd” 50.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="qaydalar">
+  <h2>
+<span class="reqem">Q</span> Terminlər: API dünyasına qısa giriş</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>Sadə izah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<b>API</b>
+</td>
+<td>Proqramın başqa proqrama məlumat vermək üçün təqdim etdiyi sərhəd.</td>
+</tr>
+      <tr>
+<td>
+<b>endpoint</b>
+</td>
+<td>Konkret URL + HTTP metodu (məs. <code>GET /api/v1/students</code>).</td>
+</tr>
+      <tr>
+<td>
+<b>JSON</b>
+</td>
+<td>Məlumat formatı: <code>{"key": "value"}</code>. React bunu object kimi oxuyur.</td>
+</tr>
+      <tr>
+<td>
+<b>HTTP status</b>
+</td>
+<td>Cavabın nəticəsi: 200 uğur, 401 giriş yox, 403 icazə yox, 400 yanlış sorğu, 404 tapılmadı.</td>
+</tr>
+      <tr>
+<td>
+<b>401 Unauthorized</b>
+</td>
+<td>Sessiya yoxdur və ya bitib — “kim olduğunuzu bilmirəm”.</td>
+</tr>
+      <tr>
+<td>
+<b>403 Forbidden</b>
+</td>
+<td>Kim olduğunuz bilinir, amma bu əməliyyata icazəniz yoxdur.</td>
+</tr>
+      <tr>
+<td>
+<b>sessiya / cookie</b>
+</td>
+<td>Flask girişi HttpOnly cookie-də saxlayır; hər sorğuda avtomatik göndərilir.</td>
+</tr>
+      <tr>
+<td>
+<b>same-origin</b>
+</td>
+<td>Səhifə və API eyni domen/portdadır; brauzer cookie-ni avtomatik qoşur.</td>
+</tr>
+      <tr>
+<td>
+<b>fetch</b>
+</td>
+<td>Brauzerin HTTP sorğusu göndərmək üçün JS funksiyası.</td>
+</tr>
+      <tr>
+<td>
+<b>query string</b>
+</td>
+<td>URL-dən sonra <code>?q=Məmməd&amp;page=2</code> kimi parametrlər.</td>
+</tr>
+      <tr>
+<td>
+<b>pagination</b>
+</td>
+<td>Böyük siyahını səhifə-səhifə vermək: <code>limit/offset</code>.</td>
+</tr>
+      <tr>
+<td>
+<b>read-only</b>
+</td>
+<td>Yalnız oxuma (GET); məlumatı dəyişmir.</td>
+</tr>
+      <tr>
+<td>
+<b>CSRF</b>
+</td>
+<td>Başqa saytdan sizin adınıza POST göndərilməsinin qarşısını alan token.</td>
+</tr>
+      <tr>
+<td>
+<b>CORS</b>
+</td>
+<td>Başqa origin-in API-ni çağıra bilməsi qaydası. Biz eyni origin-də olduğumuz üçün lazım deyil.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">3 qızıl qayda</span>
+    <ol>
+      <li>
+<b>Mənbə serverdir.</b> Brauzerdə gizlədilən hər şey istifadəçi tərəfindən dəyişdirilə bilər. Hər sorğuda hüququ server yoxlayır.</li>
+      <li>
+<b>401 ilə 403-ü qarışdırma.</b> 401 = giriş yox; 403 = giriş var, icazə yox.</li>
+      <li>
+<b>Oxuma ilə yazmanı ayır.</b> GET üçün CSRF tələb olunmur; POST/PATCH/DELETE-də token və validasiya vacibdir.</li>
+    </ol>
+  </div>
+  <div class="callout note">
+<span class="label">Terminal və server</span>
+    <p>Bu dərsdə Flask-ı <b>5099</b> portunda işlədirik:
+    <code>.venv/bin/flask --app app run --host 127.0.0.1 --port 5099</code>.
+    Bütün <code>curl</code>/brauzer ünvanları bu portu istifadə edir. VM-də isə
+    eyni API <code>https://mekteb-erp.local/api/v1/...</code> altında açılacaq.</p>
+</div>
+</section>
+
+<section class="section" id="m0">
+  <h2>
+<span class="reqem">01</span> Mərhələ 0 — Arxitektura: bir Flask, iki sərhəd</h2>
+  <p class="lead-sm">
+    Dərs 09-a qədər Flask 19 route ilə yalnız HTML səhifələri verirdi.
+    Dərs 10-da həmin app-ə yeni <code>api</code> blueprint-i əlavə olunur:
+    <code>url_prefix="/api/v1"</code>. Bu blueprint 3 JSON endpoint qaytarır.
+    Deməli total route sayı 19 + 3 = <b>22</b> olur. Köhnə HTML route-ların
+    heç biri dəyişmir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · API blueprint-i harada qeydiyyatdadır?</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+grep -n 'api_bp' app/__init__.py app/api.py | head -20
+.venv/bin/python - &lt;&lt;'PY'
+from app import create_app
+app = create_app({'TESTING': True})
+routes = [r.rule for r in app.url_map.iter_rules() if r.rule.startswith('/api/')]
+print(len(list(app.url_map.iter_rules())), routes)
+PY</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci <code>grep</code> <code>api.py</code>-də
+  <code>api_bp</code> blueprint-inin yaradıldığını, <code>__init__.py</code>-də
+  isə <code>app.register_blueprint(api_bp)</code> çağırışını göstərir.
+  Python snippet-i <code>create_app()</code> ilə test app qurur və
+  <code>/api/</code> ilə başlayan route-ları sayır. Bu, endpoint-lərin
+  həqiqətən app-ə qoşulduğunu təsdiqləyir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>22</code>,
+  <code>['/api/v1/me', '/api/v1/stats', '/api/v1/students']</code>.
+  <b>Necə yoxlayım:</b> üç route-un adını oxuyun.
+  <b>Olmadısa:</b> <code>app/api.py</code> yoxdursa <code>git pull --ff-only</code>;
+  blueprint qeydiyyatı yoxdursa <code>__init__.py</code>-də
+  <code>from .api import api_bp</code> və <code>app.register_blueprint(api_bp)</code>
+  sətirlərini yoxlayın.</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Qat</th>
+<th>Kimə cavab verir?</th>
+<th>Nümunə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>HTML route</td>
+<td>Brauzerə səhifə</td>
+<td>
+<code>GET /students/</code> → HTML</td>
+</tr>
+      <tr>
+<td>JSON API</td>
+<td>React/aplikasiyaya məlumat</td>
+<td>
+<code>GET /api/v1/students</code> → JSON</td>
+</tr>
+      <tr>
+<td>PostgreSQL</td>
+<td>Flask-a məlumat</td>
+<td>
+<code>mekteb.students</code> cədvəli</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout tip">
+<span class="label">Niyə <code>/api/v1</code>?</span>
+    <p>
+<code>api</code> — HTML-dən ayırmaq üçün; <code>v1</code> — gələcəkdə
+    məlumat formatı dəyişsə, köhnə müştəriləri sındırmamaq üçün versiya
+    nişanıdır. Yeni format lazım olsa <code>/api/v2</code> açılır, v1 qalır.
+    Bu, təhvil verdiyiniz müştərilərin etimadını qoruyur.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 0 — 5 sual</h3>
+<ol>
+    <li>API ilə HTML route-un cavabı nə ilə fərqlənir?</li>
+    <li>Blueprint-in <code>url_prefix</code>-i nədir?</li>
+    <li>Dərs 10-dan sonra neçə route var?</li>
+    <li>
+<code>/api/v1</code>-də <code>v1</code> nə deməkdir?</li>
+    <li>Köhnə HTML route-lar dəyişirmi?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>HTML route HTML qaytarır, API JSON qaytarır.</li>
+    <li>
+<code>/api/v1</code>.</li>
+    <li>22: 19 HTML + 3 API.</li>
+    <li>API versiyası: gələcək format dəyişikliklərini ayırmaq üçün.</li>
+    <li>Xeyr, 19 HTML route olduğu kimi qalır.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m1">
+  <h2>
+<span class="reqem">02</span> Mərhələ 1 — <code>/api/v1/me</code>: sessiya kimdir?</h2>
+  <p class="lead-sm">
+    React birinci sualı verir: “Mən kimim və giriş etmişəmmi?” Bu sualın
+    cavabı <code>/api/v1/me</code> endpoint-indəndir. Flask sessiyası yoxdursa
+    <b>401 JSON</b> qaytarır; varsa istifadəçinin adı, rolu və icazələri gəlir.
+    Bu endpoint olmasa, React 401-i giriş səhifəsindən ayıra bilməz.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · girişsiz API cavabı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+curl -sS -i http://127.0.0.1:5099/api/v1/me | head -25</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>curl</code> Flask serverinə sessiyasız
+  sorğu göndərir. <code>-i</code> HTTP başlıqlarını da göstərir.
+  <code>302</code> login redirecti gözləsəniz, API-nin düzgün işləmədiyini
+  bilirsiniz — bu endpoint istifadəçini login səhifəsinə göndərməməli,
+  <code>401 application/json</code> göndərməlidir. Cavabda
+  <code>error</code> və <code>message</code> açarları var.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  <code>HTTP/1.1 401 UNAUTHORIZED</code>, <code>Content-Type: application/json</code>,
+  <code>{"error":"auth_required","message":"Bu endpoint üçün giriş lazımdır."}</code>.
+  <b>Necə yoxlayım:</b> birinci sətrə və JSON-a baxın.
+  <b>Olmadısa:</b> 302 görünürsə köhnə login_required işlədilib — <code>api.py</code>-də
+  <code>api_login_required</code> istifadə olunmalıdır; 404 → blueprint qeydiyyatı yoxdur.</div>
+  <div class="callout decision">
+<span class="label">Girişdən sonra nə qaytarır?</span>
+    <p>Brauzerdə giriş edib <code>http://127.0.0.1:5099/api/v1/me</code> ünvanını
+    açın. JSON-un içində <code>user</code> obyekti, <code>full_name</code>,
+    <code>role_code</code> və <code>permissions</code> massivi görünəcək.
+    Python test client ilə də yoxlamaq olar:</p>
+    <div class="codeblock"><pre><code>.venv/bin/python - &lt;&lt;'PY'
+from app import create_app
+c = create_app({'TESTING': True}).test_client()
+r = c.get('/api/v1/me')
+print(r.status_code, r.get_json())
+with c.session_transaction() as s:
+    s['user_id'] = 1
+r = c.get('/api/v1/me')
+print(r.status_code, r.get_json()['user']['username'])
+PY</code></pre></div>
+    <p>Nəticə: birinci <code>401</code>, ikinci <code>200 admin</code>.</p>
+  </div>
+  <div class="tests">
+<h3>Mərhələ 1 — 5 sual</h3>
+<ol>
+    <li>
+<code>/api/v1/me</code> nə qaytarır?</li>
+    <li>Girişsiz sorğunun statusu nədir?</li>
+    <li>API niyə 302 redirect yox, 401 verir?</li>
+    <li>İstifadəçi icazələri haradan gəlir?</li>
+    <li>Sessiya cookie-si necə göndərilir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Hazırkı istifadəçinin adı, rolu və icazələri.</li>
+    <li>401 Unauthorized.</li>
+    <li>fetch HTML redirecti ayrıca səhifə kimi qəbul edə bilməz; JSON xətası aydındır.</li>
+    <li>Flask-ın <code>g.user</code> obyektindən, DB cədvəllərindən.</li>
+    <li>Brauzer onu same-origin sorğularda avtomatik qoşur.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m2">
+  <h2>
+<span class="reqem">03</span> Mərhələ 2 — <code>/api/v1/stats</code>: real saylar</h2>
+  <p class="lead-sm">
+    Dashboard-dakı saylar artıq demo deyil: bu endpoint PostgreSQL-dən beş
+    sayı qaytarır — aktiv şagirdlər, müəllimlər, siniflər, valideynlər və
+    həftəlik dərs yazıları. Sorğu Flask-ın adi dashboard SQL-i ilə eynidir;
+    sadəcə nəticə HTML şablonuna deyil, JSON-a gedir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · girişli stats cavabı</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+curl -sS -o /tmp/anon_stats.json -w 'anon: %{http_code}\n' http://127.0.0.1:5099/api/v1/stats
+cat /tmp/anon_stats.json
+.venv/bin/python - &lt;&lt;'PY'
+from app import create_app
+c = create_app({'TESTING': True}).test_client()
+with c.session_transaction() as s:
+    s['user_id'] = 1
+r = c.get('/api/v1/stats')
+print(r.status_code, r.get_json())
+PY</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Birinci <code>curl</code> anonim sorğunu
+  <code>/tmp/anon_stats.json</code>-a yazır və status kodunu çap edir.
+  Python hissəsi isə test client sessiyasına <code>user_id=1</code> (admin)
+  yazıb eyni endpoint-i yenidən çağırır. Beləliklə, 401 ilə 200-ü bir
+  terminalda müqayisə edirsiniz. <code>with c.session_transaction()</code>
+  yalnız test məqsədi üçündür — normal istifadədə sessiya login ilə yaranır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>anon: 401</code> və
+  <code>{"error": "auth_required", ...}</code>; Python çıxışında <code>200</code> və
+  <code>{'stats': {'students': 1000, 'teachers': 64, 'classes': 40,
+  'guardians': 2000, 'timetable': 1131}}</code>.
+  <b>Necə yoxlayım:</b> beş açarın adını və rəqəmləri yoxlayın.
+  <b>Olmadısa:</b> 401-də sessiya yoxdur; DB xətası varsa PostgreSQL işləyirmi?</div>
+  <div class="callout tip">
+<span class="label">Nə üçün JSON-da rəqəmlər?</span>
+    <p>React rəqəmləri formatlamağı özü edir: <code>1000.toLocaleString("az-AZ")</code>
+    → <code>1,000</code>. API xam rəqəm verir, təqdimat qatı onu istədiyi kimi
+    göstərir. Bu ayrıma “məlumat / görünüş ayrımı” deyilir. Eyni API-dən
+    veb və mobil müştəri fərqli görünüş edə bilər.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 2 — 5 sual</h3>
+<ol>
+    <li>
+<code>/api/v1/stats</code> neçə say qaytarır?</li>
+    <li>Anonim sorğuda status nədir?</li>
+    <li>Stats hansı SQL mənbəyini istifadə edir?</li>
+    <li>Rəqəmləri niyə React formatlayır?</li>
+    <li>
+<code>session_transaction</code> nə üçündür?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>5: şagird, müəllim, sinif, valideyn, dərs.</li>
+    <li>401.</li>
+    <li>Dashboard-dakı eyni sayğac SQL-i.</li>
+    <li>API məlumat verir, təqdimat qatı görünüş qərarı verir.</li>
+    <li>Testdə sessiyanı əl ilə qurmaq üçün.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m3">
+  <h2>
+<span class="reqem">04</span> Mərhələ 3 — <code>/api/v1/students</code>: axtarış və səhifələmə</h2>
+  <p class="lead-sm">
+    Ən böyük endpoint şagird siyahısını verir. O, sorğu parametrlərini
+    qəbul edir: <code>q</code> (ad/soyad/ŞV nömrəsi), <code>status</code>,
+    <code>class_id</code>, <code>page</code>, <code>per_page</code>.
+    SQL-də <code>ILIKE</code> böyük-kiçik hərfə həssas olmayan axtarış edir;
+    nəticələr <code>LIMIT / OFFSET</code> ilə səhifələnir.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Parametr</th>
+<th>Nümunə</th>
+<th>Nə edir?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>q</code>
+</td>
+<td>
+<code>Məmməd</code>
+</td>
+<td>Ad, soyad və ya ŞV nömrəsində axtarır (ILIKE)</td>
+</tr>
+      <tr>
+<td>
+<code>status</code>
+</td>
+<td>
+<code>active</code>
+</td>
+<td>Yalnız həmin statuslu şagirdlər</td>
+</tr>
+      <tr>
+<td>
+<code>class_id</code>
+</td>
+<td>
+<code>16</code>
+</td>
+<td>Müəyyən sinifə aid olanlar</td>
+</tr>
+      <tr>
+<td>
+<code>page</code>
+</td>
+<td>
+<code>2</code>
+</td>
+<td>Səhifə nömrəsi (1-dən başlayır)</td>
+</tr>
+      <tr>
+<td>
+<code>per_page</code>
+</td>
+<td>
+<code>8</code>
+</td>
+<td>Səhifədə neçə nəticə; maksimum 50</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · students endpoint-ində axtarış</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+curl -sS -o /tmp/anon_students.json -w 'anon: %{http_code}\n' 'http://127.0.0.1:5099/api/v1/students?per_page=3'
+.venv/bin/python - &lt;&lt;'PY'
+from app import create_app
+c = create_app({'TESTING': True}).test_client()
+with c.session_transaction() as s:
+    s['user_id'] = 1
+for url in ['/api/v1/students?q=Məmməd&amp;per_page=5',
+            '/api/v1/students?page=2&amp;per_page=5',
+            '/api/v1/students?per_page=1000',
+            '/api/v1/students?status=xxx']:
+    r = c.get(url)
+    j = r.get_json()
+    print(r.status_code, url, j.get('total'), len(j.get('items', [])))
+PY</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>curl</code> girişsiz sorğunun 401
+  qaytardığını yoxlayır. Sonra Python test client admin sessiyası ilə dörd
+  sorğu göndərir: axtarış, ikinci səhifə, çox böyük <code>per_page</code> və
+  yanlış status. Validasiya <code>per_page</code>-i 50-yə kəsir; yanlış
+  statusda isə 400 JSON xətası qaytarılır. Bu, API-nin “sorğu parametrinə
+  etibar etməməsi” prinsipini göstərir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>anon: 401</code>;
+  <code>200 …q=Məmməd… 50 5</code>;
+  <code>200 …page=2… 1000 5</code>;
+  <code>200 …per_page=1000… 1000 50</code>;
+  <code>400 …status=xxx… None None</code>.
+  <b>Necə yoxlayım:</b> status kodlarını və <code>total</code> rəqəmlərini müqayisə edin.
+  <b>Olmadısa:</b> <code>q</code> üçün URL-də xüsusi hərfləri düzgün kodlayın;
+  fərqli nəticə DB-nin vəziyyətindən ola bilər.</div>
+  <div class="callout note">
+<span class="label">Cavabın forması</span>
+    <p>Endpoint belə bir JSON qaytarır: <code>{"items":[...], "total":50,
+    "page":1, "per_page":5, "pages":10, "q":"Məmməd"}</code>. Hər item-də
+    <code>id</code>, <code>first_name</code>, <code>last_name</code>,
+    <code>national_id</code>, <code>status</code>, <code>email</code>,
+    <code>class_name</code> var. React cədvəli məhz bu açarları oxuyur.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 3 — 5 sual</h3>
+<ol>
+    <li>
+<code>q</code> hansı sütunlarda axtarır?</li>
+    <li>
+<code>per_page</code>-in maksimumu nədir?</li>
+    <li>Səhifələmə SQL-də necə edilir?</li>
+    <li>Yanlış status nə qaytarır?</li>
+    <li>
+<code>total</code> ilə <code>items.length</code> fərqi nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Ad, soyad, ŞV nömrəsi və tam ad birləşməsi.</li>
+    <li>50.</li>
+    <li>
+<code>LIMIT per_page OFFSET (page-1)*per_page</code>.</li>
+    <li>400 JSON, <code>error: validation</code>.</li>
+    <li>total bütün nəticələrin sayı, items.length bir səhifədəki say.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m4">
+  <h2>
+<span class="reqem">05</span> Mərhələ 4 — 401, 403 və CSRF sərhədləri</h2>
+  <p class="lead-sm">
+    API-nin ən vacib hissəsi cavabın düzgün statusla qayıtmasıdır. Giriş
+    olmayanda <b>401</b>, giriş var amma icazə yoxdursa <b>403</b> qaytarılır.
+    Bu dərsdə endpoint-lər yalnız oxuma (GET) olduğu üçün CSRF token tələb
+    etmir; amma gələcəkdə POST/PATCH/DELETE əlavə edəndə bu, mütləq olacaq.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Situasiya</th>
+<th>Status</th>
+<th>Gövdə</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>Sessiya yoxdur</td>
+<td>401</td>
+<td>
+<code>{"error":"auth_required", ...}</code>
+</td>
+</tr>
+      <tr>
+<td>Sessiya var, <code>students.view</code> yox</td>
+<td>403</td>
+<td>
+<code>{"error":"forbidden", ...}</code>
+</td>
+</tr>
+      <tr>
+<td>Yanlış status parametri</td>
+<td>400</td>
+<td>
+<code>{"error":"validation", ...}</code>
+</td>
+</tr>
+      <tr>
+<td>Uğurlu oxu</td>
+<td>200</td>
+<td>data JSON</td>
+</tr>
+      <tr>
+<td>POST CSRF-siz (gələcək endpoint)</td>
+<td>400</td>
+<td>CSRF qoruması</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout decision">
+<span class="label">Niyə ayrı <code>api_login_required</code>?</span>
+    <p>Mövcud <code>login_required</code> dekoratoru girişsiz sorğunu
+    <code>302</code> ilə <code>/login</code>-ə yönləndirir. Bu, brauzer
+    səhifəsi üçün doğrudur, amma <code>fetch</code> üçün yanlışdır: React
+    redirect-i izləyib HTML alacaq, JSON parse edə bilməyəcək. Ona görə
+    <code>api.py</code>-də ayrıca <code>api_login_required</code> yazılıb:
+    o, <code>g.user</code> yoxdursa JSON 401, icazə yoxdursa JSON 403 qaytarır.</p>
+    <div class="codeblock"><pre><code>def api_login_required(permission=None):
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            user = g.get("user")
+            if not user:
+                return _error("auth_required", "...", 401)
+            if permission and permission not in (user.get("permissions") or []) \
+                    and user.get("role_code") != "admin":
+                return _error("forbidden", "...", 403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator</code></pre></div>
+  </div>
+  <div class="callout warn">
+<span class="label">CSRF nə üçündür?</span>
+    <p>CSRF — istifadəçinin başqa saytda açıq olan sessiyasından istifadə
+    edib bizim API-yə onun adından POST göndərməyin qarşısını alır. Bizim
+    app-də bütün POST-lar üçün <code>csrf_token</code> yoxlanır. Gələcək
+    yazma endpoint-lərində ya formada <code>csrf_token</code>, ya da
+    <code>X-CSRF-Token</code> başlığı tələb olunmalıdır. Bu dərsdə
+    yalnız GET olduğu üçün token tələb olunmur — bu normaldır.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 4 — 5 sual</h3>
+<ol>
+    <li>401 ilə 403 arasındakı fərq nədir?</li>
+    <li>Niyə ayrıca <code>api_login_required</code> yazdıq?</li>
+    <li>Validasiya xətası hansı statusu qaytarır?</li>
+    <li>GET sorğusuna CSRF token lazımdırmı?</li>
+    <li>Gələcək POST endpoint-lərində nə lazımdır?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>401 — giriş yox; 403 — giriş var, icazə yox.</li>
+    <li>HTML redirect əvəzinə JSON 401/403 qaytarmaq üçün.</li>
+    <li>400.</li>
+    <li>Xeyr, GET məlumatı dəyişmir.</li>
+    <li>CSRF token, server tərəfində validasiya və transaction.</li>
+  </ol>
+</details>
+</div>
+</section>
+<section class="section" id="m5">
+  <h2>
+<span class="reqem">06</span> Mərhələ 5 — <code>api.ts</code>: fetch qatı</h2>
+  <p class="lead-sm">
+    Komponentlərin hər biri <code>fetch</code> çağırışını təkrar yazmasın deyə
+    kiçik bir köməkçi fayl var: <code>frontend_demo/src/api.ts</code>. O,
+    sorğuya <code>Accept: application/json</code> başlığı qoyur, sessiya
+    cookie-sinin göndərilməsini təmin edir və cavabı yoxlayır. 401 gələndə
+    xüsusi <code>ApiUnauthorizedError</code> atır ki, səhifə “giriş lazımdır”
+    vəziyyətinə keçə bilsin.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · api.ts-i oxu</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+sed -n '1,60p' src/api.ts</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>api.ts</code> faylını göstərir:
+  <code>apiGet&lt;T&gt;(path)</code> funksiyası <code>fetch(path, { headers, credentials: "same-origin" })</code>
+  çağırır. <code>Content-Type</code> JSON deyilsə (məsələn Vite dev server
+  HTML qaytarıbsa) aydın xəta atır. <code>response.status === 401</code>
+  olanda <code>ApiUnauthorizedError</code> atılır. HTTP 400/500-də isə
+  serverin qaytardığı <code>message</code> göstərilir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> faylda
+  <code>export class ApiUnauthorizedError</code>,
+  <code>export async function apiGet&lt;T&gt;</code>,
+  <code>credentials: "same-origin"</code>,
+  <code>application/json</code>, <code>response.status === 401</code>,
+  <code>response.json()</code> sətirləri. <b>Necə yoxlayım:</b> funksiyanın
+  qaytardığı tipin <code>T</code> olduğunu yoxlayın.
+  <b>Olmadısa:</b> fayl yoxdursa Dərs 10 commit-i gəlməyib —
+  <code>git pull --ff-only</code>.</div>
+  <div class="callout tip">
+<span class="label">Niyə “JSON deyil” yoxlaması?</span>
+    <p>İnkişaf rejimində React nümunəsini Vite-ın 5173 portunda aça bilərsiniz.
+    Orada Flask API yoxdur: <code>/api/v1/...</code> sorğusuna Vite öz
+    <code>index.html</code>-ni qaytarır. JSON parse etməyə çalışmaq
+    “Unexpected token &lt;” kimi anlaşılmaz xəta verərdi. Ona görə əvvəl
+    <code>Content-Type</code> yoxlanır və istifadəçiyə “Flask ünvanı ilə açın”
+    mesajı göstərilir. Canlı API səhifəsi yalnız Flask serverində işləyir.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 5 — 5 sual</h3>
+<ol>
+    <li>
+<code>apiGet</code> nə qaytarır?</li>
+    <li>
+<code>credentials: "same-origin"</code> nə edir?</li>
+    <li>401 olanda hansı xüsusi xəta atılır?</li>
+    <li>Məzmun JSON deyilsə nə olur?</li>
+    <li>Nə üçün canlı API səhifəsi Vite dev serverdə işləmir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>Serverin JSON cavabını <code>T</code> tipinə çevirir.</li>
+    <li>Same-origin sorğuda sessiya cookie-sini göndərir.</li>
+    <li>
+<code>ApiUnauthorizedError</code>.</li>
+    <li>
+<code>apiGet</code> aydın xəta atır: “API JSON cavabı vermədi...”.</li>
+    <li>Vite 5173-də Flask API yoxdur (yalnız frontend).</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m6">
+  <h2>
+<span class="reqem">07</span> Mərhələ 6 — <code>LiveApi.tsx</code>: dörd vəziyyətli səhifə</h2>
+  <p class="lead-sm">
+    “Canlı API” səhifəsi sadəcə bir cədvəl deyil. Onun dörd vəziyyəti var:
+    <b>loading</b> (yoxlanılır), <b>unauth</b> (401 — giriş qapısı), <b>error</b>
+    (şəbəkə/JSON xətası), <b>ok</b> (məlumat gəldi). Bu dörd vəziyyət
+    <code>phase</code> adlı bir state ilə idarə olunur; hər biri öz JSX
+    blokunu göstərir. Bu, “amansız yüklənmə” və “boş ağ səhifə” təcrübəsini
+    aradan qaldırır.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · LiveApi-nin əsas hissələri</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+grep -n 'type Phase\|apiGet&lt;\|phase ===\|nextPath\|submitSearch' src/pages/LiveApi.tsx | head -30</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>grep</code> <code>LiveApi.tsx</code>
+  faylından dörd vəziyyətin adlarını, <code>apiGet</code> çağırışlarını,
+  <code>phase === "unauth"</code> kimi şərtləri və <code>nextPath</code>
+  dəyişənini tapır. Bu sətirlər göstərir ki, səhifə məlumatı yalnız bir
+  yerdən deyil, ardıcıl üç endpoint-dən yığır: əvvəl <code>/me</code>, sonra
+  <code>/stats</code>, daha sonra <code>/students</code>. Hər biri 401 qaytarsa
+  <code>phase</code> “unauth” olur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b>
+  <code>type Phase = "loading" | "unauth" | "error" | "ok"</code>,
+  <code>apiGet&lt;{ user: LiveUser }&gt;("/api/v1/me")</code>,
+  <code>phase === "unauth"</code>, <code>encodeURIComponent(window.location.pathname + "#api")</code>,
+  <code>submitSearch</code>. <b>Necə yoxlayım:</b> hər vəziyyətin ayrıca JSX
+  bloku olduğunu faylda görün. <b>Olmadısa:</b> fayl adı fərqlidirsə
+  <code>ls src/pages</code> ilə yoxlayın.</div>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Vəziyyət</th>
+<th>Nə vaxt?</th>
+<th>Ekranda nə var?</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>loading</code>
+</td>
+<td>/me və /stats gözlənir</td>
+<td>“Canlı API yoxlanılır…” kartı</td>
+</tr>
+      <tr>
+<td>
+<code>unauth</code>
+</td>
+<td>/me 401 qaytarıb</td>
+<td>Giriş qapısı + <code>/login?next=…#api</code> linki</td>
+</tr>
+      <tr>
+<td>
+<code>error</code>
+</td>
+<td>şəbəkə / JSON xətası</td>
+<td>Xəta mesajı + “Yenidən yoxla” düyməsi</td>
+</tr>
+      <tr>
+<td>
+<code>ok</code>
+</td>
+<td>/me, /stats, /students 200</td>
+<td>5 canlı stat, axtarış, cədvəl, səhifələmə</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout note">
+<span class="label">Login-dən sonra niyə yenə #api-yə qayıdırq?</span>
+    <p>Giriş qapısındakı linkə <code>next</code> parametri qoyulur:
+    <code>/login?next=%2Fstatic%2Fdemo-app%2Findex.html%23api</code>.
+    Həm aşağıdakı linki tıklayanda, həm də formada olan parametr
+    <code>auth.login</code>-un <code>next_url</code> yoxlaması ilə qaytarılır.
+    <b>Kiçik amma vacib detal:</b> login formasında <code>action="..."</code>
+    yazılmasa, brauzer POST-u hazırkı URL-ə (yəni <code>?next=...</code> ilə)
+    göndərir. Əvvəlki nəşrdə formanın ayrıca <code>action</code>-u vardı və
+    <code>next</code> itirdi; Dərs 10-da bunu düzəltdik.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 6 — 5 sual</h3>
+<ol>
+    <li>LiveApi səhifəsinin dörd vəziyyəti hansılardır?</li>
+    <li>Hansı endpoint-lər ardıcıl çağırılır?</li>
+    <li>Login linkinə niyə <code>next</code> əlavə edilir?</li>
+    <li>Login formasında <code>action</code> olmasa nə baş verir?</li>
+    <li>error və unauth vəziyyətləri fərqi nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>loading, unauth, error, ok.</li>
+    <li>/api/v1/me, /api/v1/stats, /api/v1/students.</li>
+    <li>Girişdən sonra istifadəçi yenidən Canlı API səhifəsinə qayıtsın.</li>
+    <li>Form cari URL-ə GET query string-i ilə birlikdə göndərilir; <code>next</code> saxlanılır.</li>
+    <li>unauth = 401, sessiya lazımdır; error = digər xəta (şəbəkə, JSON).</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m7">
+  <h2>
+<span class="reqem">08</span> Mərhələ 7 — Canlı sınaq: login → #api → real məlumat</h2>
+  <p class="lead-sm">
+    İndi hər iki tərəf hazırdır: Flask API və React “Canlı API” səhifəsi.
+    Sınaq üçün Flask-ı 5099-da işə salır, brauzerdə <code>/login</code>-dən
+    admin ilə girir və <code>#api</code> səhifəsini açırıq. Real nəticələr:
+    5 canlı stat, “Məmməd” axtarışı → 50 nəticə.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Flask-ı 5099-da başlat</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/flask --app app run --host 127.0.0.1 --port 5099</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> Flask serverini 5099 portunda işə salır. Server
+  bu terminalda işləyərkən brauzer ayrıca pəncərədir. Brauzerdə
+  <code>http://127.0.0.1:5099/login</code> ünvanını açıb <code>admin</code>
+  ilə giriş edin; sonra <code>http://127.0.0.1:5099/static/demo-app/index.html#api</code>
+  ünvanına keçin. Girişsiz halda həmin səhifə 401 qapısını göstərməlidir —
+  bu da sınağın bir hissəsidir.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> girişsiz: “Canlı API giriş tələb edir”
+  + “Giriş səhifəsinə keç” düyməsi. Giriş linkindən istifadə etsəniz, admin
+  login-dən sonra sizi birbaşa <code>#api</code>-yə qaytarır. Səhifədə 5
+  stat: <b>1.000 / 64 / 40 / 1.131 / 2.000</b>; “Məmməd” axtarışı
+  → <b>50 nəticə</b>, “səhifə 1 / 7”. <b>Necə yoxlayım:</b> ad üzərinə
+  basmadan əvvəl 401 qapısını görün, sonra giriş edin.
+  <b>Olmadısa:</b> Canlı API səhifəsini Vite-ın 5173 ünvanında deyil,
+  Flask-ın 5099 ünvanında açdığınızdan əmin olun.</div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Playwright ilə avtomatik canlı sınaq</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp/frontend_demo
+node scripts/smoke_api.mjs http://127.0.0.1:5099</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>smoke_api.mjs</code> Chrome-u açır,
+  <code>#api</code>-yə keçir — 401 qapısını yoxlayır, “Giriş səhifəsinə keç”
+  düyməsini basır, admin ilə giriş edib <code>next</code> ilə geri
+  qayıdır. Sonra 5 canlı statın olduğunu təsdiqləyir, “Məmməd” axtarır və
+  50 nəticə göründüyünü yoxlayır. Sınağın sonunda ekran görüntüsü
+  <code>/tmp/demo_api.png</code>-ə yazılır. Bu, əl ilə klikləmənin
+  təkrarlanan avtomatik versiyasıdır.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> çıxışda 5 sətir
+  <code>✓ …</code> və son sətir <code>CANLI API SMOKE TESTİ KEÇDİ</code>.
+  <b>Necə yoxlayım:</b> “Sessiyasız #api: 401 giriş qapısı göstərildi” və
+  “Canlı axtarış: q=Məmməd → 50 nəticə” sətirlərini oxuyun.
+  <b>Olmadısa:</b> Flask 5099-da işləyirmi? <code>curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5099/login</code>
+  → 200 olmalıdır. Admin parolu dəyişmişsə test skriptindəki
+  <code>DemoPass123!</code> ilə uyğunlaşdırın.</div>
+  <div class="callout note">
+<span class="label">“Canlı API” nəyi göstərmir?</span>
+    <p>Bu səhifə real mənbədən <b>oxuyur</b> (read-only). Bu dərsdə
+    <code>/api/v1/students</code> üzərinə POST/PATCH/DELETE yoxdur; odur ki
+    Canlı API səhifəsində “Yeni şagird” düyməsi də yoxdur. Demo
+    səhifələrindəki əlavə/redaktə/silmə düymələri hələ local demo
+    məlumatına işləyir. Bu ayrılıq qəsdən belədir: əvvəl etibarlı oxuma,
+    sonra təhlükəsiz yazma.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 7 — 5 sual</h3>
+<ol>
+    <li>Canlı API səhifəsi hansı portda işləyir?</li>
+    <li>Girişsiz #api nə göstərir?</li>
+    <li>Admin girişindən sonra hansı rəqəmlər gəlir?</li>
+    <li>“Məmməd” axtarışı neçə nəticə verir?</li>
+    <li>Canlı API səhifəsində niyə “Yeni şagird” düyməsi yoxdur?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>5099 (Flask).</li>
+    <li>401 qapısı + “Giriş səhifəsinə keç”.</li>
+    <li>1.000 şagird, 64 müəllim, 40 sinif, 1.131 dərs, 2.000 valideyn.</li>
+    <li>50.</li>
+    <li>Yazma endpoint-ləri hələ yoxdur — səhifə read-only-dir.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m8">
+  <h2>
+<span class="reqem">09</span> Mərhələ 8 — Yazma endpointləri: növbəti addımın planı</h2>
+  <p class="lead-sm">
+    Oxuma işləyir; növbəti addım eyni API-yə yazma əməliyyatlarını əlavə
+    etməkdir. Amma yazma daha ciddi işdir: kiminsə məlumatı dəyişməsi üçün
+    rol yoxlanmalı, giriş məlumatları validasiya olunmalı, CSRF qorunmalı
+    və əməliyyat tranzaksiya içində olmalıdır. Bu bölmədə yazma
+    endpoint-lərinin <b>planı</b> verilir; bu dərsdə onlar hələ yazılmır.
+  </p>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Plan</th>
+<th>Nə üçün?</th>
+<th>Lazım olan</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>
+<code>POST /api/v1/students</code>
+</td>
+<td>Yeni şagird yaratmaq</td>
+<td>
+<code>students.edit</code>, CSRF, validation, <code>201 Created</code>
+</td>
+</tr>
+      <tr>
+<td>
+<code>PATCH /api/v1/students/&lt;id&gt;</code>
+</td>
+<td>Mövcud şagirdi qismən dəyişmək</td>
+<td>rol yoxlaması, 404/409, tranzaksiya</td>
+</tr>
+      <tr>
+<td>
+<code>DELETE /api/v1/students/&lt;id&gt;</code>
+</td>
+<td>Şagirdi silmək</td>
+<td>təsdiq/link, 204, audit qeydi</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+  <div class="callout warn">
+<span class="label">Yazma üçün 5 tələb</span>
+    <ol>
+      <li>
+<b>Autentifikasiya:</b> sessiya yoxdursa 401; oxuma endpoints-lərində olduğu kimi.</li>
+      <li>
+<b>Avtorizasiya:</b> <code>students.edit</code> icazəsi yoxdursa 403.</li>
+      <li>
+<b>CSRF:</b> POST/PATCH/DELETE üçün token; hazırda app bütün POST-larda <code>csrf_token</code> yoxlayır. JSON müştəri üçün <code>X-CSRF-Token</code> başlığını da qəbul etmək lazımdır.</li>
+      <li>
+<b>Validasiya:</b> boş ad, düzgün olmayan status, mövcud ŞV nömrəsi → 400/409 JSON, HTML yox.</li>
+      <li>
+<b>Bütövlük:</b> PostgreSQL constraint-ləri və tranzaksiya; yarımçıq dəyişiklik olmasın.</li>
+    </ol>
+  </div>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Nümunə gələcək sorğu gövəsi (hələ işləmir)</b></span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>{
+  "first_name": "Ayan",
+  "last_name": "Məmmədova",
+  "class_id": 16,
+  "status": "active"
+}</code></pre></div>
+  <p>
+<b>Bu nədir?</b> Bu, gələcəkdə <code>POST /api/v1/students</code>-a
+  göndəriləcək JSON gövdəsinin nümunəsidir. Bu dərsdə bu endpoint
+  <b>mövcud deyil</b>: sorğu 405 və ya 404 alar. Blok nümunə göstərmək
+  üçündür, onu indi icra etməyin. Real yazma tətbiq olunan dərsdə
+  əvvəlcə validasiya və CSRF, sonra testlər əlavə olunacaq.</p>
+  <div class="callout tip">
+<span class="label">Niyə elə indi yazmırıq?</span>
+    <p>Oxuma endpoint-lərini yazıb sınamaq yazma ilə eyni vaxtda etməkdən
+    asandır: səhv verseniz məlumatı dəyişmir, “Geri qaytar” düyməsi
+    lazım olmur. Bu, təhlükəsizlik prinsipidir: əvvəl riski az olan
+    aməliyyatı hazırla, sonra riski çox olanı. Dərs 10-un sonunda siz
+    üç endpoint-i oxuya bilən, səlahiyyət sərhədlərini anlayan bir
+    frontend-ə sahib olursunuz.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 8 — 5 sual</h3>
+<ol>
+    <li>Yeni şagird yaratmaq üçün hansı HTTP metodu olardı?</li>
+    <li>Yazma endpoint-lərində CSRF nə üçün lazımdır?</li>
+    <li>Müvafiq icazə adı nədir?</li>
+    <li>Mövcud ŞV nömrəsi ilə ikinci şagird yaradılsa nə olmalıdır?</li>
+    <li>Bu dərsdə <code>POST /api/v1/students</code> işləyirmi?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>POST.</li>
+    <li>İstifadəçinin sessiyasından başqa saytın onun adına sorğu göndərməməsi üçün.</li>
+    <li>
+<code>students.edit</code>.</li>
+    <li>Server 400/409 JSON xətası qaytarmalıdır (validasiya + constraint).</li>
+    <li>Xeyr, yalnız plandır; bu dərsdə read-only API var.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="m9">
+  <h2>
+<span class="reqem">10</span> Mərhələ 9 — Yekun: validator, smoke test, təhvil</h2>
+  <p class="lead-sm">
+    Dərs 10-un yoxlaması həm API-ni, həm də React qurğusunu əhatə edir:
+    autentifikasiya sərhədləri, JSON formatı, axtarış nəticəsi, səhifələmə,
+    route sayı, build və yeni “Canlı API” səhifəsi. Son olaraq validatoru
+    işlədirik; gözlənilən nəticə 0 FAIL-dir.
+  </p>
+  <div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Mac terminalı</b> · Dərs 10 validatoru</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>cd ~/mekteb-erp
+.venv/bin/python scripts/yoxlama_10.py | tail -4</code></pre></div>
+  <p>
+<b>Bu əmr nə edir?</b> <code>yoxlama_10.py</code> Flask test client
+  ilə anonim 401, admin 200, stats rəqəmləri, students axtarışı, səhifələmə və
+  validasiya xətalarını yoxlayır. Eyni zamanda 22 route, D04-D09-un
+  pozulmadığını, React build-in “Canlı API” səhifəsini və sənədi
+  yoxlayır. Nəticədə PASS/FAIL xülasəsi çap olunur.</p>
+  <div class="verify">
+<b>Gözlənilən nəticə:</b> <code>YEKUN NƏTİCƏ:</code>
+  sətrində <code>0 FAIL</code>. <b>Necə yoxlayım:</b> validatorun çıxışını
+  tam oxuyun; yalnız son sətri deyil. <b>Olmadısa:</b> <code>[FAIL]</code>
+  sətrindəki endpoint/fayl adını yoxlayın.
+  <code>app/api.py</code>, <code>frontend_demo/src/pages/LiveApi.tsx</code>
+  və <code>app/templates/login.html</code> dəyişikliklərini yoxlayın.</div>
+  <div class="callout decision">
+<span class="label">Nəyi qazandıq?</span>
+    <ul>
+      <li>
+<b>3 real API endpoint</b> — sessiya ilə 1000 şagird məlumatı.</li>
+      <li>
+<b>React “Canlı API” səhifəsi</b> — 401 qapısı, canlı stats, axtarış, səhifələmə.</li>
+      <li>
+<b>401/403/400 sərhədləri</b> — brauzer və API arasında aydın müqavilə.</li>
+      <li>
+<b>22 route</b> — 19 HTML + 3 API; köhnə HTML route-lar dəyişmədi.</li>
+      <li>
+<b>Smoke test</b> — <code>frontend_demo/scripts/smoke_api.mjs</code>.</li>
+    </ul>
+  </div>
+  <div class="callout warn">
+<span class="label">Növbəti dərsə qədər</span>
+    <p>Canlı API səhifəsi read-only-dur; demo səhifələrindəki “Yeni şagird”,
+    “Redaktə”, “Sil” kimi düymələr hələ local demo datasına işləyir. Onları
+    real API-yə bağlamaq (POST/PATCH/DELETE + CSRF) növbəti böyük addımdır.
+    Bu dərsi bitirəndə artıq API müqaviləsini və React-in məlumatı necə
+    oxuduğunu bilirsiniz — yazma hissəsi həmin quruluşun üzərinə əlavə
+    olunacaq.</p>
+</div>
+  <div class="tests">
+<h3>Mərhələ 9 — 5 sual</h3>
+<ol>
+    <li>
+<code>yoxlama_10.py</code> nəyi yoxlayır?</li>
+    <li>Route sayı nədir və nədən ibarətdir?</li>
+    <li>Canlı API səhifəsində hansı düymələr yoxdur?</li>
+    <li>Smoke test harada saxlanılır?</li>
+    <li>Növbəti böyük addım nədir?</li>
+  </ol>
+<details>
+<summary>Cavabları göstər</summary>
+<ol>
+    <li>401/200/400, stats, students, 22 route, build və səhifə.</li>
+    <li>22 = 19 HTML + 3 API.</li>
+    <li>Yazma düymələri (Yeni şagird, Redaktə, Sil) — read-only olduğu üçün.</li>
+    <li>
+<code>frontend_demo/scripts/smoke_api.mjs</code>.</li>
+    <li>POST/PATCH/DELETE API-lərini CSRF ilə əlavə edib real CRUD-a keçmək.</li>
+  </ol>
+</details>
+</div>
+</section>
+
+<section class="section" id="elave-a">
+  <h2>
+<span class="reqem">Ə</span> Əlavə A — Dərs 10-un əsas kodu</h2>
+  <p class="lead-sm">Bu fayllar repo-dadır. Bloklar faylın məzmununu göstərir; onları terminala yapışdırmaq lazım deyil. Dərs 10-un canlı ekranı: <a href="../docs/screenshots/demo_api.png">demo_api.png</a>.</p>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>app/api.py</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>&quot;&quot;&quot;Dərs 10 — React üçün read-only JSON API (v1).
+
+Bütün endpoint-lər sessiya tələb edir. Autentifikasiya olunmayanda
+HTML login səhifəsinə redirect əvəzinə 401 JSON qaytarılır ki,
+`fetch` nəticəsi proqram tərəfindən düzgün emal olunsun.
+&quot;&quot;&quot;
+from functools import wraps
+
+from flask import Blueprint, g, jsonify, request
+
+from .db import query
+
+api_bp = Blueprint(&quot;api&quot;, __name__, url_prefix=&quot;/api/v1&quot;)
+
+ALLOWED_STATUSES = (&quot;active&quot;, &quot;inactive&quot;, &quot;graduated&quot;, &quot;transferred&quot;, &quot;expelled&quot;)
+DEFAULT_PER_PAGE = 8
+MAX_PER_PAGE = 50
+
+
+def _error(code, message, status):
+    return jsonify({&quot;error&quot;: code, &quot;message&quot;: message}), status
+
+
+def api_login_required(permission=None):
+    &quot;&quot;&quot;API üçün giriş/icazə dekoratoru — redirect yox, JSON 401/403.&quot;&quot;&quot;
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            user = g.get(&quot;user&quot;)
+            if not user:
+                return _error(&quot;auth_required&quot;, &quot;Bu endpoint üçün giriş lazımdır.&quot;, 401)
+            if permission and permission not in (user.get(&quot;permissions&quot;) or []) and user.get(&quot;role_code&quot;) != &quot;admin&quot;:
+                return _error(&quot;forbidden&quot;, f&quot;&#x27;{permission}&#x27; icazəsi yoxdur.&quot;, 403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+@api_bp.after_request
+def _api_no_store(response):
+    response.headers[&quot;Cache-Control&quot;] = &quot;no-store&quot;
+    return response
+
+
+@api_bp.get(&quot;/me&quot;)
+@api_login_required()
+def api_me():
+    user = g.user
+    return jsonify({
+        &quot;user&quot;: {
+            &quot;id&quot;: user[&quot;id&quot;],
+            &quot;username&quot;: user[&quot;username&quot;],
+            &quot;full_name&quot;: user[&quot;full_name&quot;],
+            &quot;role_code&quot;: user[&quot;role_code&quot;],
+            &quot;permissions&quot;: sorted(str(p) for p in (user.get(&quot;permissions&quot;) or [])),
+        }
+    })
+
+
+@api_bp.get(&quot;/stats&quot;)
+@api_login_required()
+def api_stats():
+    row = query(
+        &quot;&quot;&quot;
+        SELECT
+          (SELECT count(*) FROM mekteb.students WHERE status = &#x27;active&#x27;) AS students,
+          (SELECT count(*) FROM mekteb.teachers WHERE is_active) AS teachers,
+          (SELECT count(*) FROM mekteb.classes WHERE is_active) AS classes,
+          (SELECT count(*) FROM mekteb.guardians WHERE is_active) AS guardians,
+          (SELECT count(*) FROM mekteb.timetable_entries) AS timetable
+        &quot;&quot;&quot;,
+        one=True,
+    )
+    return jsonify({&quot;stats&quot;: row})
+
+
+@api_bp.get(&quot;/students&quot;)
+@api_login_required(&quot;students.view&quot;)
+def api_students():
+    q = request.args.get(&quot;q&quot;, &quot;&quot;).strip()
+    if len(q) &gt; 80:
+        return _error(&quot;validation&quot;, &quot;Axtarış sorğusu 80 simvoldan uzun ola bilməz.&quot;, 400)
+
+    status = request.args.get(&quot;status&quot;, &quot;&quot;).strip()
+    if status and status not in ALLOWED_STATUSES:
+        return _error(&quot;validation&quot;, &quot;Status düzgün deyil.&quot;, 400)
+
+    class_id = request.args.get(&quot;class_id&quot;, type=int)
+    page = request.args.get(&quot;page&quot;, type=int) or 1
+    per_page = request.args.get(&quot;per_page&quot;, type=int) or DEFAULT_PER_PAGE
+    page = max(1, page)
+    per_page = max(1, min(per_page, MAX_PER_PAGE))
+
+    where = []
+    params = []
+    if q:
+        like = f&quot;%{q}%&quot;
+        where.append(&quot;(s.first_name ILIKE %s OR s.last_name ILIKE %s OR s.national_id ILIKE %s OR (s.first_name || &#x27; &#x27; || s.last_name) ILIKE %s)&quot;)
+        params.extend([like, like, like, like])
+    if status:
+        where.append(&quot;s.status = %s&quot;)
+        params.append(status)
+    if class_id:
+        where.append(&quot;s.class_id = %s&quot;)
+        params.append(class_id)
+    where_sql = (&quot; WHERE &quot; + &quot; AND &quot;.join(where)) if where else &quot;&quot;
+
+    total = query(
+        &quot;SELECT count(*) AS n FROM mekteb.students s &quot;
+        &quot;LEFT JOIN mekteb.classes c ON c.id = s.class_id&quot; + where_sql,
+        params,
+        one=True,
+    )[&quot;n&quot;]
+
+    rows = query(
+        &quot;&quot;&quot;
+        SELECT s.id, s.first_name, s.last_name, s.national_id, s.status,
+               s.email, c.name AS class_name
+        FROM mekteb.students s
+        LEFT JOIN mekteb.classes c ON c.id = s.class_id
+        &quot;&quot;&quot; + where_sql + &quot;&quot;&quot;
+        ORDER BY s.last_name, s.first_name, s.id
+        LIMIT %s OFFSET %s
+        &quot;&quot;&quot;,
+        params + [per_page, (page - 1) * per_page],
+    )
+
+    pages = max(1, (total + per_page - 1) // per_page)
+    return jsonify({
+        &quot;items&quot;: [
+            {
+                &quot;id&quot;: row[&quot;id&quot;],
+                &quot;first_name&quot;: row[&quot;first_name&quot;],
+                &quot;last_name&quot;: row[&quot;last_name&quot;],
+                &quot;national_id&quot;: row[&quot;national_id&quot;],
+                &quot;status&quot;: row[&quot;status&quot;],
+                &quot;email&quot;: row[&quot;email&quot;],
+                &quot;class_name&quot;: row[&quot;class_name&quot;],
+            }
+            for row in rows
+        ],
+        &quot;total&quot;: total,
+        &quot;page&quot;: page,
+        &quot;per_page&quot;: per_page,
+        &quot;pages&quot;: pages,
+        &quot;q&quot;: q,
+        &quot;status&quot;: status,
+    })</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/src/api.ts</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>/** Dərs 10 — Flask JSON API üçün kiçik fetch wrapper. */
+
+export class ApiUnauthorizedError extends Error {
+  constructor() {
+    super(&quot;Canlı API üçün giriş lazımdır.&quot;);
+    this.name = &quot;ApiUnauthorizedError&quot;;
+  }
+}
+
+interface ApiErrorBody {
+  error?: string;
+  message?: string;
+}
+
+export async function apiGet&lt;T&gt;(path: string): Promise&lt;T&gt; {
+  const response = await fetch(path, {
+    headers: { Accept: &quot;application/json&quot; },
+    credentials: &quot;same-origin&quot;,
+  });
+  const isJson = (response.headers.get(&quot;content-type&quot;) ?? &quot;&quot;).includes(&quot;application/json&quot;);
+  const payload = isJson ? ((await response.json()) as unknown) : null;
+
+  if (response.status === 401) {
+    throw new ApiUnauthorizedError();
+  }
+  if (!isJson) {
+    throw new Error(
+      &quot;API JSON cavabı vermədi. Canlı API səhifəsini Flask ünvanı ilə açın — `pnpm dev` (5173) server API təqdim etmir.&quot;,
+    );
+  }
+  if (!response.ok) {
+    const error = (payload as ApiErrorBody | null)?.message;
+    throw new Error(error ?? `API xətası: HTTP ${response.status}`);
+  }
+  return payload as T;
+}</code></pre></div>
+<div class="codeblock">
+<div class="codehead">
+<span class="label">
+<b>Fayl:</b> <code>frontend_demo/scripts/smoke_api.mjs</code>
+</span>
+<button class="copy-btn" type="button">Kopyala</button>
+</div>
+<pre><code>import assert from &quot;node:assert/strict&quot;;
+import { chromium } from &quot;playwright-core&quot;;
+
+const base = process.argv[2] ?? &quot;http://127.0.0.1:5099&quot;;
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROME_PATH ?? &quot;/Applications/Google Chrome.app/Contents/MacOS/Google Chrome&quot;,
+  args: [&quot;--no-sandbox&quot;, &quot;--disable-gpu&quot;],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 1100 } });
+const errors = [];
+page.on(&quot;pageerror&quot;, (e) =&gt; errors.push(e.message));
+
+await page.goto(`${base}/static/demo-app/index.html#api`, { waitUntil: &quot;networkidle&quot; });
+await page.locator(&quot;.live-locked h2&quot;, { hasText: &quot;Canlı API giriş tələb edir&quot; }).waitFor();
+console.log(&quot;✓ Sessiyasız #api: 401 giriş qapısı göstərildi&quot;);
+
+await page.getByRole(&quot;link&quot;, { name: /Giriş səhifəsinə keç/ }).click();
+await page.waitForURL(/\/login\?next=/);
+await page.locator(&quot;#username&quot;).fill(&quot;admin&quot;);
+await page.locator(&quot;#password&quot;).fill(&quot;DemoPass123!&quot;);
+await page.getByRole(&quot;button&quot;, { name: &quot;Daxil ol&quot;, exact: true }).click();
+await page.waitForURL(/\/static\/demo-app\/index\.html#api/);
+await page.locator(&quot;.live-stat-card&quot;).first().waitFor();
+assert.equal(await page.locator(&quot;.live-stat-card&quot;).count(), 5);
+const statText = (await page.locator(&quot;.live-stat-grid&quot;).innerText()).replaceAll(/\s/g, &quot; &quot;);
+assert.match(statText, /1[.,]000/);
+assert.match(statText, /64/);
+assert.match(statText, /40/);
+assert.match(statText, /1[.,]131/);
+console.log(&quot;✓ Login → next parametri ilə #api-yə qayıtdı; 5 canlı stat göstərildi&quot;);
+
+await page.locator(&quot;.live-search-form input&quot;).fill(&quot;Məmməd&quot;);
+const respPromise = page.waitForResponse((r) =&gt; r.url().includes(&quot;/api/v1/students?&quot;) &amp;&amp; r.status() === 200);
+await page.getByRole(&quot;button&quot;, { name: &quot;Axtar&quot;, exact: true }).click();
+await respPromise;
+await page.locator(&quot;.live-result-count&quot;, { hasText: &quot;50&quot; }).waitFor();
+assert.equal(await page.locator(&quot;.live-result-count&quot;).innerText(), &quot;50 nəticə&quot;);
+assert.ok((await page.locator(&quot;.live-table tbody tr&quot;).count()) &gt;= 1);
+await page.screenshot({ path: &quot;/tmp/demo_api.png&quot; });
+console.log(&quot;✓ Canlı axtarış: q=Məmməd → 50 nəticə (PostgreSQL)&quot;);
+
+const nextDisabled = await page.getByRole(&quot;button&quot;, { name: &quot;Sonrakı&quot;, exact: true }).isEnabled();
+assert.equal(nextDisabled, true);
+console.log(&quot;✓ Səhifələmə düyməsi aktivdir&quot;);
+
+await browser.close();
+if (errors.length) { console.error(&quot;PAGE ERRORS:&quot;, errors); process.exit(1); }
+console.log(&quot;CANLI API SMOKE TESTİ KEÇDİ&quot;);</code></pre></div>
+</section>
+
+<section class="section" id="sozluk">
+  <h2>
+<span class="reqem">11</span> Sözlük — Dərs 10</h2>
+  <div class="table-wrap">
+<table>
+    <thead>
+<tr>
+<th>Termin</th>
+<th>İzah</th>
+</tr>
+</thead>
+    <tbody>
+      <tr>
+<td>API</td>
+<td>Proqramlar arası məlumat mübadiləsi sərhədi.</td>
+</tr>
+      <tr>
+<td>endpoint</td>
+<td>URL + HTTP metodu (GET /api/v1/students).</td>
+</tr>
+      <tr>
+<td>JSON</td>
+<td>Struktur məlumat formatı.</td>
+</tr>
+      <tr>
+<td>HTTP 401</td>
+<td>Sessiya yoxdur — kim olduğunuz bilinmir.</td>
+</tr>
+      <tr>
+<td>HTTP 403</td>
+<td>Sessiya var, icazə yoxdur.</td>
+</tr>
+      <tr>
+<td>HTTP 400</td>
+<td>Sorğu parametri/validasiyası yanlışdır.</td>
+</tr>
+      <tr>
+<td>query string</td>
+<td>URL-də ?key=value parametrləri.</td>
+</tr>
+      <tr>
+<td>pagination</td>
+<td>limit/offset ilə səhifə-səhifə nəticə.</td>
+</tr>
+      <tr>
+<td>read-only</td>
+<td>Yalnız oxuma; məlumatı dəyişmir.</td>
+</tr>
+      <tr>
+<td>fetch</td>
+<td>Brauzerin HTTP sorğu funksiyası.</td>
+</tr>
+      <tr>
+<td>same-origin</td>
+<td>Eyni domen/port — cookie avtomatik gedir.</td>
+</tr>
+      <tr>
+<td>CSRF</td>
+<td>Başqa saytdan saxta POST-un qarşısını alan token.</td>
+</tr>
+      <tr>
+<td>blueprint</td>
+<td>Flask-da route qrupunu ayrıca modulda saxlama.</td>
+</tr>
+      <tr>
+<td>url_prefix</td>
+<td>Blueprint route-larına ortaq ön şərt: /api/v1.</td>
+</tr>
+      <tr>
+<td>ApiUnauthorizedError</td>
+<td>401 cavabı üçün React-də xüsusi xəta sinfi.</td>
+</tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<footer class="footer">
+  <p>
+<b>Dərs 10 — Real API.</b> Məktəb ERP · Mac-first kurs · 27 dekabr 2026.</p>
+  <p>
+<a href="index.html">Dərslər cədvəli</a> · <a href="ders_09.html">Dərs 09 — Müasir frontend</a> · <a href="ders_08.html">Dərs 08</a>
+</p>
+</footer>
+</div>
+</main>
+<a id="toTop" class="to-top" href="#top" aria-label="Yuxarı qayıt">↑</a>
+</body>
+</html>

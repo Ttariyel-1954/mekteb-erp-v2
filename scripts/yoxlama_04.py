@@ -97,7 +97,10 @@ except Exception as exc:
 
 rules = list(app.url_map.iter_rules())
 endpoints = {r.endpoint for r in rules}
-check(len(rules) == 19, f"route sayı 19-dur (faktiki {len(rules)})")
+core_rules = [r for r in rules if not r.rule.startswith("/api/")]
+api_rules = [r for r in rules if r.rule.startswith("/api/")]
+check(len(core_rules) == 19 and len(api_rules) == 3,
+      f"19 əsas route + 3 API route (faktiki {len(rules)})")
 for ep in [
     "students.student_detail", "students.student_new", "students.student_edit",
     "students.student_deactivate", "teachers.list_teachers", "teachers.teacher_detail",

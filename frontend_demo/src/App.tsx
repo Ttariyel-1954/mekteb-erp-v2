@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChartColumn,
   ChevronDown,
+  Database,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -23,6 +24,7 @@ import { useStoredState } from "./hooks";
 import { ClassModal, ConfirmDialog, LessonModal, StudentModal, TeacherModal } from "./modals";
 import Classes from "./pages/Classes";
 import Dashboard from "./pages/Dashboard";
+import LiveApi from "./pages/LiveApi";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Students from "./pages/Students";
@@ -38,6 +40,7 @@ const PAGE_META: Record<PageId, { label: string; icon: LucideIcon }> = {
   classes: { label: "Siniflər", icon: School },
   timetable: { label: "Dərs cədvəli", icon: CalendarDays },
   reports: { label: "Hesabatlar", icon: ChartColumn },
+  api: { label: "Canlı API", icon: Database },
   settings: { label: "Parametrlər", icon: Settings2 },
 };
 
@@ -285,6 +288,7 @@ export default function App() {
         <p className="nav-label">Analitika</p>
         <nav className="nav-group">
           <NavButton id="reports" page={page} onNavigate={go}>Hesabatlar</NavButton>
+          <NavButton id="api" page={page} onNavigate={go}>Canlı API</NavButton>
           <NavButton id="settings" page={page} onNavigate={go}>Parametrlər</NavButton>
         </nav>
 
@@ -377,6 +381,7 @@ export default function App() {
             {page === "reports" && (
               <Reports students={students} lessons={lessons} counts={counts} onExportStudents={exportStudents} onExportTimetable={exportTimetable} />
             )}
+            {page === "api" && <LiveApi />}
             {page === "settings" && <Settings theme={theme} onTheme={setTheme} onReset={resetDemo} />}
           </div>
         </main>

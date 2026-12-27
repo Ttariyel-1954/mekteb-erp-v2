@@ -48,6 +48,7 @@ export type PageId =
   | "classes"
   | "timetable"
   | "reports"
+  | "api"
   | "settings";
 
 export type ToastTone = "success" | "info" | "danger";
