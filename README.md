@@ -88,3 +88,9 @@ bash scripts/tam_yukleme_yoxlama_11.sh
 
 Frontend nümunəsi: `/static/demo-app/index.html` (login tələb etmir). Canlı API: `/static/demo-app/index.html#api` (giriş tələb edir).
 Mənbə: `frontend_demo/`.
+
+## ERP seçimi üçün AI brifi
+
+- [İzahlı təlimat](docs/erp_ai_brief.md)
+- [Birbaşa AI-yə veriləcək prompt](docs/erp_ai_brief_prompt.txt)
+- [AI cavablarını müqayisə edən jüri promptu](docs/erp_ai_brief_compare.txt)

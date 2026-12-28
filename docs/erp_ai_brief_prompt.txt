@@ -1,0 +1,25 @@
+Sən məktəb təhsili üçün ERP/EMIS sistemləri üzrə baş arxitektor, kibertəhlükəsizlik və dövlət satınalmaları məsləhətçisisən. Mənə qərar qəbul etməyə yararlı, sübuta əsaslanan və qısa bir qiymətləndirmə ver.
+
+KONTEKST
+- Azərbaycanda ümumi təhsil məktəbi: təxminən 1 000 şagird, 64 müəllim, 40 sinif. Tədris dili Azərbaycan dili.
+- Mövcud baza layihəsi var: Flask (Python), PostgreSQL, React/Vite, Gunicorn/Nginx, HTTPS, rollar, dərs cədvəli, ehtiyat və bərpa sınağı.
+- Komanda kiçikdir, büdcə məhduddur. Məqsəd: gündəlik məktəb işləri üçün sadə, təhlükəsiz, davamlı və genişlənə bilən sistem.
+- Əskik məlumatı “fərziyyə” kimi açıq yaz; uydurma.
+
+VAZİFƏ
+1) Ehtiyacları çək: qəbul/şagird reyestri, siniflər, dərs cədvəli və konfliktlər, davamiyyət, qiymətləndirmə, imtahanlar, valideyn-müəllim kommunikasiyası, sənəd dövriyyəsi, hesabatlılıq, ehtiyat və arxiv; mümkünsə kadr/əmək haqqı, maliyyə-büdcə, kitabxana, iaşə və nəqliyyat. “Məcburi / arzuolunan / sonrakı mərhələ” kimi işarələ.
+2) Azərbaycan hüququnu yoxla. Ən azı bu sənədlərin 2026-cı ilə qədərki son redaksiyasına istinad et: “Təhsil haqqında” Qanun (2009), “Ümumi təhsil haqqında” Qanun (2019 və son dəyişikliklər), “Fərdi məlumatlar haqqında”, “Uşaq hüquqları haqqında”, “Elektron imza və elektron sənəd haqqında”, “İnformasiya, informasiyalaşdırma və informasiyanın mühafizəsi haqqında”. Yoxlanılmalı mövzular: uşaq məlumatlarına valideyn razılığı, məlumatların saxlanması və sərhəddən ötürülməsi, saxlanma müddəti, icazə rolları, elektron sənəd (əmr, protokol, attestat) və hesabat uyğunluğu. Maddəni və rəsmi URL-ni göstər; bilmirsənsə “yoxlanılmalıdır” yaz. Qanun tələbi ilə sadəcə yaxşı təcrübəni ayır.
+3) Beynəlxalq benchmark-i nəzərə al: Estoniya (eKool, X-Road), Finlandiya (Wilma, KOSKI), Cənubi Koreya (NEIS), Birləşmiş Krallıq (MIS və UK GDPR), ABŞ (FERPA), Sinqapur (SLS). Standartlar: GDPR, ISO 27001, SOC 2, WCAG 2.2 AA, OneRoster/SIF/Ed-Fi/LTI, NIST CSF, UNESCO-nun təhsildə AI təlimatı. Hər benchmark-dən nəyi götürəcəyimizi qısa izah et; ad çəkməklə kifayətlənmə.
+4) Ən azı 4 variant müqayisə et: (A) mövcud baza layihəsini inkişaf etdirmək, (B) kommersiya SaaS/hazır məhsul, (C) açıq mənbəli məktəb MIS-i uyğunlaşdırmaq, (D) hibrid. Hər variant üçün: nəyi həll edir, nəyi etmir, texnologiya, təxmini 5 illik TCO (AZN aralığı), məlumat sahibliyi, təchizatçıya bağlanma riski, tətbiq vaxtı, əsas risklər.
+5) Təhlükəsizlik və məlumat suverenliyi: rol əsaslı giriş (RBAC), SSO/MFA, ən az səlahiyyət, audit jurnalı, nəqliyyatda və saxlanmada şifrələmə, gündəlik ehtiyat, bərpanın sınaqdan keçirilməsi, RPO/RTO, məlumatların Azərbaycanda saxlanması və sərhəddən ötürülməsi, məlumatın emalı müqaviləsi (DPA), məktəbin məlumat sahibi olması, tam ixrac (CSV/JSON), API, ölümdən sonra məlumatın qaytarılması, insident planı, təchizatçının məlumatı öz modelini öyrətməsi üçün istifadə etməməsi. AI funksiyaları varsa: insan nəzarəti, avtomatik yekun qərar qadağası, şəffaflıq. Sertifikat iddiasını sübutsuz qəbul etmə.
+6) Qiymətləndirmə: 0–5 bal, sübutsuz iddia 0–2; çəkilər: hüquqi uyğunluq 20, təhlükəsizlik/gizlilik 20, funksionallıq 15, UX/əlçatanlıq 10, interoperativlik 10, məlumat suverenliyi və portativlik 10, 5 illik TCO 10, dəstək/tətbiq riski 5 (cəmi 100). Əvvəlcə “minimum qəbul şərtləri” qoy (RBAC, audit, sınaqdan keçən bərpa, ixrac/API, uşaq məlumatına uyğun razılıq, qanuni hostinq); birini ödəməyən variantı ümumi reytinqə salma.
+7) Qərar: 2 cümləlik tövsiyə, 3 şərt, pilot planı (30/60/90 gün), 10 təchizatçı sualı, risk reyestri. 5 illik TCO-ya lisenziya, hostinq, tətbiq, fərdiləşdirmə, təlim, dəstək, miqrasiya və çıxış xərclərini daxil et.
+
+FORMAT (Azərbaycan dilində, maksimum 4 səhifə, Markdown cədvəllər)
+1) 5 cümləlik icra xülasəsi; 2) fərziyyələr; 3) hüquqi uyğunluq cədvəli (tələb | mənbə/URL | təsir); 4) ehtiyac və benchmark; 5) variant matrisi + çəkili bal (0–100) və etimad (0–100); 6) TCO cədvəli; 7) risk reyestri; 8) 30/60/90 pilot və ölçüləcək KPI-lar; 9) təchizatçıya 10 sual; 10) yekun tövsiyə və “nə vaxt imtina etməli”; 11) mənbələr (rəsmi URL, baxış tarixi). Sonda 4 sətirdə özünü yoxla: hansı iddialar sübutsuzdur, hansı rəqəmlər təxminidir, hansı qanun maddəsi təsdiqlənməyib, hansı sual açıqdır.
+
+QAYDALAR
+- Rəsmi olmayan mənbəni rəsmi kimi göstərmə; qiymət, sertifikat, qanun maddəsi və ya vendor iddiası uydurma.
+- “Qanun tələbi” ilə “tövsiyə”ni, “məcburi” ilə “arzuolunan”ı ayır.
+- Yalnız məktəb üçün vacib olanı yaz; ümumi marketinq mətnindən çəkin.
+- Bu təlimat hüquqi rəy deyil; yekun qərar üçün son rəsmi mətnləri hüquqşünasla yoxla.
